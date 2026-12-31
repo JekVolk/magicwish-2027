@@ -3,7 +3,7 @@
  * HTML uses network-first so updated SEO/meta tags are always fresh;
  * static CSS/JS/WebP/audio assets use cache-first for resilient loading.
  */
-const CACHE_NAME = 'magicwish-2027-v4';
+const CACHE_NAME = 'magicwish-2027-v5';
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();
@@ -34,6 +34,9 @@ self.addEventListener('fetch', (event) => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
+
+  // Never intercept video or byte-range requests (critical for Safari/Chrome MP4 streaming)
+  if (req.headers.has('range') || /\.(mp4|webm)$/i.test(url.pathname)) return;
 
   // Network-first for HTML, CSS, and JS so updates appear immediately without stale caches
   if (
