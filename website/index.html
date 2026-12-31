@@ -41,7 +41,7 @@
   <link rel="preload" as="image" href="assets/layers/s1-scene.webp" fetchpriority="high">
   <link rel="preload" as="image" href="assets/layers/prop-pine-frame.webp" fetchpriority="high">
   <style>html,body{margin:0;background:#07162b}#stage-loader{position:fixed;inset:0;z-index:900;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#07162b;color:#f5ead7}</style>
-  <link rel="stylesheet" href="css/styles.css?v=22">
+  <link rel="stylesheet" href="css/styles.css?v=23">
 
   <!-- Structured Data (JSON-LD) -->
   <script type="application/ld+json">
@@ -91,6 +91,7 @@
       MagicWish 2027
     </button>
     <div class="hdr-actions">
+      <button type="button" id="hdr-help-btn" class="btn-secondary hdr-help-btn" aria-label="Допомога та інструкція" title="Як користуватися листівкою">?</button>
       <button type="button" id="hdr-settings-btn" class="btn-secondary btn-compact">Налаштування</button>
       <button type="button" id="hdr-builder-btn" class="btn-primary btn-compact">Створити листівку</button>
     </div>
@@ -690,6 +691,77 @@
           <button type="button" id="btn-listen-surprise" class="btn-secondary">▸ Озвучити</button>
           <button type="button" id="btn-next-surprise" class="btn-primary">Ще сюрприз</button>
           <button type="button" class="btn-secondary" data-close-dialog>Готово</button>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Dialog 5: Clear Help & Instructions Guide -->
+  <dialog id="help-dialog" class="mw-dialog help-dialog" aria-modal="true" aria-labelledby="help-heading">
+    <div class="dialog-inner">
+      <div class="dialog-head">
+        <h2 id="help-heading">Як усе працює</h2>
+        <button type="button" class="btn-secondary btn-compact" data-close-dialog aria-label="Закрити допомогу">Закрити</button>
+      </div>
+      <div class="dialog-body help-body">
+        <p class="help-lead">
+          Це жива інтерактивна новорічна листівка. Її можна не просто прочитати, а пройти як маленьку новорічну історію, пограти на кожній сцені, записати бажання на 2027 рік і подарувати близьким.
+        </p>
+
+        <div class="help-section">
+          <h3 class="help-subtitle">Як перемикати сцени</h3>
+          <ul class="help-list">
+            <li><strong>На телефоні:</strong> гортай пальцем <strong>вгору або вниз</strong>, як у TikTok, або натискай крапки праворуч.</li>
+            <li><strong>На компʼютері:</strong> крути колесо миші, тисни стрілки <strong>← / →</strong> або кнопки <strong>«Назад / Далі»</strong> знизу.</li>
+          </ul>
+        </div>
+
+        <div class="help-section">
+          <h3 class="help-subtitle">Що робити на кожній із 7 сцен</h3>
+          <div class="help-grid">
+            <div class="help-step">
+              <span class="help-num">1</span>
+              <div><strong>Обкладинка 2027</strong><p>Натисни «Відкрити привітання», увімкни «Звук» або живу «▸ Озвучка» знизу.</p></div>
+            </div>
+            <div class="help-step">
+              <span class="help-num">2</span>
+              <div><strong>Перетворення світла</strong><p>Натисни «Перетворити на салют» або торкнися неба, щоб запустити голубів миру.</p></div>
+            </div>
+            <div class="help-step">
+              <span class="help-num">3</span>
+              <div><strong>Світле місто</strong><p>Запалюй вогні у вікнах (6 із 6) та спостерігай, як оживає Україна.</p></div>
+            </div>
+            <div class="help-step">
+              <span class="help-num">4</span>
+              <div><strong>Святковий двір</strong><p>Кидай сніжки в золоті мішені, гладь песика, запускай санчата, прикрашай ялинку й відкривай «Сюрприз» або подарунки під ялинкою.</p></div>
+            </div>
+            <div class="help-step">
+              <span class="help-num">5</span>
+              <div><strong>Святковий стіл</strong><p>Відкрий шампанське й цокнися, приглуши або запали свічки, почисть мандаринки та збери олівʼє (7 інгредієнтів).</p></div>
+            </div>
+            <div class="help-step">
+              <span class="help-num">6</span>
+              <div><strong>Небо бажань</strong><p>Запусти ліхтарик мрій і збережи «Капсулу часу 2027» голосом або текстом (залишається лише у твоєму браузері).</p></div>
+            </div>
+            <div class="help-step help-step--wide">
+              <span class="help-num">7</span>
+              <div><strong>Фінал 2027</strong><p>Відкрий персональну листівку, послухай живе привітання, завантаж PNG-картку або поділися у Telegram, Viber, WhatsApp чи SMS.</p></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="help-section">
+          <h3 class="help-subtitle">Корисні кнопки</h3>
+          <ul class="help-list">
+            <li><strong>«▸ Озвучка» знизу</strong>: вмикає живе українське голосове привітання.</li>
+            <li><strong>«Налаштування»</strong>: дозволяє збільшити шрифт, змінити тему, звук або автопоказ.</li>
+            <li><strong>«Створити листівку»</strong>: зроби персональне привітання з імʼям, роллю (рідні, діти, бабуся й дідусь, пари, геймери, айтівці) та власним фото, потім надішли одним посиланням.</li>
+          </ul>
+        </div>
+
+        <div class="help-actions">
+          <button type="button" class="btn-primary" data-close-dialog>Зрозуміло, почати!</button>
+          <button type="button" id="help-open-builder" class="btn-secondary">Створити свою листівку</button>
         </div>
       </div>
     </div>

@@ -2559,6 +2559,147 @@ html[data-theme="frost-day"] .surprise-stage {
   background: radial-gradient(circle at 50% 50%, rgba(255, 214, 138, 0.45) 0%, rgba(184, 211, 232, 0.28) 76%);
 }
 
+/* Header Help (?) Button & Guide Dialog */
+.hdr-help-btn {
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+dialog.help-dialog {
+  width: min(740px, 94vw);
+}
+
+.help-body {
+  gap: 14px;
+}
+
+.help-lead {
+  margin: 0;
+  font-size: 0.98rem;
+  line-height: 1.5;
+  color: #f6e7ce;
+}
+
+.help-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.help-subtitle {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.08rem;
+  font-weight: 700;
+  color: #f6ce7c;
+}
+
+.help-list {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 0.92rem;
+  line-height: 1.45;
+  color: #f2e1c4;
+}
+
+.help-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px;
+}
+
+.help-step {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(255, 232, 188, 0.08);
+  border: 1px solid rgba(232, 184, 106, 0.24);
+}
+
+.help-step--wide {
+  grid-column: 1 / -1;
+}
+
+.help-num {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(180deg, #ffe2a4 0%, #c67222 100%);
+  color: #241307;
+  font-size: 0.82rem;
+  font-weight: 800;
+}
+
+.help-step strong {
+  display: block;
+  font-size: 0.9rem;
+  color: #fff3db;
+  margin-bottom: 2px;
+}
+
+.help-step p {
+  margin: 0;
+  font-size: 0.84rem;
+  line-height: 1.4;
+  color: #e8d4b4;
+}
+
+.help-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  padding-top: 4px;
+}
+
+html[data-theme="frost-day"] .help-lead,
+html[data-theme="frost-day"] .help-list,
+html[data-theme="frost-day"] .help-step p {
+  color: #1e3b56;
+}
+
+html[data-theme="frost-day"] .help-subtitle,
+html[data-theme="frost-day"] .help-step strong {
+  color: #8f420c;
+}
+
+html[data-theme="frost-day"] .help-step {
+  background: rgba(255, 255, 255, 0.72);
+  border-color: rgba(158, 79, 18, 0.24);
+}
+
+@media (max-width: 768px) {
+  .hdr-actions .hdr-help-btn {
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    font-size: 0.92rem;
+  }
+
+  .help-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
 /* Reduced Motion */
 @media (prefers-reduced-motion: reduce) {
   *,

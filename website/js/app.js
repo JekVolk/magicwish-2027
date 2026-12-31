@@ -432,6 +432,26 @@ class MagicWishApp {
     }
 
     // Header buttons
+    const helpDialog = document.getElementById('help-dialog');
+    const hdrHelp = document.getElementById('hdr-help-btn');
+    if (hdrHelp && helpDialog) {
+      hdrHelp.addEventListener('click', () => {
+        this.audio.unlock();
+        this.audio.playSfx('ui_chime');
+        helpDialog.showModal();
+      });
+      helpDialog.querySelectorAll('[data-close-dialog]').forEach((btn) => {
+        btn.addEventListener('click', () => helpDialog.close());
+      });
+      const helpBuilderBtn = document.getElementById('help-open-builder');
+      if (helpBuilderBtn) {
+        helpBuilderBtn.addEventListener('click', () => {
+          helpDialog.close();
+          this.audio.playSfx('ui_chime');
+          this.builder.open(this.config);
+        });
+      }
+    }
     const hdrBuilder = document.getElementById('hdr-builder-btn');
     if (hdrBuilder) {
       hdrBuilder.addEventListener('click', () => {
