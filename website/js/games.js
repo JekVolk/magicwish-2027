@@ -18,6 +18,7 @@ import { formatTemplate, buildShareUrl } from './presets.js';
 
 const SURPRISE_GIFTS = [
   {
+    voiceId: 'surprise_1',
     title: 'Щирий сміх і подарунки',
     text: 'Нехай у 2027 році буде багато приводів для щирого сміху, легких сюрпризів і теплих обіймів.',
     img: 'assets/layers/prop-gifts-sled.webp',
@@ -25,6 +26,7 @@ const SURPRISE_GIFTS = [
     kind: 'cutout',
   },
   {
+    voiceId: 'surprise_2',
     title: 'Вірний настрій і тепло',
     text: 'Бажаємо теплої зустрічі, яку ти запамʼятаєш надовго, і добрих друзів поруч щодня.',
     img: 'assets/layers/prop-happy-dog.webp',
@@ -32,6 +34,7 @@ const SURPRISE_GIFTS = [
     kind: 'cutout',
   },
   {
+    voiceId: 'surprise_3',
     title: 'Світлий дім і мандарини',
     text: 'Хай оселя наповнюється світлом, спокоєм, щирим сміхом і ароматом зимових мандаринів.',
     img: 'assets/layers/s5-scene.webp',
@@ -39,6 +42,7 @@ const SURPRISE_GIFTS = [
     kind: 'banner',
   },
   {
+    voiceId: 'surprise_4',
     title: 'Щедрий достаток',
     text: 'Нового року з легкими рішеннями, сміливими мріями та щедрим достатком.',
     img: 'assets/layers/prop-champagne.webp',
@@ -47,6 +51,7 @@ const SURPRISE_GIFTS = [
     adultOnly: true,
   },
   {
+    voiceId: 'surprise_5',
     title: 'Мирне небо над Україною',
     text: 'Мирного неба, добрих новин, світлих ранків і яскравого 2027 року.',
     img: 'assets/layers/s3-scene.webp',
@@ -515,11 +520,14 @@ export class InteractiveController {
     const surpriseTitle = document.getElementById('surprise-title');
     const surpriseText = document.getElementById('surprise-text');
     const nextSurpriseBtn = document.getElementById('btn-next-surprise');
+    const listenSurpriseBtn = document.getElementById('btn-listen-surprise');
+    let currentSurpriseGift = SURPRISE_GIFTS[0];
 
     const showSurpriseCard = (srcEl) => {
       const total = SURPRISE_GIFTS.length;
       const idx = this.giftIndex % total;
       const gift = SURPRISE_GIFTS[idx];
+      currentSurpriseGift = gift;
       this.giftIndex += 1;
 
       const isKids = this.config?.role === 'kids';
@@ -558,6 +566,7 @@ export class InteractiveController {
       } else {
         this.showToast(gift.text);
       }
+      this.audio.playVoiceClip(gift.voiceId, { fallbackText: `${gift.title}. ${gift.text}` });
     };
 
     const triggerGift = (srcEl) => (e) => {
@@ -571,6 +580,20 @@ export class InteractiveController {
     if (surpriseDlg) {
       surpriseDlg.querySelectorAll('[data-close-dialog]').forEach((btn) => {
         btn.addEventListener('click', () => surpriseDlg.close());
+      });
+      surpriseDlg.addEventListener('close', () => {
+        this.audio.stopVoice();
+        this.audio.stopSpeech();
+      });
+    }
+    if (listenSurpriseBtn) {
+      listenSurpriseBtn.addEventListener('click', async () => {
+        this.audio.unlock();
+        const g = currentSurpriseGift || SURPRISE_GIFTS[0];
+        const ok = await this.audio.playVoiceClip(g.voiceId, { forcePlay: true, fallbackText: `${g.title}. ${g.text}` });
+        if (!ok) {
+          this.showToast('У цьому браузері немає українського голосу TTS. Живе привітання доступне кнопкою «Озвучка» знизу.');
+        }
       });
     }
     if (nextSurpriseBtn) {
@@ -686,6 +709,7 @@ export class InteractiveController {
             : 'За мирний, світлий і щасливий 2027 рік!';
         this.showToast(toastLine);
         this.awardAchievement('toast_2027', 'Святковий тост');
+        this.audio.playVoiceClip('toast', { fallbackText: toastLine });
       }
     };
     if (champagneBtn) champagneBtn.addEventListener('click', handleToast);
@@ -747,15 +771,17 @@ export class InteractiveController {
             this.vfx.spawnConfetti(window.innerWidth * 0.40, window.innerHeight * 0.68, 42);
             this.showToast('Сімейне олівʼє готове до столу.');
             this.awardAchievement('chef_olivier', 'Майстер олівʼє');
+            this.audio.playVoiceClip('olivier', { fallbackText: 'Олівʼє готове! Смачного Нового року!' });
           }
         });
         olivierWrap.appendChild(b);
       });
     }
 
-    // Scene 5: Candle glow toggle
+    // Scene 5: Candle glow toggle + visible warm evening dim veil + voice feedback
     const candleBtn = document.getElementById('btn-toggle-candles');
     const candleHalos = document.querySelectorAll('.candle-halo');
+    const tableScene = document.querySelector('section[data-scene="holiday_table"]');
     if (candleBtn) {
       candleBtn.addEventListener('click', (e) => {
         e.stopPropagation();
@@ -764,7 +790,20 @@ export class InteractiveController {
         candleBtn.setAttribute('aria-pressed', this.candlesLit ? 'true' : 'false');
         candleBtn.textContent = this.candlesLit ? 'Приглушити свічки' : 'Запалити свічки';
         candleHalos.forEach((h) => h.classList.toggle('is-dimmed', !this.candlesLit));
-        this.audio.playSfx('ui_chime');
+        if (tableScene) tableScene.classList.toggle('is-candlelight-dimmed', !this.candlesLit);
+        if (this.candlesLit) {
+          candleHalos.forEach((h) => {
+            const r = h.getBoundingClientRect();
+            this.vfx.spawnSparkBurst(r.left + r.width / 2, r.top + r.height / 2, '#ffe08a', 18);
+          });
+          this.showToast('Свічки знову яскраво сяють!');
+          this.audio.playSfx('magic_sparkle');
+          this.audio.playVoiceClip('candle_on', { fallbackText: 'Свічки знову яскраво сяють!' });
+        } else {
+          this.showToast('Свічки приглушено. Час для затишного тосту.');
+          this.audio.playSfx('ui_chime');
+          this.audio.playVoiceClip('candle_off', { fallbackText: 'Свічки приглушено. Час для затишного тосту.' });
+        }
       });
     }
 

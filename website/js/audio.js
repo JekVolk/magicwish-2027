@@ -304,15 +304,18 @@ export class AudioManager {
     this.applyDucking(false);
   }
 
-  async playVoiceGreeting(role = 'family', { forcePlay = false } = {}) {
+  async playVoiceClip(clipId, { forcePlay = false, fallbackText = '' } = {}) {
     if (!this.enabled && !forcePlay) return false;
     this.unlock();
-    const knownVoices = new Set([
+    const knownClips = new Set([
       'intro', 'family', 'grandparents', 'kids', 'dev',
       'gamer', 'couples', 'love',
     ]);
-    const chosen = knownVoices.has(role) ? role : 'intro';
-    const url = `assets/audio/voice/voice_${chosen}.mp3`;
+    if (!knownClips.has(clipId)) {
+      if (fallbackText) return this.speakText(fallbackText, { forcePlay });
+      return false;
+    }
+    const url = `assets/audio/voice/voice_${clipId}.mp3`;
     this.stopSpeech();
     this.stopVoice();
     const myGen = (this.voiceGen = (this.voiceGen || 0) + 1);
@@ -327,7 +330,12 @@ export class AudioManager {
       }
     };
     v.addEventListener('ended', onDone, { once: true });
-    v.addEventListener('error', onDone, { once: true });
+    v.addEventListener('error', () => {
+      onDone();
+      if (fallbackText && this.voiceGen === myGen) {
+        this.speakText(fallbackText);
+      }
+    }, { once: true });
     try {
       await v.play();
       if (this.voiceGen !== myGen) {
@@ -338,8 +346,20 @@ export class AudioManager {
       return true;
     } catch {
       onDone();
+      if (fallbackText && this.voiceGen === myGen) {
+        return this.speakText(fallbackText);
+      }
       return false;
     }
+  }
+
+  async playVoiceGreeting(role = 'family', { forcePlay = false } = {}) {
+    const knownVoices = new Set([
+      'intro', 'family', 'grandparents', 'kids', 'dev',
+      'gamer', 'couples', 'love',
+    ]);
+    const chosen = knownVoices.has(role) ? role : 'intro';
+    return this.playVoiceClip(chosen, { forcePlay });
   }
 
   stopSpeech() {
@@ -351,8 +371,8 @@ export class AudioManager {
     if (!this.activeVoice) this.applyDucking(false);
   }
 
-  speakText(text) {
-    if (!this.enabled || !this.unlocked || !text || !('speechSynthesis' in window)) return false;
+  speakText(text, { forcePlay = false } = {}) {
+    if ((!this.enabled && !forcePlay) || !this.unlocked || !text || !('speechSynthesis' in window)) return false;
     if (this.activeVoice && !this.activeVoice.paused) return false;
     try {
       this.stopSpeech();
