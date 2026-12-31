@@ -383,7 +383,8 @@ body {
   font-size: var(--text-heading);
   font-weight: 600;
   letter-spacing: -0.02em;
-  color: var(--snow-bright);
+  color: #fffaf0;
+  text-shadow: 0 3px 16px rgba(8, 14, 24, 0.85);
 }
 
 .cover-recipient {
@@ -481,9 +482,9 @@ body {
 .scene-copy::before {
   content: '';
   position: absolute;
-  inset: -48px -64px;
+  inset: -44px -68px;
   z-index: -1;
-  background: radial-gradient(closest-side, rgba(6, 16, 34, 0.78) 0%, rgba(6, 16, 34, 0.44) 62%, rgba(6, 16, 34, 0) 100%);
+  background: radial-gradient(closest-side, rgba(10, 14, 24, 0.84) 0%, rgba(10, 14, 24, 0.54) 64%, rgba(10, 14, 24, 0) 100%);
   pointer-events: none;
 }
 
@@ -494,7 +495,8 @@ body {
   font-weight: 700;
   line-height: 1.12;
   letter-spacing: -0.025em;
-  color: var(--snow-bright);
+  color: #fffaf0;
+  text-shadow: 0 3px 18px rgba(8, 12, 22, 0.9);
 }
 
 .scene-body {
@@ -502,7 +504,8 @@ body {
   max-width: 58ch;
   font-size: var(--text-body);
   line-height: 1.55;
-  color: var(--text-primary);
+  color: #f6ebda;
+  text-shadow: 0 2px 12px rgba(8, 12, 22, 0.92);
 }
 
 .copy-actions {
@@ -1528,6 +1531,11 @@ section[data-scene="finale_2027"].is-card-open .finale-stage {
   color: #9e4f12;
   outline: 2px solid #d4822a;
   outline-offset: 2px;
+}
+
+.dock-btn[data-muted='true'] {
+  opacity: 0.7;
+  text-decoration: line-through;
 }
 
 .dock-btn:disabled {

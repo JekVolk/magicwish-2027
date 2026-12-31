@@ -300,6 +300,7 @@ class MagicWishApp {
     if (this.soundBtn) {
       this.soundBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
       this.soundBtn.setAttribute('aria-label', on ? 'Вимкнути звук' : 'Увімкнути звук');
+      this.soundBtn.textContent = on ? 'Звук' : 'Без звуку';
       this.soundBtn.dataset.muted = on ? 'false' : 'true';
     }
     if (this.sSound) this.sSound.checked = on;

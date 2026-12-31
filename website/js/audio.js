@@ -213,7 +213,8 @@ export class AudioManager {
         if (prev) {
           try {
             prev.pause();
-            prev.src = '';
+            prev.removeAttribute('src');
+            prev.load();
           } catch {
             // ignore
           }
