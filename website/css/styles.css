@@ -1657,11 +1657,11 @@ dialog.mw-dialog::backdrop {
 }
 
 .dialog-body {
-  padding: 18px 22px 24px;
+  padding: 16px 22px 20px;
   overflow-y: auto;
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 12px;
 }
 
 .form-grid {
@@ -1753,13 +1753,56 @@ dialog.mw-dialog::backdrop {
   gap: 8px;
 }
 
+/* Collapsible optional sections inside Builder */
+.mw-details {
+  border: 1px solid rgba(232, 184, 106, 0.34);
+  border-radius: 14px;
+  background: rgba(255, 240, 212, 0.05);
+  padding: 10px 14px;
+}
+
+.mw-details summary {
+  cursor: pointer;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: var(--text-sm);
+  font-weight: 700;
+  color: #f3dcb8;
+}
+
+.mw-details summary::-webkit-details-marker {
+  display: none;
+}
+
+.mw-details summary::after {
+  content: '+';
+  font-size: 1.1rem;
+  color: #ffd88d;
+}
+
+.mw-details[open] summary::after {
+  content: '−';
+}
+
+.mw-details[open] .photo-editor {
+  margin-top: 12px;
+}
+
+.photo-tune-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
 /* Photo Editor inside Builder */
 .photo-editor {
   display: grid;
-  grid-template-columns: 200px minmax(0, 1fr);
-  gap: 16px;
-  padding-top: 12px;
-  border-top: 1px solid rgba(215, 227, 244, 0.14);
+  grid-template-columns: 148px minmax(0, 1fr);
+  gap: 14px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(232, 184, 106, 0.2);
 }
 
 .photo-preview-col {

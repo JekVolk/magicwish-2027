@@ -41,7 +41,7 @@
   <link rel="preload" as="image" href="assets/layers/s1-scene.webp" fetchpriority="high">
   <link rel="preload" as="image" href="assets/layers/prop-pine-frame.webp" fetchpriority="high">
   <style>html,body{margin:0;background:#07162b}#stage-loader{position:fixed;inset:0;z-index:900;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#07162b;color:#f5ead7}</style>
-  <link rel="stylesheet" href="css/styles.css?v=11">
+  <link rel="stylesheet" href="css/styles.css?v=12">
 
   <!-- Structured Data (JSON-LD) -->
   <script type="application/ld+json">
@@ -579,7 +579,7 @@
 
           <div class="field-group">
             <label for="b-msg">Особисте повідомлення</label>
-            <textarea id="b-msg" class="text-area" placeholder="Додай кілька теплих слів від себе"></textarea>
+            <textarea id="b-msg" class="text-area" rows="2" placeholder="Додай кілька теплих слів від себе"></textarea>
           </div>
 
           <div class="field-group">
@@ -598,7 +598,10 @@
             </label>
           </div>
 
-          <div id="b-photo-editor"></div>
+          <details class="mw-details">
+            <summary>Додати фото у рамці (необовʼязково)</summary>
+            <div id="b-photo-editor"></div>
+          </details>
 
           <div class="field-group">
             <label for="b-share-url">Готове посилання</label>

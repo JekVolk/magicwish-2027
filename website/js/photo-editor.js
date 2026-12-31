@@ -78,6 +78,11 @@ export class PhotoEditor {
     btnRow.appendChild(this.clearBtn);
     ctrlCol.appendChild(btnRow);
 
+    // Progressive disclosure: hide frame/sliders until a photo is actually chosen
+    this.tuneControls = document.createElement('div');
+    this.tuneControls.className = 'photo-tune-controls';
+    this.tuneControls.hidden = true;
+
     // Frame selector (segmented)
     const frameGroup = document.createElement('div');
     frameGroup.className = 'field-group';
@@ -103,23 +108,23 @@ export class PhotoEditor {
       return b;
     });
     frameGroup.appendChild(frameSelect);
-    ctrlCol.appendChild(frameGroup);
+    this.tuneControls.appendChild(frameGroup);
 
     // Zoom slider
-    this.zoomInput = this.createSlider(ctrlCol, 'Масштаб', 1, 2.5, 0.05, 1, (v) => {
+    this.zoomInput = this.createSlider(this.tuneControls, 'Масштаб', 1, 2.5, 0.05, 1, (v) => {
       this.state.zoom = v;
       this.render();
       this.persist();
     });
 
     // Horizontal & vertical pan sliders
-    this.offsetXInput = this.createSlider(ctrlCol, 'Зсув по горизонталі', -80, 80, 2, 0, (v) => {
+    this.offsetXInput = this.createSlider(this.tuneControls, 'Зсув X', -80, 80, 2, 0, (v) => {
       this.state.offsetX = v;
       this.render();
       this.persist();
     });
 
-    this.offsetYInput = this.createSlider(ctrlCol, 'Зсув по вертикалі', -80, 80, 2, 0, (v) => {
+    this.offsetYInput = this.createSlider(this.tuneControls, 'Зсув Y', -80, 80, 2, 0, (v) => {
       this.state.offsetY = v;
       this.render();
       this.persist();
@@ -152,13 +157,15 @@ export class PhotoEditor {
     });
     chromaGroup.appendChild(chromaLbl);
     chromaGroup.appendChild(this.chromaSelect);
-    ctrlCol.appendChild(chromaGroup);
+    this.tuneControls.appendChild(chromaGroup);
 
-    this.toleranceInput = this.createSlider(ctrlCol, 'Чутливість фону', 15, 110, 5, 55, (v) => {
+    this.toleranceInput = this.createSlider(this.tuneControls, 'Чутливість фону', 15, 110, 5, 55, (v) => {
       this.state.chromaTolerance = v;
       this.render();
       this.persist();
     });
+
+    ctrlCol.appendChild(this.tuneControls);
 
     wrap.appendChild(previewCol);
     wrap.appendChild(ctrlCol);
@@ -216,6 +223,7 @@ export class PhotoEditor {
       this.sourceImg = img;
       this.rawDataUrl = saved.rawDataUrl;
       this.clearBtn.hidden = false;
+      this.tuneControls.hidden = false;
       this.statusEl.textContent = 'Фото відновлено з локальної памʼяті браузера.';
       this.render();
       if (typeof this.onChange === 'function') this.onChange(this.state);
@@ -248,6 +256,7 @@ export class PhotoEditor {
         resized.onload = () => {
           this.sourceImg = resized;
           this.clearBtn.hidden = false;
+          this.tuneControls.hidden = false;
           this.statusEl.textContent = 'Фото додано. Воно відображатиметься у фінальній листівці.';
           this.render();
           this.persist();
@@ -265,6 +274,7 @@ export class PhotoEditor {
     this.state.dataUrl = '';
     this.fileInput.value = '';
     this.clearBtn.hidden = true;
+    this.tuneControls.hidden = true;
     this.statusEl.textContent = 'Фото видалено з пристрою.';
     this.renderPlaceholder();
     await deletePersonalPhoto();
@@ -282,7 +292,7 @@ export class PhotoEditor {
     ctx.lineWidth = 2;
     this.traceFramePath(ctx, w, h, this.state.frame);
     ctx.stroke();
-    ctx.fillStyle = '#adc2e2';
+    ctx.fillStyle = '#ebd5b0';
     ctx.font = '600 12px Nunito, sans-serif';
     ctx.textAlign = 'center';
     ctx.fillText('Обери фото', w / 2, h / 2 - 10);
