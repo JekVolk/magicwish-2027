@@ -223,6 +223,30 @@ export class AudioManager {
     this.playSynthFallback(name);
   }
 
+  async playVoiceGreeting(role = 'family') {
+    this.unlock();
+    const candidates = [`assets/audio/voice/voice_${role}.mp3`, `assets/audio/voice/voice_${role}.ogg`, 'assets/audio/voice/voice_intro.mp3'];
+    for (const url of candidates) {
+      try {
+        const res = await fetch(url, { method: 'HEAD' });
+        if (res.ok) {
+          const prevVol = this.activeAudio ? this.activeAudio.volume : 0;
+          if (this.activeAudio) this.activeAudio.volume = Math.min(prevVol, 0.14);
+          const v = new Audio(url);
+          v.volume = 0.92;
+          v.addEventListener('ended', () => {
+            if (this.activeAudio && this.enabled) this.activeAudio.volume = this.musicVolume;
+          }, { once: true });
+          await v.play();
+          return true;
+        }
+      } catch {
+        // silent fallback
+      }
+    }
+    return false;
+  }
+
   playSynthFallback(name) {
     if (!this.ctx || !this.enabled) return;
     try {

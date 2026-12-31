@@ -92,36 +92,36 @@
   "themes": {
     "midnight-gold": {
       "label": "Північне золото",
-      "bg_canvas": "#0b1224",
-      "bg_surface": "#131e38",
-      "text_primary": "#d7e3f4",
-      "text_muted": "#9cb1d1",
-      "accent": "#f5b841",
-      "accent_ink": "#0b1224",
-      "secondary": "#1a4331",
-      "highlight": "#c94038"
+      "bg_canvas": "#060d1f",
+      "bg_surface": "#0f1b38",
+      "text_primary": "#e6eef9",
+      "text_muted": "#adc2e2",
+      "accent": "#ffbe2e",
+      "accent_ink": "#060d1f",
+      "secondary": "#155943",
+      "highlight": "#e03c32"
     },
     "emerald-frost": {
       "label": "Смарагдовий іній",
-      "bg_canvas": "#0a1d19",
-      "bg_surface": "#122d26",
-      "text_primary": "#dcecf0",
-      "text_muted": "#9cc0ba",
-      "accent": "#7fd8be",
-      "accent_ink": "#0a1d19",
-      "secondary": "#14352a",
-      "highlight": "#f0c45e"
+      "bg_canvas": "#061914",
+      "bg_surface": "#0d2921",
+      "text_primary": "#e4f4f6",
+      "text_muted": "#a2cbc4",
+      "accent": "#3fe3b8",
+      "accent_ink": "#061914",
+      "secondary": "#114335",
+      "highlight": "#ffbe2e"
     },
     "crimson-hearth": {
       "label": "Тепле вогнище",
-      "bg_canvas": "#1c0d12",
-      "bg_surface": "#2b161d",
-      "text_primary": "#f0e2da",
-      "text_muted": "#c9aba3",
-      "accent": "#f2b14a",
-      "accent_ink": "#1c0d12",
-      "secondary": "#381822",
-      "highlight": "#c94038"
+      "bg_canvas": "#19080e",
+      "bg_surface": "#291119",
+      "text_primary": "#f5e8e1",
+      "text_muted": "#d4b4ab",
+      "accent": "#ffc13b",
+      "accent_ink": "#19080e",
+      "secondary": "#401422",
+      "highlight": "#e63946"
     }
   },
   "presets": {

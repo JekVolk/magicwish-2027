@@ -110,16 +110,19 @@ export class InteractiveController {
   }
 
   initStaticBindings() {
-    // Scene 2: Release golden dove
+    // Scene 2: Transform dark silhouettes into golden fireworks, snowflakes & doves of peace!
     const doveBtn = document.getElementById('btn-release-dove');
     if (doveBtn) {
       doveBtn.addEventListener('click', (e) => {
         e.stopPropagation();
         this.audio.unlock();
         this.audio.playSfx('magic_sparkle');
-        this.vfx.spawnDove(0.28 + Math.random() * 0.2, 0.72 + Math.random() * 0.14);
-        this.vfx.spawnSparkBurst(window.innerWidth * 0.56, window.innerHeight * 0.55, '#f5b841', 20);
-        this.showToast('Голуб світла полетів у нічне небо.');
+        if (typeof this.vfx.transformAllSilhouettes === 'function') {
+          this.vfx.transformAllSilhouettes();
+        } else {
+          this.vfx.spawnDove(0.32 + Math.random() * 0.2, 0.72 + Math.random() * 0.14);
+        }
+        this.showToast('Усе темне перетворюється на салюти, сніжинки і мир у 2027!');
       });
     }
 
@@ -142,8 +145,10 @@ export class InteractiveController {
             windowCountEl.textContent = `Запалено вікон: ${this.litWindows.size} з ${windowBtns.length}`;
           }
           if (this.litWindows.size === windowBtns.length) {
-            this.vfx.launchSalvo(3);
-            this.showToast('Усе місто засяяло теплим світлом.');
+            this.vfx.launchSalvo(4);
+            this.vfx.spawnConfetti(window.innerWidth * 0.5, window.innerHeight * 0.36, 56);
+            this.vfx.spawnSantaFlyby();
+            this.showToast('Ура! Усе місто сяє теплим світлом!');
             this.awardAchievement('city_light', 'Хранитель вогнів');
           }
         }
@@ -198,8 +203,26 @@ export class InteractiveController {
         const wish = MINI_WISHES[this.giftIndex % MINI_WISHES.length];
         this.giftIndex += 1;
         const rect = giftBtn.getBoundingClientRect();
-        this.vfx.spawnSparkBurst(rect.left + rect.width / 2, rect.top, '#f5b841', 26);
+        this.vfx.spawnSparkBurst(rect.left + rect.width / 2, rect.top, '#ffbe2e', 28);
+        this.vfx.spawnConfetti(rect.left + rect.width / 2, rect.top, 46);
         this.showToast(wish);
+      });
+    }
+
+    // Scene 4: Cheerful Snowman wave + confetti puff
+    const snowmanBtn = document.getElementById('prop-snowman-btn');
+    if (snowmanBtn) {
+      snowmanBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        this.audio.unlock();
+        this.audio.playSfx('holiday_chimes');
+        snowmanBtn.classList.remove('is-waving');
+        void snowmanBtn.offsetWidth;
+        snowmanBtn.classList.add('is-waving');
+        const rect = snowmanBtn.getBoundingClientRect();
+        this.vfx.spawnSnowSpray(rect.left + rect.width / 2, rect.top + 36, 28);
+        this.vfx.spawnConfetti(rect.left + rect.width / 2, rect.top + 26, 36);
+        this.showToast('Сніговик махає тобі ручкою й бажає радості у 2027!');
       });
     }
 

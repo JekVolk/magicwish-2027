@@ -4,13 +4,14 @@
  * highlights, capped snow brightness (#dce8f7, never pure white), automatic mobile/reduced-motion scaling.
  */
 
-const SNOW_COLORS = ['#dce8f7', '#c5d8ee', '#b2c8e4', '#e8dfd0'];
+const SNOW_COLORS = ['#edf3fc', '#d1e3f8', '#b8d4f4', '#fff0cf'];
 const FIREWORK_PALETTES = [
-  ['#f5b841', '#ffe194', '#f28b3c', '#dce8f7'],
-  ['#f6c453', '#ffdb8a', '#d9534f', '#eef3fa'],
-  ['#7fd8be', '#b4f0de', '#f5b841', '#dce8f7'],
-  ['#f5b841', '#9ec5ff', '#ffe6a3', '#dce8f7'],
+  ['#ffbe2e', '#ffe99e', '#ff6b4a', '#edf3fc'],
+  ['#ff4d6d', '#ffb703', '#ffd166', '#edf3fc'],
+  ['#2ceaa3', '#9bf6ff', '#ffbe2e', '#edf3fc'],
+  ['#4ea8ff', '#a0c4ff', '#ffbe2e', '#fff0be'],
 ];
+const CONFETTI_COLORS = ['#ffbe2e', '#ff4d6d', '#2ceaa3', '#4ea8ff', '#ffd166', '#f28482', '#edf3fc'];
 
 export class WinterVfxEngine {
   constructor(canvas, options = {}) {
@@ -37,6 +38,10 @@ export class WinterVfxEngine {
     this.ribbons = [];
     this.doves = [];
     this.floatingHearts = [];
+    this.confetti = [];
+    this.transformSilhouettes = [];
+    this.silhouetteTimer = 0.6;
+    this.santa = { active: false, x: -160, y: 90, timer: 4.5 };
     this.skyGlow = 0;
     this.skyGlowColor = '245, 184, 65';
     this.skyGlowX = 0.7;
@@ -57,12 +62,50 @@ export class WinterVfxEngine {
     if (this.sceneId === sceneId) return;
     this.sceneId = sceneId;
     if (sceneId === 'light_transform' && !this.reducedMotion) {
-      this.spawnDove(0.28, 0.72);
-      this.spawnDove(0.42, 0.8);
+      this.transformSilhouettes = [];
+      this.silhouetteTimer = 0.4;
+      this.spawnSilhouette('drone');
+      this.spawnSilhouette('rocket');
+      this.spawnDove(0.58, 0.56);
     }
     if (sceneId === 'finale_2027' && !this.reducedMotion) {
       this.launchSalvo(3);
     }
+  }
+
+  spawnSilhouette(kind = 'drone') {
+    if (this.transformSilhouettes.length > 6) return;
+    const isRocket = kind === 'rocket';
+    this.transformSilhouettes.push({
+      kind,
+      x: isRocket ? this.width * (0.08 + Math.random() * 0.14) : -40,
+      y: isRocket ? this.height * (0.72 + Math.random() * 0.16) : this.height * (0.24 + Math.random() * 0.34),
+      vx: isRocket ? 145 + Math.random() * 55 : 118 + Math.random() * 48,
+      vy: isRocket ? -(92 + Math.random() * 45) : (Math.random() - 0.5) * 18,
+      transformX: this.width * (0.50 + Math.random() * 0.14),
+      scale: 0.85 + Math.random() * 0.35,
+      angle: isRocket ? -0.58 : 0.04,
+    });
+  }
+
+  transformAllSilhouettes() {
+    let count = 0;
+    while (this.transformSilhouettes.length > 0) {
+      const sh = this.transformSilhouettes.pop();
+      this.burstIntoPeace(sh.x, sh.y);
+      count += 1;
+    }
+    if (count === 0) {
+      this.burstIntoPeace(this.width * 0.56, this.height * 0.38);
+      this.burstIntoPeace(this.width * 0.72, this.height * 0.28);
+    }
+  }
+
+  burstIntoPeace(px, py) {
+    this.burstAt(px, py, ['#ffbe2e', '#ffe99e', '#4ea8ff', '#edf3fc'], this.isMobile ? 28 : 44);
+    this.spawnConfetti(px, py, 24);
+    this.spawnSnowSpray(px, py, 20);
+    this.spawnDove(px / Math.max(1, this.width), py / Math.max(1, this.height));
   }
 
   setScrollVelocity(vel) {
@@ -249,6 +292,57 @@ export class WinterVfxEngine {
     });
   }
 
+  spawnConfetti(px, py, count = 42) {
+    if (this.reducedMotion) return;
+    const cap = this.isMobile ? Math.min(count, 26) : count;
+    for (let i = 0; i < cap; i++) {
+      const a = -Math.PI * (0.15 + Math.random() * 0.7);
+      const sp = 140 + Math.random() * 240;
+      this.confetti.push({
+        x: px,
+        y: py,
+        vx: Math.cos(a) * sp + (Math.random() - 0.5) * 90,
+        vy: Math.sin(a) * sp - 40,
+        w: 6 + Math.random() * 5,
+        h: 4 + Math.random() * 3,
+        rot: Math.random() * Math.PI * 2,
+        rotSpeed: (Math.random() - 0.5) * 14,
+        tilt: Math.random() * Math.PI,
+        tiltSpeed: 4 + Math.random() * 6,
+        color: CONFETTI_COLORS[Math.floor(Math.random() * CONFETTI_COLORS.length)],
+        life: 0,
+        maxLife: 1.8 + Math.random() * 1.1,
+      });
+    }
+  }
+
+  spawnTrailSpark(px, py) {
+    if (this.reducedMotion || this.sparks.length > 260) return;
+    this.sparks.push({
+      x: px + (Math.random() - 0.5) * 6,
+      y: py + (Math.random() - 0.5) * 6,
+      vx: (Math.random() - 0.5) * 28,
+      vy: 18 + Math.random() * 26,
+      color: Math.random() < 0.7 ? '#ffcf5c' : '#edf3fc',
+      life: 0,
+      maxLife: 0.42 + Math.random() * 0.25,
+      r: 1.4 + Math.random() * 1.5,
+      gravity: 40,
+      drag: 0.94,
+      twinkle: Math.random() * Math.PI * 2,
+    });
+  }
+
+  spawnSantaFlyby() {
+    if (this.reducedMotion || this.santa.active) return;
+    this.santa = {
+      active: true,
+      x: -170,
+      y: this.height * (0.14 + Math.random() * 0.12),
+      timer: 20 + Math.random() * 14,
+    };
+  }
+
   spawnHearts(px, py, count = 7) {
     for (let i = 0; i < count; i++) {
       this.floatingHearts.push({
@@ -390,6 +484,56 @@ export class WinterVfxEngine {
       h.y += h.vy * dt;
       if (h.life >= h.maxLife) this.floatingHearts.splice(i, 1);
     }
+
+    // Update tumbling celebratory confetti
+    for (let i = this.confetti.length - 1; i >= 0; i--) {
+      const c = this.confetti[i];
+      c.life += dt;
+      if (c.life >= c.maxLife) {
+        this.confetti.splice(i, 1);
+        continue;
+      }
+      c.vx *= Math.pow(0.975, dt * 60);
+      c.vy += 280 * dt;
+      c.x += (c.vx + Math.sin(c.tilt) * 28) * dt;
+      c.y += c.vy * dt;
+      c.rot += c.rotSpeed * dt;
+      c.tilt += c.tiltSpeed * dt;
+    }
+
+    // Scene 2: Symbolic drones & rockets transforming peacefully into fireworks, snowflakes & doves!
+    if (!this.reducedMotion && this.sceneId === 'light_transform') {
+      this.silhouetteTimer -= dt;
+      if (this.silhouetteTimer <= 0) {
+        this.silhouetteTimer = 2.1 + Math.random() * 1.1;
+        this.spawnSilhouette(Math.random() < 0.55 ? 'drone' : 'rocket');
+      }
+      for (let i = this.transformSilhouettes.length - 1; i >= 0; i--) {
+        const sh = this.transformSilhouettes[i];
+        sh.x += sh.vx * dt;
+        sh.y += sh.vy * dt;
+        if (sh.x >= sh.transformX || sh.y < this.height * 0.14) {
+          this.burstIntoPeace(sh.x, sh.y);
+          this.transformSilhouettes.splice(i, 1);
+        }
+      }
+    }
+
+    // Periodic Santa / St. Nicholas sleigh flyby across midnight sky
+    if (!this.reducedMotion && (this.sceneId === 'cover_night' || this.sceneId === 'festive_yard' || this.sceneId === 'finale_2027')) {
+      if (this.santa.active) {
+        this.santa.x += (this.isMobile ? 96 : 138) * dt;
+        if (Math.random() < 0.65) {
+          this.spawnTrailSpark(this.santa.x - 16, this.santa.y + 8 + Math.sin(t * 5) * 4);
+        }
+        if (this.santa.x > this.width + 200) {
+          this.santa.active = false;
+        }
+      } else {
+        this.santa.timer -= dt;
+        if (this.santa.timer <= 0) this.spawnSantaFlyby();
+      }
+    }
   }
 
   render(t) {
@@ -406,6 +550,57 @@ export class WinterVfxEngine {
       g.addColorStop(1, `rgba(${this.skyGlowColor}, 0)`);
       ctx.fillStyle = g;
       ctx.fillRect(0, 0, this.width, this.height);
+    }
+
+    // Scene 2 golden light transformation shield & transforming silhouettes
+    if (this.sceneId === 'light_transform' && !this.reducedMotion) {
+      const shieldX = this.width * 0.55;
+      ctx.save();
+      const sGrad = ctx.createLinearGradient(shieldX - 42, 0, shieldX + 42, 0);
+      sGrad.addColorStop(0, 'rgba(255, 190, 46, 0)');
+      sGrad.addColorStop(0.5, 'rgba(255, 224, 138, 0.16)');
+      sGrad.addColorStop(1, 'rgba(255, 190, 46, 0)');
+      ctx.fillStyle = sGrad;
+      ctx.fillRect(shieldX - 42, 0, 84, this.height);
+      ctx.restore();
+
+      for (const sh of this.transformSilhouettes) {
+        ctx.save();
+        ctx.translate(sh.x, sh.y);
+        ctx.rotate(sh.angle);
+        ctx.scale(sh.scale, sh.scale);
+        const proximity = Math.max(0, Math.min(1, 1 - (sh.transformX - sh.x) / 140));
+        // Transition smoothly from cool muted silhouette into warm luminous gold right before bursting!
+        ctx.fillStyle = proximity > 0.55 ? '#ffd466' : '#586d94';
+        ctx.strokeStyle = proximity > 0.45 ? '#ffeaa3' : 'rgba(173, 194, 226, 0.5)';
+        ctx.lineWidth = 1.4;
+        if (sh.kind === 'drone') {
+          // Minimalist delta-wing silhouette turning luminous
+          ctx.beginPath();
+          ctx.moveTo(20, 0);
+          ctx.lineTo(-18, -14);
+          ctx.lineTo(-10, 0);
+          ctx.lineTo(-18, 14);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+        } else {
+          // Slim rocket silhouette turning into golden firework shell
+          ctx.beginPath();
+          ctx.moveTo(22, 0);
+          ctx.lineTo(10, -4.5);
+          ctx.lineTo(-16, -4.5);
+          ctx.lineTo(-22, -9);
+          ctx.lineTo(-18, 0);
+          ctx.lineTo(-22, 9);
+          ctx.lineTo(-16, 4.5);
+          ctx.lineTo(10, 4.5);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
     }
 
     // Scene 2 golden light transformation ribbons
@@ -436,13 +631,30 @@ export class WinterVfxEngine {
       ctx.restore();
     }
 
-    // Multi-depth snow particles
+    // Multi-depth snow particles (mix of crisp 6-point crystalline flakes & soft bokeh)
     for (const s of this.snowflakes) {
       ctx.globalAlpha = s.alpha;
-      ctx.fillStyle = s.color;
-      ctx.beginPath();
-      ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
-      ctx.fill();
+      if (s.depth === 1 && s.r >= 2.2) {
+        ctx.save();
+        ctx.translate(s.x, s.y);
+        ctx.rotate(t * 0.55 + s.phase);
+        ctx.strokeStyle = s.color;
+        ctx.lineWidth = 1.05;
+        const arm = s.r * 2.05;
+        for (let k = 0; k < 3; k++) {
+          ctx.rotate(Math.PI / 3);
+          ctx.beginPath();
+          ctx.moveTo(-arm, 0);
+          ctx.lineTo(arm, 0);
+          ctx.stroke();
+        }
+        ctx.restore();
+      } else {
+        ctx.fillStyle = s.color;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
     }
     ctx.globalAlpha = 1;
 
@@ -531,6 +743,62 @@ export class WinterVfxEngine {
       ctx.moveTo(0, s * 0.35);
       ctx.bezierCurveTo(-s, -s * 0.35, -s * 0.6, -s, 0, -s * 0.35);
       ctx.bezierCurveTo(s * 0.6, -s, s, -s * 0.35, 0, s * 0.35);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // Colorful celebratory foil confetti
+    for (const c of this.confetti) {
+      const k = 1 - c.life / c.maxLife;
+      ctx.save();
+      ctx.translate(c.x, c.y);
+      ctx.rotate(c.rot);
+      ctx.globalAlpha = Math.max(0, Math.min(1, k * 1.4));
+      ctx.fillStyle = c.color;
+      ctx.fillRect(-c.w / 2, -c.h / 2, c.w, c.h * Math.max(0.25, Math.abs(Math.cos(c.tilt))));
+      ctx.restore();
+    }
+
+    // Flying Santa sleigh silhouette with glowing reindeer star nose
+    if (this.santa.active) {
+      const sx = this.santa.x;
+      const sy = this.santa.y + Math.sin(t * 3.2) * 7;
+      ctx.save();
+      ctx.translate(sx, sy);
+      ctx.globalAlpha = 0.88;
+      ctx.fillStyle = '#ffdf8e';
+      // Sleigh runner & body
+      ctx.beginPath();
+      ctx.roundRect(-34, 2, 26, 12, 4);
+      ctx.fill();
+      ctx.strokeStyle = '#ffbe2e';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(-38, 17);
+      ctx.lineTo(-4, 17);
+      ctx.quadraticCurveTo(3, 17, 5, 11);
+      ctx.stroke();
+      // Reins + two stylized reindeer silhouettes
+      ctx.strokeStyle = 'rgba(255, 223, 142, 0.72)';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(-8, 6);
+      ctx.lineTo(36, 4);
+      ctx.stroke();
+      [18, 40].forEach((rx, idx) => {
+        const bob = Math.sin(t * 10 + idx * 1.8) * 2.5;
+        ctx.fillStyle = '#ffdf8e';
+        ctx.beginPath();
+        ctx.ellipse(rx, 4 + bob, 8, 3.6, -0.1, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(rx + 8, -1 + bob, 2.8, 0, Math.PI * 2);
+        ctx.fill();
+      });
+      // Glowing red Rudolph nose spark!
+      ctx.fillStyle = '#ff5468';
+      ctx.beginPath();
+      ctx.arc(51, -1 + Math.sin(t * 10 + 1.8) * 2.5, 2.4, 0, Math.PI * 2);
       ctx.fill();
       ctx.restore();
     }

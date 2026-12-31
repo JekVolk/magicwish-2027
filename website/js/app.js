@@ -18,6 +18,7 @@ import { loadPersonalPhoto } from './storage.js';
 import { AudioManager } from './audio.js';
 import { WinterVfxEngine } from './vfx-winter.js';
 import { InteractiveController } from './games.js';
+import { startCountdown } from './countdown.js';
 import { GreetingBuilder } from './builder.js';
 
 function clamp01(v) {
@@ -393,6 +394,9 @@ class MagicWishApp {
         (e) => {
           this.pointerX = (e.clientX / Math.max(1, window.innerWidth)) * 2 - 1;
           this.pointerY = (e.clientY / Math.max(1, window.innerHeight)) * 2 - 1;
+          if (Math.random() < 0.48) {
+            this.vfx.spawnTrailSpark(e.clientX, e.clientY);
+          }
         },
         { passive: true }
       );
@@ -826,4 +830,11 @@ document.addEventListener('DOMContentLoaded', () => {
   const app = new MagicWishApp();
   app.init();
   window.__MAGICWISH_APP__ = app;
+  const cdEl = document.getElementById('cover-countdown');
+  startCountdown(cdEl, () => {
+    if (app.vfx && typeof app.vfx.launchSalvo === 'function') {
+      app.vfx.launchSalvo(7);
+    }
+    if (app.audio) app.audio.playSfx('festive_firework');
+  });
 });

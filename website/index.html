@@ -64,7 +64,7 @@
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Unbounded:wght@600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&family=Yeseva+One&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
@@ -80,6 +80,12 @@
   </div>
 
   <!-- Minimal corner header: hidden completely at p = 0 -->
+  <div class="garland-strip" aria-hidden="true">
+    <span class="bulb b1"></span><span class="bulb b2"></span><span class="bulb b3"></span>
+    <span class="bulb b4"></span><span class="bulb b5"></span><span class="bulb b6"></span>
+    <span class="bulb b7"></span><span class="bulb b8"></span><span class="bulb b9"></span>
+    <span class="bulb b10"></span><span class="bulb b11"></span><span class="bulb b12"></span>
+  </div>
   <header id="site-header" inert>
     <button type="button" id="wordmark-btn" class="wordmark-btn" aria-label="Повернутися на початок">
       MagicWish 2027
@@ -104,8 +110,9 @@
       >
       <div class="cover-title-layer">
         <h1 class="cover-numerals">2027</h1>
-        <p class="cover-subtitle">Від темряви до світла</p>
+        <p class="cover-subtitle">З Новим роком, Україно!</p>
         <p id="cover-recipient" class="cover-recipient" hidden></p>
+        <p id="cover-countdown" class="cover-countdown" aria-live="polite"></p>
       </div>
       <img
         class="scene-near"
@@ -125,11 +132,11 @@
         alt="Світлі голуби та золоті стрічки перетворюються на святкові іскри"
       >
       <div class="scene-copy copy-left">
-        <h2 class="scene-headline">Темрява відступає перед тисячами золотих вогнів</h2>
-        <p class="scene-body">Холодні нічні силуети розсипаються на теплі зорі, світлі крила голубів і щедрі іскри.</p>
+        <h2 class="scene-headline">Усе темне перетворюється на салюти і сніжинки</h2>
+        <p class="scene-body">Дрони й ракети лишаються в 2026: на порозі 2027 настає мир і світло!</p>
         <div class="copy-actions">
           <button type="button" id="btn-release-dove" class="btn-primary" data-interaction="release_golden_dove">
-            Випустити голуба світла
+            Перетворити на салют
           </button>
         </div>
       </div>
@@ -145,8 +152,8 @@
         alt="Сяюче українське місто над засніженою річкою з феєрверками"
       >
       <div class="scene-copy copy-upper-left">
-        <h2 class="scene-headline">Наше місто сяє теплом і спокоєм</h2>
-        <p class="scene-body">Світлі мости, теплі оселі та святкові вулиці збирають людей разом.</p>
+        <h2 class="scene-headline">Запали вогні у кожному вікні</h2>
+        <p class="scene-body">Щоб у 2027 світла, тепла й добрих новин було через край.</p>
       </div>
       <div class="windows-strip" data-interaction="light_up_window">
         <div class="windows-row" role="group" aria-label="Запали вікна міста">
@@ -171,8 +178,8 @@
         alt="Святковий засніжений двір із високою ялинкою і гірляндами"
       >
       <div class="scene-copy copy-upper-left">
-        <h2 class="scene-headline">Ялинка, сміх і сніжки чекають у дворі</h2>
-        <p class="scene-body">Під пухнастим снігом оживає свято: санчата, веселий песик і подарунки.</p>
+        <h2 class="scene-headline">Ялинка, сніжки і наш пес у шарфику</h2>
+        <p class="scene-body">Погладь песика, кинь сніжку й заскоч на санчата!</p>
         <div class="copy-actions">
           <button type="button" id="btn-pop-gift" class="btn-primary" data-interaction="pop_gift_box">
             Відкрити сюрприз
@@ -199,6 +206,25 @@
       <button type="button" id="prop-dog-btn" class="prop-dog-btn" data-interaction="pet_the_dog" aria-label="Погладити веселого песика">
         <img src="assets/layers/prop-happy-dog.webp" alt="Щасливе цуценя в українському шарфику">
       </button>
+      <button type="button" id="prop-snowman-btn" class="prop-snowman-btn" aria-label="Привітати усміхненого сніговика">
+        <svg viewBox="0 0 110 150" aria-hidden="true">
+          <circle cx="55" cy="116" r="28" fill="#e6eef9" stroke="#adc2e2" stroke-width="2"></circle>
+          <circle cx="55" cy="74" r="21" fill="#edf3fc" stroke="#adc2e2" stroke-width="2"></circle>
+          <circle cx="55" cy="40" r="15" fill="#f3f7fd" stroke="#adc2e2" stroke-width="2"></circle>
+          <rect x="40" y="14" width="30" height="16" rx="4" fill="#e03c32"></rect>
+          <rect x="36" y="26" width="38" height="6" rx="3" fill="#ffbe2e"></rect>
+          <circle cx="50" cy="37" r="2.2" fill="#0f1b38"></circle>
+          <circle cx="60" cy="37" r="2.2" fill="#0f1b38"></circle>
+          <polygon points="55,41 68,44 55,47" fill="#f27d24"></polygon>
+          <path d="M49 50 Q55 55 61 50" fill="none" stroke="#0f1b38" stroke-width="2" stroke-linecap="round"></path>
+          <rect x="36" y="53" width="38" height="8" rx="4" fill="#e03c32"></rect>
+          <rect x="61" y="58" width="8" height="19" rx="3" fill="#ffbe2e"></rect>
+          <circle cx="55" cy="70" r="2.6" fill="#0f1b38"></circle>
+          <circle cx="55" cy="82" r="2.6" fill="#0f1b38"></circle>
+          <path d="M35 72 L16 56 M21 60 L16 49" stroke="#6b4423" stroke-width="3.2" stroke-linecap="round"></path>
+          <path d="M75 72 L95 54 M88 60 L96 48" stroke="#6b4423" stroke-width="3.2" stroke-linecap="round"></path>
+        </svg>
+      </button>
     </section>
 
     <!-- Scene 5: Holiday Table -->
@@ -219,8 +245,8 @@
       <button type="button" class="tangerine-hotspot" data-interaction="peel_tangerine" style="right: 11%; bottom: 13%;" aria-label="Почистити мандарин"></button>
 
       <div class="scene-copy copy-center-window">
-        <h2 class="scene-headline">Найкращі розмови починаються за теплим столом</h2>
-        <p class="scene-body">Поруч із вікном пахнуть мандарини, горить свічка, а олівʼє збирає всю родину.</p>
+        <h2 class="scene-headline">Де олівʼє, там і справжнє свято</h2>
+        <p class="scene-body">Відкривай шампанське, чокаємося за мир і чистимо мандаринки!</p>
         <div class="copy-actions">
           <button type="button" id="btn-toast-champagne" class="btn-primary" data-interaction="toast_champagne_glasses">
             Підняти келихи
@@ -267,8 +293,8 @@
         alt="Зоряне зимове небо із золотистим сяйвом над засніженими пагорбами"
       >
       <div class="scene-copy copy-left">
-        <h2 class="scene-headline">Загадай бажання, яке зігріє весь рік</h2>
-        <p class="scene-body">Відпусти теплий ліхтарик у зорі й збережи голосове побажання локально на цьому пристрої.</p>
+        <h2 class="scene-headline">Загадай бажання під зорями</h2>
+        <p class="scene-body">Запусти ліхтарик або нашепчи бажання собі на згадку: запис лишається тільки на твоєму пристрої.</p>
         <div class="copy-actions">
           <button type="button" id="btn-release-lantern" class="btn-primary" data-interaction="release_wish_lantern">
             Відпустити ліхтарик
@@ -305,8 +331,8 @@
         alt="Святкова площа українського міста під яскравими феєрверками 2027 року"
       >
       <div class="scene-copy copy-center-upper">
-        <h2 class="scene-headline">Хай 2027 рік принесе мир, тепло і світло</h2>
-        <p class="scene-body">Відкрий персональне привітання, обери свій настрій і поділися цим теплом із близькими.</p>
+        <h2 class="scene-headline">З 2027 роком! Нехай пре щастя!</h2>
+        <p class="scene-body">Забирай побажання, запускай салют і кидай цю листівку своїм.</p>
       </div>
 
       <div class="finale-stage">
@@ -329,6 +355,7 @@
           <div id="card-wishes" class="card-wishes"></div>
           <p id="card-achievements" class="card-achievements" hidden></p>
           <div class="card-actions">
+            <button type="button" id="btn-finale-voice" class="btn-primary" hidden>Послухати привітання</button>
             <button type="button" id="btn-finale-builder" class="btn-primary">Створити свою листівку</button>
             <button type="button" id="btn-finale-fireworks" class="btn-secondary">Салют</button>
             <button type="button" id="btn-finale-copy" class="btn-secondary">Скопіювати посилання</button>
