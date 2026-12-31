@@ -113,6 +113,7 @@
         <p class="cover-subtitle">З Новим роком, Україно!</p>
         <p id="cover-recipient" class="cover-recipient" hidden></p>
         <p id="cover-countdown" class="cover-countdown" aria-live="polite"></p>
+        <button type="button" id="btn-cover-start" class="btn-primary cover-start-btn">Відкрити привітання</button>
       </div>
       <img
         class="scene-near"
@@ -408,6 +409,8 @@
             <button type="button" id="btn-finale-fireworks" class="btn-secondary">Салют</button>
             <button type="button" id="btn-finale-copy" class="btn-secondary">Скопіювати посилання</button>
             <a id="btn-finale-tg" class="btn-secondary" href="https://t.me/share/url" target="_blank" rel="noopener">Telegram</a>
+            <a id="btn-finale-viber" class="btn-secondary" href="viber://forward">Viber</a>
+            <a id="btn-finale-wa" class="btn-secondary" href="https://wa.me/" target="_blank" rel="noopener">WhatsApp</a>
             <a id="btn-finale-sms" class="btn-secondary" href="sms:">SMS</a>
             <button type="button" id="btn-finale-replay" class="btn-secondary">Спочатку</button>
           </div>
@@ -433,6 +436,7 @@
         Автопоказ
       </button>
       <span id="scene-indicator-name" class="scene-indicator-name">Остання ніч року</span>
+      <span id="scene-counter" class="scene-counter" aria-label="Номер сцени">1 / 7</span>
     </div>
     <div class="dock-group">
       <button type="button" id="btn-prev-scene" class="dock-btn" aria-label="Попередня сцена">Назад</button>
@@ -549,6 +553,10 @@
           <label class="check-option">
             <input type="checkbox" id="s-autoplay">
             <span>Автоматичне гортання сцен</span>
+          </label>
+          <label class="check-option">
+            <input type="checkbox" id="s-autovoice" checked>
+            <span>Автоматичне зачитування привітання</span>
           </label>
         </div>
         <div class="share-actions">

@@ -724,6 +724,8 @@ export class InteractiveController {
     const photoImg = document.getElementById('card-photo-img');
     const achWrap = document.getElementById('card-achievements');
     const tgLink = document.getElementById('btn-finale-tg');
+    const viberLink = document.getElementById('btn-finale-viber');
+    const waLink = document.getElementById('btn-finale-wa');
     const smsLink = document.getElementById('btn-finale-sms');
 
     const preset = this.config.preset;
@@ -797,6 +799,12 @@ export class InteractiveController {
       : 'Світле новорічне привітання MagicWish 2027';
     if (tgLink) {
       tgLink.href = `https://t.me/share/url?url=${encodeURIComponent(shareUrl)}&text=${encodeURIComponent(shareText)}`;
+    }
+    if (viberLink) {
+      viberLink.href = `viber://forward?text=${encodeURIComponent(`${shareText}: ${shareUrl}`)}`;
+    }
+    if (waLink) {
+      waLink.href = `https://wa.me/?text=${encodeURIComponent(`${shareText}: ${shareUrl}`)}`;
     }
     if (smsLink) {
       smsLink.href = `sms:?&body=${encodeURIComponent(`${shareText}: ${shareUrl}`)}`;

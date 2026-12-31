@@ -50,6 +50,11 @@ body.is-large-font {
   box-sizing: border-box;
 }
 
+/* Guarantee author display rules never override the HTML hidden attribute */
+[hidden] {
+  display: none !important;
+}
+
 html,
 body {
   margin: 0;
@@ -178,6 +183,14 @@ body {
   font-weight: 700;
   color: var(--snow-bright);
   font-variant-numeric: tabular-nums;
+}
+
+.cover-start-btn {
+  margin-top: 18px;
+  pointer-events: auto;
+  font-size: var(--text-body);
+  padding: 13px 26px;
+  box-shadow: 0 12px 28px rgba(6, 13, 31, 0.55);
 }
 
 /* Minimal corner-anchored header: hidden strictly at p = 0 */
@@ -402,7 +415,7 @@ body {
 .copy-center-window {
   top: clamp(66px, 11dvh, 112px);
   left: 50%;
-  transform: translateX(-50%);
+  translate: -50% 0;
   text-align: center;
   max-width: min(540px, 84vw);
 }
@@ -419,7 +432,7 @@ body {
 .copy-center-upper {
   top: clamp(72px, 12dvh, 118px);
   left: 50%;
-  transform: translateX(-50%);
+  translate: -50% 0;
   text-align: center;
   max-width: min(620px, 86vw);
 }
@@ -1153,11 +1166,25 @@ button:disabled {
   outline-offset: 2px;
 }
 
-.scene-dock.is-prominent .dock-next-btn {
+.scene-dock.is-prominent .dock-next-btn:not(:disabled) {
   background: var(--accent-gold);
   color: var(--accent-gold-ink);
   border-color: var(--accent-gold);
   padding: 11px 18px;
+}
+
+.scene-counter {
+  font-size: var(--text-sm);
+  font-weight: 700;
+  color: var(--snow-bright);
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: rgba(var(--bg-canvas-rgb), 0.66);
+  border: 1px solid rgba(215, 227, 244, 0.2);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  flex-shrink: 0;
+  display: none;
 }
 
 .scene-indicator-name {
@@ -1297,9 +1324,17 @@ dialog.mw-dialog::backdrop {
   transition: border-color var(--dur-fast) var(--ease-out);
 }
 
-.text-input:focus,
-.text-area:focus {
-  outline: none;
+.text-input:focus-visible,
+.text-area:focus-visible,
+.window-light-btn:focus-visible,
+.prop-dog-btn:focus-visible,
+.prop-sled-btn:focus-visible,
+.prop-snowman-btn:focus-visible,
+.ing-btn:focus-visible,
+.seg-btn:focus-visible,
+.tangerine-hotspot:focus-visible {
+  outline: 2px solid var(--accent-gold);
+  outline-offset: 2px;
   border-color: var(--accent-gold);
 }
 
@@ -1469,6 +1504,7 @@ dialog.mw-dialog::backdrop {
     top: clamp(64px, 11dvh, 96px);
     left: 18px;
     right: 18px;
+    translate: none;
     transform: none;
     max-width: none;
     text-align: left;
@@ -1524,8 +1560,8 @@ dialog.mw-dialog::backdrop {
   }
 
   .snow-hud {
-    top: auto;
-    bottom: 215px;
+    top: 66px;
+    bottom: auto;
     right: 14px;
   }
 
@@ -1538,6 +1574,19 @@ dialog.mw-dialog::backdrop {
 
   .scene-indicator-name {
     display: none;
+  }
+
+  .scene-counter {
+    display: inline-flex;
+    align-items: center;
+    padding: 5px 8px;
+    font-size: 0.78rem;
+  }
+
+  .dock-btn {
+    padding: 7px 10px;
+    font-size: 0.78rem;
+    white-space: nowrap;
   }
 
   .finale-card {

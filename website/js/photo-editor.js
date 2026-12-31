@@ -282,11 +282,12 @@ export class PhotoEditor {
     ctx.lineWidth = 2;
     this.traceFramePath(ctx, w, h, this.state.frame);
     ctx.stroke();
-    ctx.fillStyle = '#9cb1d1';
-    ctx.font = '500 14px Manrope, sans-serif';
+    ctx.fillStyle = '#adc2e2';
+    ctx.font = '600 12px Nunito, sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText('Обери сімейне або особисте фото', w / 2, h / 2 - 4);
-    ctx.fillText('воно залишиться лише тут', w / 2, h / 2 + 18);
+    ctx.fillText('Обери фото', w / 2, h / 2 - 10);
+    ctx.fillText('воно лишиться', w / 2, h / 2 + 8);
+    ctx.fillText('лише на пристрої', w / 2, h / 2 + 26);
   }
 
   traceFramePath(ctx, w, h, frame) {

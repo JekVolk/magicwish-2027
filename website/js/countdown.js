@@ -10,6 +10,7 @@ export function startCountdown(el, onMidnight) {
 
   const pad = (n) => String(Math.max(0, Math.floor(n))).padStart(2, '0');
 
+  let id = null;
   const tick = () => {
     const now = Date.now();
     const diff = target - now;
@@ -18,6 +19,10 @@ export function startCountdown(el, onMidnight) {
       if (!midnightFired) {
         midnightFired = true;
         if (typeof onMidnight === 'function') onMidnight();
+      }
+      if (id !== null) {
+        clearInterval(id);
+        id = null;
       }
       return;
     }
@@ -33,6 +38,10 @@ export function startCountdown(el, onMidnight) {
   };
 
   tick();
-  const id = setInterval(tick, 1000);
-  return () => clearInterval(id);
+  if (!midnightFired) {
+    id = setInterval(tick, 1000);
+  }
+  return () => {
+    if (id !== null) clearInterval(id);
+  };
 }

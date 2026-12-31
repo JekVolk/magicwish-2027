@@ -53,34 +53,45 @@ export class AudioManager {
   async probeAssets() {
     if (this.probed) return;
     this.probed = true;
-    const probe = async (base) => {
-      const testExts = ['mp3', 'ogg'];
-      for (const ext of testExts) {
-        const url = `assets/audio/${base}.${ext}`;
-        try {
-          const res = await fetch(url, { method: 'HEAD' });
-          if (res.ok) return url;
-        } catch {
-          // silent fallback
+    // Read prebuilt audio manifest once instead of 23+ parallel HEAD requests!
+    try {
+      const res = await fetch('assets/audio/manifest.json');
+      if (res.ok) {
+        const manifest = await res.json();
+        const musicItems = manifest.music || [];
+        musicItems.forEach((m) => {
+          const url = m.mp3 ? `assets/audio/${m.mp3.replace(/^assets\/audio\//, '')}` : `assets/audio/music/${m.id}.mp3`;
+          this.availableMusic.set(`music/${m.id}`, url);
+        });
+        const sfxItems = manifest.sfx || [];
+        sfxItems.forEach((s) => {
+          const url = s.mp3 ? `assets/audio/${s.mp3.replace(/^assets\/audio\//, '')}` : `assets/audio/sfx/${s.id}.mp3`;
+          this.availableSfx.set(s.id, url);
+        });
+        if (this.enabled && this.unlocked && this.currentSceneId) {
+          this.playSceneMusic(this.currentSceneId);
         }
+        return;
       }
-      return false;
-    };
+    } catch {
+      // Fallback gracefully if manifest unavailable
+    }
+    // Minimal deterministic map without firing HEAD storm
+    Object.values(SCENE_TRACKS).forEach((name) => this.availableMusic.set(name, `assets/audio/${name}.mp3`));
+    SFX_NAMES.forEach((name) => this.availableSfx.set(name, `assets/audio/sfx/${name}.mp3`));
+  }
 
-    const musicEntries = Object.values(SCENE_TRACKS);
-    await Promise.all([
-      ...musicEntries.map(async (name) => {
-        const found = await probe(name);
-        this.availableMusic.set(name, found);
-      }),
-      ...SFX_NAMES.map(async (name) => {
-        const found = await probe(`sfx/${name}`);
-        this.availableSfx.set(name, found);
-      }),
-    ]);
+  pauseForHidden() {
+    if (this.activeAudio && !this.activeAudio.paused) {
+      this._pausedByHidden = true;
+      this.activeAudio.pause();
+    }
+  }
 
-    if (this.enabled && this.unlocked && this.currentSceneId) {
-      this.playSceneMusic(this.currentSceneId);
+  resumeFromHidden() {
+    if (this._pausedByHidden && this.enabled && this.activeAudio) {
+      this._pausedByHidden = false;
+      this.activeAudio.play().catch(() => {});
     }
   }
 
@@ -224,27 +235,24 @@ export class AudioManager {
   }
 
   async playVoiceGreeting(role = 'family') {
+    if (!this.enabled) return false;
     this.unlock();
-    const candidates = [`assets/audio/voice/voice_${role}.mp3`, `assets/audio/voice/voice_${role}.ogg`, 'assets/audio/voice/voice_intro.mp3'];
-    for (const url of candidates) {
-      try {
-        const res = await fetch(url, { method: 'HEAD' });
-        if (res.ok) {
-          const prevVol = this.activeAudio ? this.activeAudio.volume : 0;
-          if (this.activeAudio) this.activeAudio.volume = Math.min(prevVol, 0.14);
-          const v = new Audio(url);
-          v.volume = 0.92;
-          v.addEventListener('ended', () => {
-            if (this.activeAudio && this.enabled) this.activeAudio.volume = this.musicVolume;
-          }, { once: true });
-          await v.play();
-          return true;
-        }
-      } catch {
-        // silent fallback
-      }
+    const knownVoices = new Set(['intro', 'family', 'grandparents']);
+    const chosen = knownVoices.has(role) ? role : 'intro';
+    const url = `assets/audio/voice/voice_${chosen}.mp3`;
+    try {
+      const prevVol = this.activeAudio ? this.activeAudio.volume : this.musicVolume;
+      if (this.activeAudio) this.activeAudio.volume = Math.min(prevVol, 0.12);
+      const v = new Audio(url);
+      v.volume = 0.94;
+      v.addEventListener('ended', () => {
+        if (this.activeAudio && this.enabled) this.activeAudio.volume = this.musicVolume;
+      }, { once: true });
+      await v.play();
+      return true;
+    } catch {
+      return false;
     }
-    return false;
   }
 
   playSynthFallback(name) {

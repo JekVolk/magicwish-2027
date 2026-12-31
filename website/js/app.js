@@ -65,9 +65,12 @@ class MagicWishApp {
     this.dockEl = document.getElementById('scene-dock');
     this.progressBarEl = document.getElementById('story-progress-fill');
     this.sceneNameEl = document.getElementById('scene-indicator-name');
+    this.sceneCounterEl = document.getElementById('scene-counter');
     this.prevBtn = document.getElementById('btn-prev-scene');
     this.nextBtn = document.getElementById('btn-next-scene');
     this.soundBtn = document.getElementById('btn-sound-toggle');
+    this.autoVoiceEnabled = true;
+    this.playedAutoVoices = new Set();
     this.autoplayBtn = document.getElementById('btn-autoplay-toggle');
   }
 
@@ -329,6 +332,48 @@ class MagicWishApp {
     window.addEventListener('pointerdown', firstUnlock, { passive: true });
     window.addEventListener('keydown', firstUnlock, { passive: true });
 
+    // Cover Start CTA: unlocks audio, auto-reads intro greeting, steps to Scene 2
+    const coverStartBtn = document.getElementById('btn-cover-start');
+    if (coverStartBtn) {
+      coverStartBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        this.audio.unlock();
+        this.audio.playSfx('holiday_chimes');
+        if (this.autoVoiceEnabled && !this.playedAutoVoices.has('intro')) {
+          this.playedAutoVoices.add('intro');
+          this.audio.playVoiceGreeting('intro');
+        }
+        this.jumpToScene(1);
+      });
+    }
+
+    // Auto-voice setting checkbox
+    const autoVoiceCb = document.getElementById('s-autovoice');
+    if (autoVoiceCb) {
+      autoVoiceCb.checked = this.autoVoiceEnabled;
+      autoVoiceCb.addEventListener('change', () => {
+        this.autoVoiceEnabled = autoVoiceCb.checked;
+      });
+    }
+
+    // Click outside native <dialog> backdrop to close
+    document.querySelectorAll('dialog.mw-dialog').forEach((dlg) => {
+      dlg.addEventListener('click', (ev) => {
+        if (ev.target === dlg) dlg.close();
+      });
+    });
+
+    // Pause audio & VFX loop when tab/phone is backgrounded
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) {
+        this.audio.pauseForHidden();
+        this.vfx.stop();
+      } else {
+        this.audio.resumeFromHidden();
+        if (!this.isScreenshot) this.vfx.start();
+      }
+    });
+
     // Top wordmark returns to top
     const wordmark = document.getElementById('wordmark-btn');
     if (wordmark) {
@@ -424,7 +469,8 @@ class MagicWishApp {
     // Keyboard shortcuts
     window.addEventListener('keydown', (e) => {
       const tag = (document.activeElement?.tagName || '').toLowerCase();
-      if (['input', 'textarea', 'select'].includes(tag)) return;
+      if (['input', 'textarea', 'select', 'button', 'a', 'summary'].includes(tag)) return;
+      if (e.target && e.target.closest && e.target.closest('button, a, summary, [role="button"]')) return;
       if (document.querySelector('dialog[open]')) return;
       if (e.key === 'ArrowDown' || e.key === 'PageDown' || e.key === ' ') {
         e.preventDefault();
@@ -690,10 +736,17 @@ class MagicWishApp {
       const sc = scenes[currentIdx];
       this.vfx.setScene(sc.scene_id);
       this.audio.playSceneMusic(sc.scene_id);
+      if (sc.scene_id === 'finale_2027' && this.autoVoiceEnabled && this.audio.unlocked && !this.playedAutoVoices.has('finale')) {
+        this.playedAutoVoices.add('finale');
+        this.audio.playVoiceGreeting(this.config.role || 'family');
+      }
     }
 
     if (this.sceneNameEl && scenes[currentIdx]) {
       this.sceneNameEl.textContent = scenes[currentIdx].title;
+    }
+    if (this.sceneCounterEl) {
+      this.sceneCounterEl.textContent = `${currentIdx + 1} / ${count}`;
     }
     if (this.prevBtn) this.prevBtn.disabled = currentIdx === 0;
     if (this.nextBtn) this.nextBtn.disabled = currentIdx === count - 1;
