@@ -1,9 +1,9 @@
 {
   "project": "MagicWish 2027",
-  "generated_at": "2026-12-31T19:56:56.019974+00:00",
-  "total_assets": 73,
-  "total_bytes": 8479136,
-  "total_mb": 8.09,
+  "generated_at": "2026-12-31T20:08:32.995729+00:00",
+  "total_assets": 83,
+  "total_bytes": 11244789,
+  "total_mb": 10.72,
   "assets": [
     {
       "id": "prop-champagne-bottle",
@@ -743,6 +743,50 @@
       "bytes": 85090
     },
     {
+      "id": "voice_couples_mp3",
+      "category": "sfx",
+      "format": "mp3",
+      "model": "local-procedural-synth-v1",
+      "license": "Project-generated procedural audio (CC0-compatible)",
+      "version": "1.0.0",
+      "status": "approved",
+      "optimized_path": "assets/audio/voice/voice_couples.mp3",
+      "bytes": 264821
+    },
+    {
+      "id": "voice_couples_ogg",
+      "category": "sfx",
+      "format": "ogg",
+      "model": "local-procedural-synth-v1",
+      "license": "Project-generated procedural audio (CC0-compatible)",
+      "version": "1.0.0",
+      "status": "approved",
+      "optimized_path": "assets/audio/voice/voice_couples.ogg",
+      "bytes": 155854
+    },
+    {
+      "id": "voice_dev_mp3",
+      "category": "sfx",
+      "format": "mp3",
+      "model": "local-procedural-synth-v1",
+      "license": "Project-generated procedural audio (CC0-compatible)",
+      "version": "1.0.0",
+      "status": "approved",
+      "optimized_path": "assets/audio/voice/voice_dev.mp3",
+      "bytes": 265918
+    },
+    {
+      "id": "voice_dev_ogg",
+      "category": "sfx",
+      "format": "ogg",
+      "model": "local-procedural-synth-v1",
+      "license": "Project-generated procedural audio (CC0-compatible)",
+      "version": "1.0.0",
+      "status": "approved",
+      "optimized_path": "assets/audio/voice/voice_dev.ogg",
+      "bytes": 175990
+    },
+    {
       "id": "voice_family_mp3",
       "category": "sfx",
       "format": "mp3",
@@ -751,7 +795,7 @@
       "version": "1.0.0",
       "status": "approved",
       "optimized_path": "assets/audio/voice/voice_family.mp3",
-      "bytes": 105370
+      "bytes": 274330
     },
     {
       "id": "voice_family_ogg",
@@ -762,7 +806,29 @@
       "version": "1.0.0",
       "status": "approved",
       "optimized_path": "assets/audio/voice/voice_family.ogg",
-      "bytes": 73130
+      "bytes": 160701
+    },
+    {
+      "id": "voice_gamer_mp3",
+      "category": "sfx",
+      "format": "mp3",
+      "model": "local-procedural-synth-v1",
+      "license": "Project-generated procedural audio (CC0-compatible)",
+      "version": "1.0.0",
+      "status": "approved",
+      "optimized_path": "assets/audio/voice/voice_gamer.mp3",
+      "bytes": 241781
+    },
+    {
+      "id": "voice_gamer_ogg",
+      "category": "sfx",
+      "format": "ogg",
+      "model": "local-procedural-synth-v1",
+      "license": "Project-generated procedural audio (CC0-compatible)",
+      "version": "1.0.0",
+      "status": "approved",
+      "optimized_path": "assets/audio/voice/voice_gamer.ogg",
+      "bytes": 151271
     },
     {
       "id": "voice_grandparents_mp3",
@@ -773,7 +839,7 @@
       "version": "1.0.0",
       "status": "approved",
       "optimized_path": "assets/audio/voice/voice_grandparents.mp3",
-      "bytes": 114461
+      "bytes": 273233
     },
     {
       "id": "voice_grandparents_ogg",
@@ -784,7 +850,7 @@
       "version": "1.0.0",
       "status": "approved",
       "optimized_path": "assets/audio/voice/voice_grandparents.ogg",
-      "bytes": 77326
+      "bytes": 157126
     },
     {
       "id": "voice_intro_mp3",
@@ -795,7 +861,7 @@
       "version": "1.0.0",
       "status": "approved",
       "optimized_path": "assets/audio/voice/voice_intro.mp3",
-      "bytes": 83114
+      "bytes": 257507
     },
     {
       "id": "voice_intro_ogg",
@@ -806,7 +872,51 @@
       "version": "1.0.0",
       "status": "approved",
       "optimized_path": "assets/audio/voice/voice_intro.ogg",
-      "bytes": 58372
+      "bytes": 151131
+    },
+    {
+      "id": "voice_kids_mp3",
+      "category": "sfx",
+      "format": "mp3",
+      "model": "local-procedural-synth-v1",
+      "license": "Project-generated procedural audio (CC0-compatible)",
+      "version": "1.0.0",
+      "status": "approved",
+      "optimized_path": "assets/audio/voice/voice_kids.mp3",
+      "bytes": 249095
+    },
+    {
+      "id": "voice_kids_ogg",
+      "category": "sfx",
+      "format": "ogg",
+      "model": "local-procedural-synth-v1",
+      "license": "Project-generated procedural audio (CC0-compatible)",
+      "version": "1.0.0",
+      "status": "approved",
+      "optimized_path": "assets/audio/voice/voice_kids.ogg",
+      "bytes": 147787
+    },
+    {
+      "id": "voice_love_mp3",
+      "category": "sfx",
+      "format": "mp3",
+      "model": "local-procedural-synth-v1",
+      "license": "Project-generated procedural audio (CC0-compatible)",
+      "version": "1.0.0",
+      "status": "approved",
+      "optimized_path": "assets/audio/voice/voice_love.mp3",
+      "bytes": 218741
+    },
+    {
+      "id": "voice_love_ogg",
+      "category": "sfx",
+      "format": "ogg",
+      "model": "local-procedural-synth-v1",
+      "license": "Project-generated procedural audio (CC0-compatible)",
+      "version": "1.0.0",
+      "status": "approved",
+      "optimized_path": "assets/audio/voice/voice_love.ogg",
+      "bytes": 132140
     }
   ]
 }

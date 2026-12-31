@@ -237,7 +237,10 @@ export class AudioManager {
   async playVoiceGreeting(role = 'family') {
     if (!this.enabled) return false;
     this.unlock();
-    const knownVoices = new Set(['intro', 'family', 'grandparents']);
+    const knownVoices = new Set([
+      'intro', 'family', 'grandparents', 'kids', 'dev',
+      'gamer', 'couples', 'love', 'toast', 'finale',
+    ]);
     const chosen = knownVoices.has(role) ? role : 'intro';
     const url = `assets/audio/voice/voice_${chosen}.mp3`;
     try {
@@ -246,6 +249,9 @@ export class AudioManager {
       const v = new Audio(url);
       v.volume = 0.94;
       v.addEventListener('ended', () => {
+        if (this.activeAudio && this.enabled) this.activeAudio.volume = this.musicVolume;
+      }, { once: true });
+      v.addEventListener('error', () => {
         if (this.activeAudio && this.enabled) this.activeAudio.volume = this.musicVolume;
       }, { once: true });
       await v.play();
