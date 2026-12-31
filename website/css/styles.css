@@ -1063,9 +1063,7 @@ button:disabled {
 }
 
 .olivier-bowl-svg {
-  width: 148px;
-  height: 92px;
-  display: block;
+  display: none !important;
 }
 
 #olivier-spoon.is-stirring {
@@ -1737,9 +1735,7 @@ dialog.mw-dialog::backdrop {
   }
 
   .olivier-bowl-svg {
-    width: 96px;
-    height: 62px;
-    flex-shrink: 0;
+    display: none !important;
   }
 
   .champagne-stage {
