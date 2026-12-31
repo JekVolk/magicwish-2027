@@ -306,7 +306,6 @@ export class AudioManager {
 
   async playVoiceGreeting(role = 'family', { forcePlay = false } = {}) {
     if (!this.enabled && !forcePlay) return false;
-    if (forcePlay && !this.enabled) this.setEnabled(true);
     this.unlock();
     const knownVoices = new Set([
       'intro', 'family', 'grandparents', 'kids', 'dev',
@@ -316,9 +315,11 @@ export class AudioManager {
     const url = `assets/audio/voice/voice_${chosen}.mp3`;
     this.stopSpeech();
     this.stopVoice();
+    const myGen = (this.voiceGen = (this.voiceGen || 0) + 1);
     const v = new Audio(url);
     v.volume = 0.96;
     v.preload = 'auto';
+    this.activeVoice = v;
     const onDone = () => {
       if (this.activeVoice === v) {
         this.activeVoice = null;
@@ -329,7 +330,10 @@ export class AudioManager {
     v.addEventListener('error', onDone, { once: true });
     try {
       await v.play();
-      this.activeVoice = v;
+      if (this.voiceGen !== myGen) {
+        v.pause();
+        return false;
+      }
       this.applyDucking(true);
       return true;
     } catch {
@@ -364,7 +368,9 @@ export class AudioManager {
           voices.find((v) => /ukrain/i.test(v.name)) ||
           null;
       }
-      if (this.cachedUkVoice) utter.voice = this.cachedUkVoice;
+      // Avoid garbled non-Ukrainian TTS when the device has no Ukrainian voice installed
+      if (!this.cachedUkVoice) return false;
+      utter.voice = this.cachedUkVoice;
       this.applyDucking(true);
       utter.onend = () => {
         if (!this.activeVoice) this.applyDucking(false);

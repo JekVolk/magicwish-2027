@@ -71,49 +71,187 @@ export class InteractiveController {
     this.refreshAchievements();
   }
 
-  downloadPostcardPng() {
+  async downloadPostcardPng() {
     const W = 1200;
     const H = 630;
     const c = document.createElement('canvas');
     c.width = W;
     c.height = H;
     const ctx = c.getContext('2d');
-    const isLight = this.config && this.config.themeId === 'frost-day';
+    if (!ctx) return;
 
-    // Festive gradient background matching active theme
-    const bg = ctx.createLinearGradient(0, 0, W, H);
-    if (isLight) {
-      bg.addColorStop(0, '#b8d3e8');
-      bg.addColorStop(0.55, '#dbeaf5');
-      bg.addColorStop(1, '#f5ebd9');
+    try {
+      if (document.fonts && document.fonts.ready) await document.fonts.ready;
+    } catch { /* ignore */ }
+
+    const themeId = (this.config && this.config.themeId) || 'midnight-gold';
+    const isLight = themeId === 'frost-day';
+    const theme = (this.config && this.config.theme) || {
+      bg_canvas: '#07162b', bg_surface: '#0e2442', secondary: '#154370',
+      text_primary: '#f6ebda', text_muted: '#c4dcf2', accent: '#f2b95c', highlight: '#ef5b67',
+    };
+    const preset = (this.config && this.config.preset) || { label: 'Сімейний' };
+    const accentColor = isLight ? '#9e4f12' : (themeId === 'midnight-gold' ? '#f5cb6e' : theme.accent);
+    const inkColor = isLight ? '#162e45' : '#fff8ec';
+    const mutedColor = isLight ? '#2c4964' : '#f0dfc4';
+
+    const loadImg = (src) => new Promise((resolve) => {
+      if (!src) return resolve(null);
+      const im = new Image();
+      if (/^https?:/i.test(src)) im.crossOrigin = 'anonymous';
+      im.onload = () => resolve(im);
+      im.onerror = () => resolve(null);
+      im.src = src;
+    });
+
+    const [bgImg, photoImg] = await Promise.all([
+      loadImg('assets/layers/s7-scene.webp'),
+      loadImg(this.personalPhoto && this.personalPhoto.dataUrl),
+    ]);
+
+    // 1. Rich background photo (cover-fit) or theme gradient fallback
+    if (bgImg) {
+      const ratio = Math.max(W / bgImg.width, H / bgImg.height);
+      const dw = bgImg.width * ratio;
+      const dh = bgImg.height * ratio;
+      ctx.drawImage(bgImg, (W - dw) / 2, (H - dh) / 2, dw, dh);
+      const scrim = ctx.createLinearGradient(0, 0, W, H);
+      if (isLight) {
+        scrim.addColorStop(0, 'rgba(219, 234, 245, 0.72)');
+        scrim.addColorStop(0.55, 'rgba(244, 248, 252, 0.80)');
+        scrim.addColorStop(1, 'rgba(245, 235, 217, 0.82)');
+      } else {
+        scrim.addColorStop(0, `rgba(${themeId === 'emerald-frost' ? '6,25,20' : themeId === 'crimson-hearth' ? '25,8,14' : '11,22,40'}, 0.64)`);
+        scrim.addColorStop(0.55, `rgba(${themeId === 'emerald-frost' ? '13,41,33' : themeId === 'crimson-hearth' ? '41,17,25' : '22,16,12'}, 0.76)`);
+        scrim.addColorStop(1, `rgba(${themeId === 'emerald-frost' ? '6,25,20' : themeId === 'crimson-hearth' ? '25,8,14' : '11,22,40'}, 0.72)`);
+      }
+      ctx.fillStyle = scrim;
+      ctx.fillRect(0, 0, W, H);
     } else {
-      bg.addColorStop(0, '#07162b');
-      bg.addColorStop(0.58, '#0f284b');
-      bg.addColorStop(1, '#1a3554');
+      const bg = ctx.createLinearGradient(0, 0, W, H);
+      bg.addColorStop(0, theme.bg_canvas);
+      bg.addColorStop(1, theme.secondary || theme.bg_surface);
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, W, H);
     }
-    ctx.fillStyle = bg;
-    ctx.fillRect(0, 0, W, H);
 
-    // Subtle decorative filigree double border
-    ctx.strokeStyle = isLight ? 'rgba(212, 130, 42, 0.72)' : 'rgba(242, 206, 128, 0.65)';
-    ctx.lineWidth = 3;
-    ctx.strokeRect(24, 24, W - 48, H - 48);
-    ctx.lineWidth = 1;
-    ctx.strokeRect(34, 34, W - 68, H - 68);
-
-    // Sparkles
-    for (let i = 0; i < 42; i++) {
-      const sx = 60 + ((i * 197) % (W - 120));
-      const sy = 56 + ((i * 131) % (H - 112));
-      ctx.fillStyle = i % 2 === 0 ? (isLight ? 'rgba(212,130,42,0.4)' : 'rgba(255,220,135,0.45)') : 'rgba(130,206,255,0.42)';
+    // Helper: rounded rect
+    const roundRect = (x, y, w, h, r) => {
       ctx.beginPath();
-      ctx.arc(sx, sy, (i % 3) + 1.5, 0, Math.PI * 2);
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    };
+
+    // 2. Frosted editorial glass panel inside card
+    roundRect(42, 42, W - 84, H - 84, 28);
+    ctx.fillStyle = isLight ? 'rgba(255, 252, 246, 0.72)' : 'rgba(20, 14, 10, 0.56)';
+    ctx.fill();
+    ctx.strokeStyle = isLight ? 'rgba(158, 79, 18, 0.52)' : (themeId === 'emerald-frost' ? 'rgba(63,227,184,0.58)' : 'rgba(242,206,128,0.68)');
+    ctx.lineWidth = 2.5;
+    ctx.stroke();
+
+    roundRect(54, 54, W - 108, H - 108, 22);
+    ctx.strokeStyle = isLight ? 'rgba(158, 79, 18, 0.25)' : 'rgba(255, 232, 180, 0.28)';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+
+    // 3. Corner star medallions
+    const drawStar = (cx, cy, rOuter, rInner) => {
+      ctx.beginPath();
+      for (let i = 0; i < 8; i++) {
+        const a = (Math.PI / 4) * i - Math.PI / 2;
+        const r = i % 2 === 0 ? rOuter : rInner;
+        const px = cx + Math.cos(a) * r;
+        const py = cy + Math.sin(a) * r;
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.closePath();
+      ctx.fillStyle = accentColor;
       ctx.fill();
+    };
+    drawStar(78, 78, 10, 3.5);
+    drawStar(W - 78, 78, 10, 3.5);
+    drawStar(78, H - 78, 10, 3.5);
+    drawStar(W - 78, H - 78, 10, 3.5);
+
+    // Layout: 2-column if photo exists, else centered
+    const hasPhoto = Boolean(photoImg);
+    const tx = hasPhoto ? 740 : W / 2;
+    const maxTextW = hasPhoto ? 660 : 940;
+
+    if (hasPhoto) {
+      const cx = 250;
+      const cy = H / 2 - 8;
+      const rad = 148;
+      ctx.save();
+      ctx.shadowColor = 'rgba(0,0,0,0.45)';
+      ctx.shadowBlur = 24;
+      ctx.beginPath();
+      ctx.arc(cx, cy, rad + 8, 0, Math.PI * 2);
+      ctx.fillStyle = accentColor;
+      ctx.fill();
+      ctx.restore();
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(cx, cy, rad, 0, Math.PI * 2);
+      ctx.clip();
+      const pr = Math.max((rad * 2) / photoImg.width, (rad * 2) / photoImg.height);
+      const pw = photoImg.width * pr;
+      const ph = photoImg.height * pr;
+      ctx.drawImage(photoImg, cx - pw / 2, cy - ph / 2, pw, ph);
+      ctx.restore();
     }
 
-    const ink = isLight ? '#162e45' : '#f0f6ff';
-    const accent = isLight ? '#d4822a' : '#7dd3fc';
-    const muted = isLight ? '#4b6782' : '#c4dcf2';
+    // 4. Preset pill badge
+    ctx.textAlign = 'center';
+    const badgeLabel = preset.label || 'Сімейний';
+    ctx.font = '700 18px Nunito, sans-serif';
+    const bw = Math.max(120, ctx.measureText(badgeLabel).width + 36);
+    roundRect(tx - bw / 2, 82, bw, 34, 17);
+    ctx.fillStyle = isLight ? 'rgba(158, 79, 18, 0.14)' : 'rgba(255, 224, 150, 0.18)';
+    ctx.fill();
+    ctx.strokeStyle = accentColor;
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
+    ctx.fillStyle = accentColor;
+    ctx.fillText(badgeLabel, tx, 105);
+
+    // 5. Monumental glowing 2027
+    ctx.save();
+    ctx.shadowColor = isLight ? 'rgba(158, 79, 18, 0.25)' : 'rgba(245, 203, 110, 0.45)';
+    ctx.shadowBlur = 18;
+    ctx.fillStyle = accentColor;
+    ctx.font = '700 84px "Yeseva One", Georgia, serif';
+    ctx.fillText('2027', tx, 198);
+    ctx.restore();
+
+    const wrapLines = (text, maxWidth, font, maxLines = 4) => {
+      ctx.font = font;
+      const words = String(text || '').split(/\s+/).filter(Boolean);
+      const out = [];
+      let line = '';
+      for (const w of words) {
+        const test = line ? `${line} ${w}` : w;
+        if (ctx.measureText(test).width > maxWidth && line) {
+          out.push(line);
+          line = w;
+        } else {
+          line = test;
+        }
+      }
+      if (line) out.push(line);
+      if (out.length > maxLines) {
+        out.length = maxLines;
+        out[maxLines - 1] = out[maxLines - 1].replace(/\.*$/, '') + '…';
+      }
+      return out;
+    };
 
     const titleEl = document.getElementById('card-title');
     const bodyEl = document.getElementById('card-body');
@@ -121,57 +259,86 @@ export class InteractiveController {
     const fromEl = document.getElementById('card-from');
 
     const titleTxt = (titleEl && titleEl.textContent) || 'З Новим 2027 роком!';
-    const bodyTxt = ((msgEl && !msgEl.hidden && msgEl.textContent) || (bodyEl && bodyEl.textContent) || '').trim();
+    const bodyTxt = (bodyEl && bodyEl.textContent) || '';
+    const customMsg = (msgEl && !msgEl.hidden && msgEl.textContent) || '';
     const fromTxt = (fromEl && !fromEl.hidden && fromEl.textContent) || '';
 
-    ctx.textAlign = 'center';
-    ctx.fillStyle = accent;
-    ctx.font = '700 84px "Yeseva One", Georgia, serif';
-    ctx.fillText('2027', W / 2, 148);
+    // 6. Wrapped title
+    ctx.fillStyle = inkColor;
+    const tLines = wrapLines(titleTxt, maxTextW, '700 40px "Yeseva One", Georgia, serif', 2);
+    tLines.forEach((ln, i) => ctx.fillText(ln, tx, 258 + i * 46));
+    let curY = 258 + tLines.length * 46 + 12;
 
-    ctx.fillStyle = ink;
-    ctx.font = '700 42px "Yeseva One", Georgia, serif';
-    ctx.fillText(titleTxt.slice(0, 42), W / 2, 224);
+    // 7. Body copy (+ optional personal message)
+    ctx.fillStyle = mutedColor;
+    const bLines = wrapLines(bodyTxt, maxTextW, '600 22px Nunito, sans-serif', customMsg ? 2 : 3);
+    bLines.forEach((ln, i) => ctx.fillText(ln, tx, curY + i * 31));
+    curY += bLines.length * 31 + 14;
 
-    // Wrap body lines nicely
-    ctx.fillStyle = muted;
-    ctx.font = '600 26px Nunito, sans-serif';
-    const words = bodyTxt.split(/\s+/);
-    const lines = [];
-    let cur = '';
-    for (const w of words) {
-      const test = cur ? `${cur} ${w}` : w;
-      if (ctx.measureText(test).width > 940 && cur) {
-        lines.push(cur);
-        cur = w;
-      } else {
-        cur = test;
-      }
+    if (customMsg) {
+      const mLines = wrapLines(`«${customMsg}»`, maxTextW - 40, 'italic 600 20px Georgia, serif', 2);
+      const qh = mLines.length * 28 + 18;
+      roundRect(tx - (maxTextW - 20) / 2, curY - 22, maxTextW - 20, qh, 12);
+      ctx.fillStyle = isLight ? 'rgba(22, 46, 69, 0.06)' : 'rgba(255, 240, 210, 0.09)';
+      ctx.fill();
+      ctx.fillStyle = inkColor;
+      mLines.forEach((ln, i) => ctx.fillText(ln, tx, curY + i * 28));
+      curY += qh + 8;
     }
-    if (cur) lines.push(cur);
-    lines.slice(0, 4).forEach((ln, idx) => {
-      ctx.fillText(ln, W / 2, 298 + idx * 42);
+
+    // 8. Wish pills row
+    const SHORT_WISH = {
+      peace: '✦ Мир', health: '♥ Здоровʼя', money: '◈ Достаток',
+      love: '❤ Кохання', career: '★ Успіх', travel: '✿ Подорожі',
+    };
+    const chosen = ((this.config && this.config.wishes) || ['peace', 'health', 'money', 'love']).slice(0, 4);
+    ctx.font = '700 17px Nunito, sans-serif';
+    const gap = 12;
+    const pillWidths = chosen.map((id) => ctx.measureText(SHORT_WISH[id] || id).width + 28);
+    const totalPW = pillWidths.reduce((a, b) => a + b, 0) + gap * (chosen.length - 1);
+    let px = tx - totalPW / 2;
+    const py = Math.max(curY + 8, 434);
+    chosen.forEach((id, idx) => {
+      const pw = pillWidths[idx];
+      roundRect(px, py, pw, 34, 17);
+      ctx.fillStyle = isLight ? 'rgba(158, 79, 18, 0.11)' : 'rgba(255, 232, 180, 0.14)';
+      ctx.fill();
+      ctx.strokeStyle = isLight ? 'rgba(158, 79, 18, 0.42)' : 'rgba(242, 206, 128, 0.44)';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+      ctx.fillStyle = inkColor;
+      ctx.fillText(SHORT_WISH[id] || id, px + pw / 2, py + 23);
+      px += pw + gap;
     });
 
+    // 9. Sender signature & live site watermark
     if (fromTxt) {
-      ctx.fillStyle = accent;
-      ctx.font = 'italic 700 30px Georgia, serif';
-      ctx.fillText(fromTxt, W / 2, 514);
+      ctx.fillStyle = accentColor;
+      ctx.font = 'italic 700 28px Georgia, serif';
+      ctx.fillText(fromTxt, tx, 518);
     }
-    ctx.fillStyle = muted;
-    ctx.font = '600 18px Nunito, sans-serif';
-    ctx.fillText('MagicWish 2027 · jekvolk.github.io/magicwish-2027', W / 2, 568);
+    ctx.fillStyle = mutedColor;
+    ctx.font = '600 16px Nunito, sans-serif';
+    const liveHost = (window.location.host && !/127\.0\.0\.1|localhost/.test(window.location.host))
+      ? `${window.location.host}${window.location.pathname.replace(/\/$/, '')}`
+      : 'jekvolk.github.io/magicwish-2027';
+    ctx.fillText(`MagicWish 2027 · ${liveHost}`, tx, 558);
 
     c.toBlob((blob) => {
-      if (!blob) return;
+      if (!blob) {
+        this.showToast('Не вдалося створити PNG-листівку.');
+        return;
+      }
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = 'MagicWish-2027.png';
+      a.download = `MagicWish-2027-${themeId}.png`;
+      document.body.appendChild(a);
       a.click();
-      setTimeout(() => URL.revokeObjectURL(url), 4000);
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 8000);
       this.audio.playSfx('ui_chime');
-      this.showToast('Листівку MagicWish-2027.png збережено!');
+      this.showToast('Святкову листівку MagicWish-2027 збережено!');
     }, 'image/png');
   }
 
@@ -254,7 +421,6 @@ export class InteractiveController {
           if (this.litWindows.size === windowBtns.length) {
             this.vfx.launchSalvo(4);
             this.vfx.spawnConfetti(window.innerWidth * 0.5, window.innerHeight * 0.36, 56);
-            this.vfx.spawnSantaFlyby();
             this.showToast('Ура! Усе місто сяє теплим світлом!');
             this.awardAchievement('city_light', 'Хранитель вогнів');
           }
@@ -390,7 +556,7 @@ export class InteractiveController {
           tBtn.classList.add('is-hit');
           if (this.snowScore === 5) {
             this.vfx.launchFirework(0.7, 0.2);
-            this.awardAchievement('snow_sniper', 'Снайпер сніжків');
+            this.awardAchievement('snow_sniper', 'Снайпер сніжок');
           }
         });
       });
@@ -476,7 +642,7 @@ export class InteractiveController {
             olivierStatus.textContent =
               left > 0
                 ? `Додано ${this.olivierAdded.size} з ${OLIVIER_INGREDIENTS.length}`
-                : 'Олівʼє готове. Смачного нового року.';
+                : 'Олівʼє готове. Смачного Нового року.';
           }
           if (left === 0) {
             this.audio.playSfx('holiday_chimes');
@@ -540,13 +706,12 @@ export class InteractiveController {
       voiceOpenBtn.addEventListener('click', (e) => {
         e.stopPropagation();
         this.audio.unlock();
+        this.audio.stopSpeech();
+        this.audio.stopVoice();
         voiceDialog.showModal();
       });
       voiceDialog.querySelectorAll('[data-close-dialog]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          this.stopRecording();
-          voiceDialog.close();
-        });
+        btn.addEventListener('click', () => voiceDialog.close());
       });
       voiceDialog.addEventListener('close', () => {
         this.stopRecording();
@@ -581,8 +746,14 @@ export class InteractiveController {
         e.stopPropagation();
         cardWrap.hidden = true;
         coverWrap.hidden = false;
+        revealBtn?.setAttribute('aria-expanded', 'false');
         if (finaleScene) finaleScene.classList.remove('is-card-open');
         document.body.classList.remove('has-finale-card');
+      });
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && !cardWrap.hidden && !document.querySelector('dialog[open]')) {
+          closeCardBtn.click();
+        }
       });
     }
 
@@ -790,7 +961,7 @@ export class InteractiveController {
       }
     }
     if (this.capsuleFulfillBtn) {
-      this.capsuleFulfillBtn.textContent = fulfilled ? 'Повернути у очікування' : 'Збулося у 2027!';
+      this.capsuleFulfillBtn.textContent = fulfilled ? 'Повернути в очікування' : 'Збулося у 2027!';
     }
   }
 
@@ -838,14 +1009,15 @@ export class InteractiveController {
 
   downloadRecording() {
     if (!this.recBlob) return;
-    const ext = (this.recBlob.type || '').includes('mp4') ? 'm4a' : 'webm';
+    const t = this.recBlob.type || '';
+    const ext = t.includes('mp4') ? 'm4a' : t.includes('ogg') ? 'ogg' : 'webm';
     const a = document.createElement('a');
     a.href = URL.createObjectURL(this.recBlob);
     a.download = `MagicWish_2027_capsule.${ext}`;
     document.body.appendChild(a);
     a.click();
     a.remove();
-    setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+    setTimeout(() => URL.revokeObjectURL(a.href), 10000);
     if (this.voiceStatus) this.voiceStatus.textContent = 'Аудіо-капсулу збережено на твій пристрій!';
   }
 
@@ -866,21 +1038,49 @@ export class InteractiveController {
   }
 
   async startRecording() {
+    if (this.startingRec) return;
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
       this.voiceStatus.textContent = 'Цей браузер не підтримує мікрофон, але ти можеш зберегти нотатку в капсулу нижче!';
       return;
     }
+    this.startingRec = true;
+    this.recBtn.disabled = true;
     try {
-      this.recStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const dlg = document.getElementById('voice-dialog');
+      if (dlg && !dlg.open) {
+        stream.getTracks().forEach((tr) => tr.stop());
+        this.startingRec = false;
+        this.recBtn.disabled = false;
+        return;
+      }
+      this.recStream = stream;
       this.mediaChunks = [];
-      this.mediaRecorder = new MediaRecorder(this.recStream);
-      this.mediaRecorder.ondataavailable = (ev) => {
+      const candidates = ['audio/mp4', 'audio/webm;codecs=opus', 'audio/ogg;codecs=opus', 'audio/webm'];
+      const pickedMime = (typeof MediaRecorder !== 'undefined' && MediaRecorder.isTypeSupported)
+        ? candidates.find((m) => MediaRecorder.isTypeSupported(m))
+        : '';
+      const mr = pickedMime ? new MediaRecorder(this.recStream, { mimeType: pickedMime }) : new MediaRecorder(this.recStream);
+      this.mediaRecorder = mr;
+      const myCapsuleGen = (this.capsuleGen = this.capsuleGen || 0);
+      mr.ondataavailable = (ev) => {
         if (ev.data && ev.data.size > 0) this.mediaChunks.push(ev.data);
       };
-      this.mediaRecorder.onstop = async () => {
-        const blob = new Blob(this.mediaChunks, { type: this.mediaRecorder.mimeType || 'audio/webm' });
+      mr.onerror = () => {
+        this.stopStream();
+        this.recBtn.disabled = false;
+        this.stopBtn.disabled = true;
+        this.voiceStatus.textContent = 'Сталася помилка запису. Спробуй ще раз.';
+      };
+      mr.onstop = async () => {
+        const mime = mr.mimeType || pickedMime || 'audio/webm';
+        const blob = new Blob(this.mediaChunks, { type: mime });
         const dur = Math.max(1, Math.round((Date.now() - this.recStartAt) / 1000));
+        this.stopStream();
+        this.drawIdleWave();
+        if ((this.capsuleGen || 0) !== myCapsuleGen) return;
         await saveVoiceWish(blob, dur);
+        if ((this.capsuleGen || 0) !== myCapsuleGen) return;
         this.recBlob = blob;
         if (this.recAudioUrl) URL.revokeObjectURL(this.recAudioUrl);
         this.recAudioUrl = URL.createObjectURL(blob);
@@ -898,34 +1098,38 @@ export class InteractiveController {
         await saveCapsuleMeta(this.capsuleMeta);
         this.renderCapsuleCard(this.capsuleMeta);
         this.voiceStatus.textContent = `Капсулу часу 2027 збережено (${dur} с)! Відкриєш наступного року.`;
-        this.stopStream();
-        this.drawIdleWave();
       };
       this.recStartAt = Date.now();
-      this.mediaRecorder.start();
-      this.recBtn.disabled = true;
+      mr.start();
       this.stopBtn.disabled = false;
       this.voiceStatus.textContent = 'Йде запис... Говори своє бажання на 2027 рік.';
       this.startVisualizer();
+      if (this.maxRecTimer) clearTimeout(this.maxRecTimer);
+      this.maxRecTimer = setTimeout(() => this.stopRecording(), 120000);
     } catch {
+      this.recBtn.disabled = false;
       this.voiceStatus.textContent = 'Не вдалося отримати доступ до мікрофона. Перевір дозвіл або напиши нотатку нижче.';
+    } finally {
+      this.startingRec = false;
     }
   }
 
   startVisualizer() {
     const AudioCtx = window.AudioContext || window.webkitAudioContext;
     if (!AudioCtx || !this.recStream) return;
+    if (this.recAudioCtx) {
+      this.recAudioCtx.close().catch(() => {});
+      this.recAudioCtx = null;
+    }
     const ac = new AudioCtx();
+    this.recAudioCtx = ac;
     const src = ac.createMediaStreamSource(this.recStream);
     this.recAnalyser = ac.createAnalyser();
     this.recAnalyser.fftSize = 128;
     src.connect(this.recAnalyser);
     const data = new Uint8Array(this.recAnalyser.frequencyBinCount);
     const draw = () => {
-      if (!this.recAnalyser) {
-        ac.close().catch(() => {});
-        return;
-      }
+      if (!this.recAnalyser) return;
       const ctx = this.waveCanvas.getContext('2d');
       const w = this.waveCanvas.width;
       const h = this.waveCanvas.height;
@@ -944,6 +1148,10 @@ export class InteractiveController {
   }
 
   stopRecording() {
+    if (this.maxRecTimer) {
+      clearTimeout(this.maxRecTimer);
+      this.maxRecTimer = null;
+    }
     if (this.mediaRecorder && this.mediaRecorder.state !== 'inactive') {
       this.mediaRecorder.stop();
     }
@@ -957,6 +1165,10 @@ export class InteractiveController {
       this.recRaf = null;
     }
     this.recAnalyser = null;
+    if (this.recAudioCtx) {
+      this.recAudioCtx.close().catch(() => {});
+      this.recAudioCtx = null;
+    }
     if (this.recStream) {
       this.recStream.getTracks().forEach((tr) => tr.stop());
       this.recStream = null;
@@ -965,7 +1177,8 @@ export class InteractiveController {
 
   async restoreVoiceWish() {
     const [saved, meta] = await Promise.all([loadVoiceWish(), loadCapsuleMeta()]);
-    if (saved && saved.blob) {
+    const hasValidBlob = saved && saved.blob instanceof Blob;
+    if (hasValidBlob) {
       this.recBlob = saved.blob;
       if (this.recAudioUrl) URL.revokeObjectURL(this.recAudioUrl);
       this.recAudioUrl = URL.createObjectURL(saved.blob);
@@ -973,7 +1186,7 @@ export class InteractiveController {
       if (this.dlBtn) this.dlBtn.disabled = false;
       if (this.delBtn) this.delBtn.disabled = false;
     }
-    this.capsuleMeta = meta || (saved?.blob ? { hasAudio: true, durationSec: saved.durationSec || 1, savedAt: saved.savedAt || Date.now() } : null);
+    this.capsuleMeta = meta || (hasValidBlob ? { hasAudio: true, durationSec: saved.durationSec || 1, savedAt: saved.savedAt || Date.now() } : null);
     if (this.capsuleMeta?.note && this.capsuleNoteInput && !this.capsuleNoteInput.value) {
       this.capsuleNoteInput.value = this.capsuleMeta.note;
     }
@@ -981,7 +1194,7 @@ export class InteractiveController {
     if (this.voiceStatus && this.capsuleMeta) {
       this.voiceStatus.textContent = this.capsuleMeta.fulfilled
         ? 'Твоє бажання з капсули 2027 вже позначено як здійснене!'
-        : saved?.blob
+        : hasValidBlob
           ? `У твоїй капсулі часу є запис (${saved.durationSec || 1} с).`
           : 'У твоїй капсулі часу збережено нотатку на 2027 рік.';
     }
@@ -993,15 +1206,25 @@ export class InteractiveController {
       this.playingAudio.pause();
       this.playingAudio = null;
     }
-    this.playingAudio = new Audio(this.recAudioUrl);
-    this.playingAudio.play().catch(() => {});
-    this.voiceStatus.textContent = 'Відтворюється твоя капсула часу 2027.';
-    this.playingAudio.onended = () => {
+    const audio = new Audio(this.recAudioUrl);
+    this.playingAudio = audio;
+    audio.onended = () => {
+      if (this.playingAudio === audio) this.playingAudio = null;
       this.voiceStatus.textContent = 'Капсула часу збережена у цьому браузері.';
     };
+    audio.onerror = () => {
+      if (this.playingAudio === audio) this.playingAudio = null;
+      this.voiceStatus.textContent = 'Не вдалося відтворити запис.';
+    };
+    audio.play().then(() => {
+      this.voiceStatus.textContent = 'Відтворюється твоя капсула часу 2027.';
+    }).catch(() => {
+      this.voiceStatus.textContent = 'Не вдалося відтворити запис.';
+    });
   }
 
   async removeRecording() {
+    this.capsuleGen = (this.capsuleGen || 0) + 1;
     await Promise.all([deleteVoiceWish(), deleteCapsuleMeta()]);
     this.recBlob = null;
     this.capsuleMeta = null;

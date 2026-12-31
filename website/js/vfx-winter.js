@@ -31,6 +31,8 @@ export class WinterVfxEngine {
     this.running = false;
     this.autoFireworkTimer = 2.6;
     this.autoSalvoCount = 0;
+    this.salvoTimers = [];
+    this.resizeHandler = () => this.resize();
 
     this.snowflakes = [];
     this.fireworks = [];
@@ -50,7 +52,12 @@ export class WinterVfxEngine {
     this.resize();
     this.initSnow();
     this.initRibbons();
-    window.addEventListener('resize', () => this.resize());
+    window.addEventListener('resize', this.resizeHandler, { passive: true });
+  }
+
+  destroy() {
+    this.stop();
+    window.removeEventListener('resize', this.resizeHandler);
   }
 
   setReducedMotion(flag) {
@@ -180,6 +187,7 @@ export class WinterVfxEngine {
   }
 
   burstAt(px, py, palette = null, count = null) {
+    if (this.sparks.length > 420) return;
     const pal = palette || FIREWORK_PALETTES[Math.floor(Math.random() * FIREWORK_PALETTES.length)];
     const n = count || (this.isMobile ? 42 : 76);
     const speedBase = this.isMobile ? 135 : 195;
@@ -213,12 +221,14 @@ export class WinterVfxEngine {
   launchSalvo(count = 4) {
     const positions = [0.18, 0.78, 0.32, 0.68, 0.5, 0.24, 0.74];
     for (let i = 0; i < count; i++) {
-      setTimeout(() => {
+      const tid = setTimeout(() => {
+        this.salvoTimers = this.salvoTimers.filter((t) => t !== tid);
         if (!this.running) return;
         const px = positions[i % positions.length] + (Math.random() - 0.5) * 0.08;
         const py = 0.14 + Math.random() * 0.22;
         this.launchFirework(Math.max(0.1, Math.min(0.9, px)), py);
       }, i * 240);
+      this.salvoTimers.push(tid);
     }
   }
 
@@ -381,6 +391,8 @@ export class WinterVfxEngine {
       cancelAnimationFrame(this.rafId);
       this.rafId = null;
     }
+    this.salvoTimers.forEach((tid) => clearTimeout(tid));
+    this.salvoTimers = [];
   }
 
   renderStaticFrame() {
@@ -388,8 +400,13 @@ export class WinterVfxEngine {
   }
 
   update(dt, t) {
+    const decay = Math.pow(0.9, dt * 60);
     this.windBias += (this.scrollVelocity * 1.4 - this.windBias) * 0.08;
-    this.scrollVelocity *= 0.9;
+    this.scrollVelocity *= decay;
+    if (this.sparks.length > 480) this.sparks.splice(0, this.sparks.length - 480);
+    if (this.confetti.length > 180) this.confetti.splice(0, this.confetti.length - 180);
+    if (this.doves.length > 12) this.doves.splice(0, this.doves.length - 12);
+    if (this.floatingHearts.length > 40) this.floatingHearts.splice(0, this.floatingHearts.length - 40);
 
     // Gentle sky glow decay
     this.skyGlow = Math.max(0, this.skyGlow - dt * 0.28);

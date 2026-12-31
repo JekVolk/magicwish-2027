@@ -10,6 +10,7 @@ import {
   applyTheme,
   getSceneCopy,
   formatTemplate,
+  buildShareUrl,
   ALLOWED_ROLES,
   ALLOWED_THEMES,
   ALLOWED_INTERACT,
@@ -202,6 +203,9 @@ class MagicWishApp {
       p: null,
       screenshot: false,
     };
+    this.audio.stopVoice();
+    this.audio.stopSpeech();
+    this.playedAutoVoices.delete('finale_2027');
     this.config = resolveConfig(this.params, this.presetsData);
     applyTheme(this.config.themeId, this.presetsData, this.config.largeFont);
     this.audio.setEnabled(this.config.sound !== 'off');
@@ -252,20 +256,59 @@ class MagicWishApp {
 
     this.syncSettingsInputs();
 
-    const applySettings = () => {
-      this.params.role = this.sRole.value;
-      this.params.theme = this.sTheme.value;
-      this.params.interact = this.sInteract.value;
+    const applySettings = (ev) => {
+      const nextRole = this.sRole.value;
+      const roleChanged = ev && ev.target === this.sRole;
+      this.params.role = nextRole;
+      if (roleChanged && this.presetsData.presets[nextRole]) {
+        const preset = this.presetsData.presets[nextRole];
+        this.params.theme = preset.default_theme || this.sTheme.value;
+        this.params.interact = preset.interact || this.sInteract.value;
+      } else {
+        this.params.theme = this.sTheme.value;
+        this.params.interact = this.sInteract.value;
+      }
       this.params.sound = this.sSound.checked ? 'on' : 'off';
       this.params.autoplay = this.sAutoplay.checked ? 'on' : 'off';
+      this.audio.stopVoice();
+      this.audio.stopSpeech();
+      this.playedAutoVoices.delete('finale_2027');
       this.config = resolveConfig(this.params, this.presetsData);
       applyTheme(this.config.themeId, this.presetsData, this.config.largeFont);
       this.audio.setEnabled(this.config.sound !== 'off');
       this.autoplayActive = this.config.autoplay === 'on';
       this.syncAutoplayUi();
+      this.syncSettingsInputs();
       this.renderSceneCopy();
       this.games.applyConfig(this.config);
       this.syncDockVisibility();
+      if (this.builder) {
+        this.builder.state = {
+          ...this.builder.state,
+          role: this.config.role,
+          theme: this.config.themeId,
+          interact: this.config.interact,
+          sound: this.params.sound,
+          autoplay: this.params.autoplay,
+          wishes: [...(this.config.wishes || ['peace', 'health', 'money', 'love'])],
+        };
+        this.builder.syncToInputs();
+        this.builder.updateLink();
+      }
+      try {
+        window.history.replaceState({}, '', buildShareUrl({
+          to: this.config.to,
+          from: this.config.from,
+          partner: this.config.partner,
+          role: this.config.role,
+          wishes: this.config.wishes,
+          interact: this.config.interact,
+          sound: this.params.sound,
+          theme: this.config.themeId,
+          msg: this.config.msg,
+          autoplay: this.params.autoplay,
+        }));
+      } catch { /* ignore */ }
       if (this.autoplayActive) this.startAutoplay();
       else this.stopAutoplay();
     };
@@ -477,11 +520,11 @@ class MagicWishApp {
       if (['input', 'textarea', 'select', 'button', 'a', 'summary'].includes(tag)) return;
       if (e.target && e.target.closest && e.target.closest('button, a, summary, [role="button"]')) return;
       if (document.querySelector('dialog[open]')) return;
-      if (e.key === 'ArrowDown' || e.key === 'PageDown' || e.key === ' ') {
+      if (e.key === 'ArrowDown' || e.key === 'PageDown' || e.key === ' ' || e.key === 'ArrowRight') {
         e.preventDefault();
         this.stopAutoplay();
         this.jumpToScene(Math.min(this.storyboard.scenes.length - 1, this.activeSceneIndex + 1));
-      } else if (e.key === 'ArrowUp' || e.key === 'PageUp') {
+      } else if (e.key === 'ArrowUp' || e.key === 'PageUp' || e.key === 'ArrowLeft') {
         e.preventDefault();
         this.stopAutoplay();
         this.jumpToScene(Math.max(0, this.activeSceneIndex - 1));
@@ -651,11 +694,13 @@ class MagicWishApp {
         el.style.opacity = '0';
         el.style.clipPath = 'none';
         el.style.pointerEvents = 'none';
+        el.setAttribute('inert', '');
         el.classList.remove('is-active');
         plates.forEach((pl) => { pl.style.willChange = 'auto'; });
         if (liveVideo && !liveVideo.paused) liveVideo.pause();
         return;
       }
+      el.removeAttribute('inert');
 
       if (liveVideo && liveVideo.paused && !this.reducedMotion && liveVideo.dataset.videoFailed !== '1') {
         liveVideo.play().catch(() => {
@@ -900,13 +945,13 @@ class MagicWishApp {
   }
 }
 
-document.addEventListener('DOMContentLoaded', () => {
+document.addEventListener('DOMContentLoaded', async () => {
   const app = new MagicWishApp();
-  app.init();
   window.__MAGICWISH_APP__ = app;
+  await app.init();
   const cdEl = document.getElementById('cover-countdown');
   startCountdown(cdEl, () => {
-    if (app.vfx && typeof app.vfx.launchSalvo === 'function') {
+    if (app.vfx && typeof app.vfx.launchSalvo === 'function' && app.vfx.running) {
       app.vfx.launchSalvo(7);
     }
     if (app.audio) app.audio.playSfx('festive_firework');

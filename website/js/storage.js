@@ -23,9 +23,16 @@ function openDb() {
           db.createObjectStore(STORE_NAME);
         }
       };
-      req.onsuccess = () => resolve(req.result);
-      req.onerror = () => resolve(null);
+      req.onsuccess = () => {
+        const db = req.result;
+        db.onversionchange = () => { db.close(); dbPromise = null; };
+        db.onclose = () => { dbPromise = null; };
+        resolve(db);
+      };
+      req.onerror = () => { dbPromise = null; resolve(null); };
+      req.onblocked = () => { dbPromise = null; resolve(null); };
     } catch {
+      dbPromise = null;
       resolve(null);
     }
   });
@@ -57,6 +64,9 @@ export async function idbGet(key) {
 export async function idbSet(key, value) {
   const db = await openDb();
   if (!db) {
+    if (value && typeof value === 'object' && value.blob instanceof Blob) {
+      return false;
+    }
     try {
       if (typeof value === 'string' || typeof value === 'object') {
         localStorage.setItem(`mw27_${key}`, JSON.stringify(value));
@@ -114,13 +124,17 @@ export async function saveCapsuleMeta(meta) {
 }
 export async function loadCapsuleMeta() {
   const fromIdb = await idbGet('time_capsule_meta');
-  if (fromIdb) return fromIdb;
+  let fromLs = null;
   try {
     const raw = localStorage.getItem(CAPSULE_LS_KEY);
-    return raw ? JSON.parse(raw) : null;
+    fromLs = raw ? JSON.parse(raw) : null;
   } catch {
-    return null;
+    fromLs = null;
   }
+  if (fromIdb && fromLs) {
+    return (fromLs.updatedAt || 0) > (fromIdb.updatedAt || 0) ? fromLs : fromIdb;
+  }
+  return fromIdb || fromLs || null;
 }
 export async function deleteCapsuleMeta() {
   try { localStorage.removeItem(CAPSULE_LS_KEY); } catch { /* ignore */ }

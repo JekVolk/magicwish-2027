@@ -14,8 +14,10 @@ export const ALLOWED_THEMES = ['midnight-gold', 'emerald-frost', 'crimson-hearth
 export function sanitizeText(value, maxLen = MAX_TEXT_LEN) {
   if (typeof value !== 'string') return '';
   return value
-    .replace(/[\u0000-\u001f\u007f]/g, '')
+    .replace(/\r?\n/g, ' ')
+    .replace(/[\u0000-\u001f\u007f<>]/g, '')
     .replace(/[\u2013\u2014]/g, '-')
+    .replace(/\s{2,}/g, ' ')
     .trim()
     .slice(0, maxLen);
 }
@@ -104,18 +106,26 @@ export function resolveConfig(params, presetsData) {
 
   const enabled = new Set();
   if (interact === 'max') {
-    allInteractions.forEach((id) => enabled.add(id));
+    allInteractions.forEach((id) => {
+      if (preset.id === 'kids' && id === 'toast_champagne_glasses') return;
+      enabled.add(id);
+    });
   } else if (interact === 'min') {
-    ['launch_firework_tap', 'light_table_candle', 'release_wish_lantern', 'record_local_voice_wish', 'reveal_gift_card'].forEach((id) =>
+    ['light_table_candle', 'record_local_voice_wish', 'reveal_gift_card'].forEach((id) =>
       enabled.add(id)
     );
     if (baseSet.has('toast_champagne_glasses')) enabled.add('toast_champagne_glasses');
   } else {
-    // balanced: preset hooks + core gentle scene magic
+    // balanced: honor role intent + gentle scene magic without breaking copy
     baseSet.forEach((id) => enabled.add(id));
-    ['launch_firework_tap', 'transform_spark_click', 'release_golden_dove', 'light_up_window', 'light_table_candle', 'peel_tangerine', 'release_wish_lantern', 'reveal_gift_card', 'record_local_voice_wish'].forEach((id) =>
+    ['light_table_candle', 'reveal_gift_card', 'record_local_voice_wish', 'release_wish_lantern'].forEach((id) =>
       enabled.add(id)
     );
+    if (preset.id === 'family' || baseSet.has('mix_olivier_salad')) enabled.add('peel_tangerine');
+    if (preset.id !== 'kids' && baseSet.has('toast_champagne_glasses')) enabled.add('toast_champagne_glasses');
+    if (preset.id === 'family' || preset.id === 'kids' || preset.id === 'gamer') {
+      ['launch_firework_tap', 'release_golden_dove', 'light_up_window'].forEach((id) => enabled.add(id));
+    }
   }
 
   return {
@@ -154,6 +164,11 @@ export function applyTheme(themeId, presetsData, largeFont = false) {
   root.style.setProperty('--highlight-rgb', hexToRgbString(theme.highlight));
 
   document.body.classList.toggle('is-large-font', Boolean(largeFont));
+
+  const metaTheme = document.querySelector('meta[name="theme-color"]');
+  if (metaTheme) metaTheme.setAttribute('content', theme.bg_canvas);
+  const metaScheme = document.querySelector('meta[name="color-scheme"]');
+  if (metaScheme) metaScheme.setAttribute('content', safeId === 'frost-day' ? 'light' : 'dark');
 }
 
 function hexToRgbString(hex) {

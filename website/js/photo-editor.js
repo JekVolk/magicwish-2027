@@ -176,9 +176,12 @@ export class PhotoEditor {
   createSlider(parent, labelText, min, max, step, value, onInput) {
     const g = document.createElement('div');
     g.className = 'field-group';
+    const uid = `mw-slider-${Math.random().toString(36).slice(2, 8)}`;
     const lbl = document.createElement('label');
+    lbl.htmlFor = uid;
     lbl.textContent = labelText;
     const input = document.createElement('input');
+    input.id = uid;
     input.type = 'range';
     input.min = String(min);
     input.max = String(max);
@@ -269,9 +272,19 @@ export class PhotoEditor {
   }
 
   async clearPhoto() {
+    this.uploadGen = (this.uploadGen || 0) + 1;
     this.sourceImg = null;
     this.rawDataUrl = '';
-    this.state.dataUrl = '';
+    this.state = {
+      zoom: 1, offsetX: 0, offsetY: 0, frame: 'bauble',
+      chromaMode: 'none', chromaTolerance: 55, dataUrl: '',
+    };
+    this.zoomInput.value = '1';
+    this.offsetXInput.value = '0';
+    this.offsetYInput.value = '0';
+    this.chromaSelect.value = 'none';
+    this.toleranceInput.value = '55';
+    this.updateFrameButtons();
     this.fileInput.value = '';
     this.clearBtn.hidden = true;
     this.tuneControls.hidden = true;

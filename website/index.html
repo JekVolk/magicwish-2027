@@ -41,7 +41,7 @@
   <link rel="preload" as="image" href="assets/layers/s1-scene.webp" fetchpriority="high">
   <link rel="preload" as="image" href="assets/layers/prop-pine-frame.webp" fetchpriority="high">
   <style>html,body{margin:0;background:#07162b}#stage-loader{position:fixed;inset:0;z-index:900;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#07162b;color:#f5ead7}</style>
-  <link rel="stylesheet" href="css/styles.css?v=16">
+  <link rel="stylesheet" href="css/styles.css?v=17">
 
   <!-- Structured Data (JSON-LD) -->
   <script type="application/ld+json">
@@ -198,7 +198,7 @@
           <button type="button" class="window-light-btn" data-win="5" aria-pressed="false" aria-label="Запалити вікно 5"></button>
           <button type="button" class="window-light-btn" data-win="6" aria-pressed="false" aria-label="Запалити вікно 6"></button>
         </div>
-        <p id="window-count" class="widget-caption">Запалено вікон: 0 з 6</p>
+        <p id="window-count" class="widget-caption" aria-live="polite">Запалено вікон: 0 з 6</p>
       </div>
     </section>
 
@@ -234,10 +234,10 @@
 
       <!-- Interactive Snowball HUD & Targets -->
       <div class="snow-hud" data-interaction="throw_snowball">
-        <p id="snow-score" class="widget-caption">Влучань: 0</p>
+        <p id="snow-score" class="widget-caption" aria-live="polite">Влучань: 0</p>
       </div>
-      <button type="button" class="snow-target" data-interaction="throw_snowball" style="left: 25.5%; top: 68%;" aria-label="Кинути сніжку в ліхтар"></button>
-      <button type="button" class="snow-target" data-interaction="throw_snowball" style="left: 90.5%; top: 68%;" aria-label="Кинути сніжку в мішень"></button>
+      <button type="button" class="snow-target" data-interaction="throw_snowball" style="left: 22%; top: 61%;" aria-label="Кинути сніжку в ліхтар"></button>
+      <button type="button" class="snow-target" data-interaction="throw_snowball" style="left: 87%; top: 61%;" aria-label="Кинути сніжку в мішень"></button>
 
       <!-- Clickable Christmas tree ornament layer -->
       <button type="button" id="tree-decorate-zone" class="tree-decorate-zone" data-interaction="decorate_tree" aria-label="Прикрасити ялинку іграшкою">
@@ -251,7 +251,7 @@
       <button type="button" id="prop-dog-btn" class="prop-dog-btn" data-interaction="pet_the_dog" aria-label="Погладити веселого песика">
         <span class="hotspot-beacon" aria-hidden="true"></span>
       </button>
-      <button type="button" id="prop-snowman-btn" class="prop-snowman-btn" aria-label="Привітати усміхненого сніговика">
+      <button type="button" id="prop-snowman-btn" class="prop-snowman-btn" data-interaction="pet_the_dog" aria-label="Привітати усміхненого сніговика">
         <span class="hotspot-beacon" aria-hidden="true"></span>
       </button>
     </section>
@@ -281,8 +281,8 @@
       <div class="candle-halo" style="right: 5%; bottom: 26%;"></div>
 
       <!-- Tangerine aroma hotspots matched to real painted tangerines -->
-      <button type="button" class="tangerine-hotspot" data-interaction="peel_tangerine" style="left: 53%; bottom: 26%;" aria-label="Почистити мандарин"></button>
-      <button type="button" class="tangerine-hotspot" data-interaction="peel_tangerine" style="left: 62%; bottom: 30%;" aria-label="Почистити мандарин"></button>
+      <button type="button" class="tangerine-hotspot" data-interaction="peel_tangerine" style="left: 52%; bottom: 25%;" aria-label="Почистити мандарин"></button>
+      <button type="button" class="tangerine-hotspot" data-interaction="peel_tangerine" style="left: 65%; bottom: 32%;" aria-label="Почистити мандарин"></button>
 
       <div class="scene-copy copy-center-window">
         <h2 class="scene-headline">Де олівʼє, там і справжнє свято</h2>
@@ -316,7 +316,7 @@
           </g>
         </svg>
         <div>
-          <p id="olivier-status" class="widget-caption">Додано 0 з 7</p>
+          <p id="olivier-status" class="widget-caption" aria-live="polite">Додано 0 з 7</p>
           <div id="olivier-ingredients" class="olivier-ingredients"></div>
         </div>
       </div>
@@ -344,7 +344,7 @@
       ></video>
       <div class="scene-copy copy-left">
         <h2 class="scene-headline">Загадай бажання під зорями</h2>
-        <p class="scene-body">Запусти ліхтарик або заклади свою капсулу часу на 2027 — наступного року відкриєш, прослухаєш і відзначиш, що збулося.</p>
+        <p class="scene-body">Запусти ліхтарик або заклади свою капсулу часу на 2027: наступного року відкриєш, прослухаєш і відзначиш, що збулося.</p>
         <div class="copy-actions">
           <button type="button" id="btn-release-lantern" class="btn-primary" data-interaction="release_wish_lantern">
             Відпустити ліхтарик
@@ -399,7 +399,7 @@
       <div class="finale-stage">
         <div id="gift-cover-wrap" class="gift-cover-wrap" data-interaction="reveal_gift_card">
           <div class="copy-actions">
-            <button type="button" id="btn-reveal-card" class="btn-primary">
+            <button type="button" id="btn-reveal-card" class="btn-primary" aria-expanded="false" aria-controls="finale-card">
               Відкрити подарункову листівку
             </button>
             <button type="button" id="btn-cover-voice-listen" class="btn-secondary">
@@ -482,7 +482,7 @@
   <div id="game-toast" class="game-toast" role="status" aria-live="polite"></div>
 
   <!-- Dialog 1: Simplified Greeting Builder with Live Type Previews -->
-  <dialog id="builder-dialog" class="mw-dialog" aria-labelledby="builder-heading">
+  <dialog id="builder-dialog" class="mw-dialog" aria-modal="true" aria-labelledby="builder-heading">
     <div class="dialog-inner">
       <div class="dialog-head">
         <h2 id="builder-heading">Створити листівку</h2>
@@ -509,15 +509,15 @@
           <div class="form-grid">
             <div class="field-group">
               <label for="b-to">Кому</label>
-              <input id="b-to" class="text-input" type="text" placeholder="Оленко або родина">
+              <input id="b-to" class="text-input" type="text" maxlength="60" placeholder="Оленко або родина">
             </div>
             <div class="field-group">
               <label for="b-from">Від кого</label>
-              <input id="b-from" class="text-input" type="text" placeholder="Твоє імʼя">
+              <input id="b-from" class="text-input" type="text" maxlength="60" placeholder="Твоє імʼя">
             </div>
             <div class="field-group" id="b-partner-wrap" hidden>
               <label for="b-partner">Імʼя партнера</label>
-              <input id="b-partner" class="text-input" type="text" placeholder="Для парочок">
+              <input id="b-partner" class="text-input" type="text" maxlength="60" placeholder="Для парочок">
             </div>
           </div>
 
@@ -578,7 +578,7 @@
   </dialog>
 
   <!-- Dialog 2: Settings -->
-  <dialog id="settings-dialog" class="mw-dialog" aria-labelledby="settings-heading">
+  <dialog id="settings-dialog" class="mw-dialog" aria-modal="true" aria-labelledby="settings-heading">
     <div class="dialog-inner">
       <div class="dialog-head">
         <h2 id="settings-heading">Налаштування</h2>
@@ -621,14 +621,14 @@
   </dialog>
 
   <!-- Dialog 3: Local Time Capsule 2027 (Voice + Note + Fulfilled Check) -->
-  <dialog id="voice-dialog" class="mw-dialog" aria-labelledby="voice-heading">
+  <dialog id="voice-dialog" class="mw-dialog" aria-modal="true" aria-labelledby="voice-heading">
     <div class="dialog-inner">
       <div class="dialog-head">
         <h2 id="voice-heading">Капсула часу 2027</h2>
         <button type="button" class="btn-secondary btn-compact" data-close-dialog>Закрити</button>
       </div>
       <div class="dialog-body">
-        <p class="capsule-lead">Запиши своє бажання голосом або словом — воно <strong>залишається тут як капсула часу</strong>. У наступному році повернешся сюди, <strong>прослухаєш себе</strong> й відзначиш, <strong>чи воно збулося</strong>!</p>
+        <p class="capsule-lead">Запиши своє бажання голосом або словом: воно <strong>залишається тут як капсула часу</strong>. У наступному році повернешся сюди, <strong>прослухаєш себе</strong> й відзначиш, <strong>чи воно збулося</strong>!</p>
         <canvas id="voice-waveform" class="voice-canvas" width="600" height="92" aria-label="Візуалізація голосу"></canvas>
         <p id="voice-status" class="field-hint">Натисни «Записати бажання» або напиши свою мрію на 2027 рік нижче.</p>
         <div class="voice-controls">

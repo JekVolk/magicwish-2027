@@ -288,6 +288,13 @@ export class GreetingBuilder {
       if (cb.checked) chosen.push(id);
     });
     this.state.wishes = chosen.length > 0 ? chosen : ['peace'];
+    if (chosen.length === 0 && this.wishBoxes.get('peace')) {
+      this.wishBoxes.get('peace').checked = true;
+    }
+    if (this.state.role !== 'couples') {
+      this.state.partner = '';
+      if (this.partnerInput) this.partnerInput.value = '';
+    }
     this.partnerWrap.hidden = this.state.role !== 'couples';
     this.roleCardBtns?.forEach((btn, id) => {
       btn.setAttribute('aria-pressed', id === this.state.role ? 'true' : 'false');
@@ -354,7 +361,7 @@ export class GreetingBuilder {
       this.tgBtn.href = `https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(greetingText)}`;
     }
     if (this.smsBtn) {
-      this.smsBtn.href = `sms:?&body=${encodeURIComponent(`${greetingText}: ${url}`)}`;
+      this.smsBtn.href = `sms:?body=${encodeURIComponent(`${greetingText}: ${url}`)}`;
     }
     saveDraft(this.state);
   }
@@ -365,6 +372,8 @@ export class GreetingBuilder {
       await navigator.clipboard.writeText(url);
       this.copyStatus.textContent = this.presetsData.ui_labels.builder_copied_msg || 'Посилання скопійовано.';
     } catch {
+      const parentDetails = this.urlPreview.closest('details');
+      if (parentDetails) parentDetails.open = true;
       this.urlPreview.select();
       this.copyStatus.textContent = 'Виділено посилання. Скопіюй його вручну.';
     }
