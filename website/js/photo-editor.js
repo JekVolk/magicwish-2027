@@ -276,7 +276,7 @@ export class PhotoEditor {
     const w = this.canvas.width;
     const h = this.canvas.height;
     ctx.clearRect(0, 0, w, h);
-    ctx.fillStyle = '#131e38';
+    ctx.fillStyle = '#170f0a';
     ctx.fillRect(0, 0, w, h);
     ctx.strokeStyle = 'rgba(245, 184, 65, 0.45)';
     ctx.lineWidth = 2;
@@ -362,7 +362,7 @@ export class PhotoEditor {
     // Soft winter backdrop behind keyed photo
     const bgGrad = ctx.createRadialGradient(w * 0.5, h * 0.35, 10, w * 0.5, h * 0.5, w * 0.55);
     bgGrad.addColorStop(0, '#203258');
-    bgGrad.addColorStop(1, '#0b1224');
+    bgGrad.addColorStop(1, '#170f0a');
     ctx.fillStyle = bgGrad;
     ctx.fillRect(0, 0, w, h);
     ctx.drawImage(off, 0, 0);
