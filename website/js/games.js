@@ -8,6 +8,9 @@ import {
   saveVoiceWish,
   loadVoiceWish,
   deleteVoiceWish,
+  saveCapsuleMeta,
+  loadCapsuleMeta,
+  deleteCapsuleMeta,
   unlockAchievement,
   loadAchievements,
 } from './storage.js';
@@ -681,17 +684,120 @@ export class InteractiveController {
     this.recBtn = document.getElementById('voice-record-btn');
     this.stopBtn = document.getElementById('voice-stop-btn');
     this.playBtn = document.getElementById('voice-play-btn');
+    this.dlBtn = document.getElementById('voice-download-btn');
     this.delBtn = document.getElementById('voice-delete-btn');
     this.voiceStatus = document.getElementById('voice-status');
     this.waveCanvas = document.getElementById('voice-waveform');
+    this.capsuleNoteInput = document.getElementById('capsule-note');
+    this.capsuleSaveNoteBtn = document.getElementById('capsule-save-note-btn');
+    this.capsuleCard = document.getElementById('capsule-card');
+    this.capsuleDate = document.getElementById('capsule-date');
+    this.capsuleBadge = document.getElementById('capsule-badge');
+    this.capsuleNotePreview = document.getElementById('capsule-note-preview');
+    this.capsuleFulfillBtn = document.getElementById('capsule-fulfill-btn');
+    this.capsuleMeta = null;
+    this.recBlob = null;
 
     if (!this.recBtn || !this.waveCanvas) return;
 
     this.recBtn.addEventListener('click', () => this.startRecording());
     this.stopBtn.addEventListener('click', () => this.stopRecording());
     this.playBtn.addEventListener('click', () => this.playRecording());
+    if (this.dlBtn) this.dlBtn.addEventListener('click', () => this.downloadRecording());
     this.delBtn.addEventListener('click', () => this.removeRecording());
+    if (this.capsuleSaveNoteBtn) {
+      this.capsuleSaveNoteBtn.addEventListener('click', () => this.saveCapsuleNote());
+    }
+    if (this.capsuleFulfillBtn) {
+      this.capsuleFulfillBtn.addEventListener('click', () => this.toggleCapsuleFulfilled());
+    }
     this.drawIdleWave();
+  }
+
+  renderCapsuleCard(meta) {
+    if (!this.capsuleCard) return;
+    if (!meta || (!meta.hasAudio && !meta.note)) {
+      this.capsuleCard.hidden = true;
+      return;
+    }
+    this.capsuleCard.hidden = false;
+    const savedDate = meta.savedAt
+      ? new Date(meta.savedAt).toLocaleDateString('uk-UA', { day: 'numeric', month: 'long', year: 'numeric' })
+      : '31 грудня 2026';
+    if (this.capsuleDate) {
+      this.capsuleDate.textContent = `Закладено: ${savedDate}`;
+    }
+    const fulfilled = Boolean(meta.fulfilled);
+    if (this.capsuleBadge) {
+      this.capsuleBadge.textContent = fulfilled ? 'Збулося!' : 'Чекає на здійснення';
+      this.capsuleBadge.classList.toggle('is-fulfilled', fulfilled);
+    }
+    if (this.capsuleNotePreview) {
+      if (meta.note) {
+        this.capsuleNotePreview.textContent = `«${meta.note}»`;
+        this.capsuleNotePreview.hidden = false;
+      } else {
+        this.capsuleNotePreview.hidden = true;
+      }
+    }
+    if (this.capsuleFulfillBtn) {
+      this.capsuleFulfillBtn.textContent = fulfilled ? 'Повернути у очікування' : 'Збулося у 2027!';
+    }
+  }
+
+  async saveCapsuleNote() {
+    const note = (this.capsuleNoteInput?.value || '').trim();
+    const existing = this.capsuleMeta || (await loadCapsuleMeta()) || {};
+    if (!note && !existing.hasAudio && !this.recBlob) {
+      if (this.voiceStatus) this.voiceStatus.textContent = 'Напиши кілька слів або запиши голос для капсули.';
+      return;
+    }
+    this.capsuleMeta = {
+      ...existing,
+      note,
+      hasAudio: Boolean(existing.hasAudio || this.recBlob),
+      savedAt: existing.savedAt || Date.now(),
+    };
+    await saveCapsuleMeta(this.capsuleMeta);
+    this.renderCapsuleCard(this.capsuleMeta);
+    if (this.voiceStatus) this.voiceStatus.textContent = 'Капсулу часу 2027 збережено у цьому браузері!';
+    this.audio.playSfx('magic_sparkle');
+  }
+
+  async toggleCapsuleFulfilled() {
+    const existing = this.capsuleMeta || (await loadCapsuleMeta()) || { savedAt: Date.now() };
+    const next = !existing.fulfilled;
+    this.capsuleMeta = {
+      ...existing,
+      fulfilled: next,
+      fulfilledAt: next ? Date.now() : null,
+    };
+    await saveCapsuleMeta(this.capsuleMeta);
+    this.renderCapsuleCard(this.capsuleMeta);
+    if (next) {
+      this.audio.playSfx('holiday_chimes');
+      if (this.vfx) {
+        this.vfx.launchFirework(0.32, 0.28);
+        this.vfx.launchFirework(0.68, 0.26);
+        this.vfx.spawnConfetti(window.innerWidth * 0.5, window.innerHeight * 0.35, 36);
+      }
+      if (this.voiceStatus) this.voiceStatus.textContent = 'Ура! Твоя мрія 2027 збулася!';
+    } else if (this.voiceStatus) {
+      this.voiceStatus.textContent = 'Капсула знову чекає на своє здійснення.';
+    }
+  }
+
+  downloadRecording() {
+    if (!this.recBlob) return;
+    const ext = (this.recBlob.type || '').includes('mp4') ? 'm4a' : 'webm';
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(this.recBlob);
+    a.download = `MagicWish_2027_capsule.${ext}`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+    if (this.voiceStatus) this.voiceStatus.textContent = 'Аудіо-капсулу збережено на твій пристрій!';
   }
 
   drawIdleWave() {
@@ -700,9 +806,9 @@ export class InteractiveController {
     const w = this.waveCanvas.width;
     const h = this.waveCanvas.height;
     ctx.clearRect(0, 0, w, h);
-    ctx.fillStyle = '#0f182e';
+    ctx.fillStyle = '#170f0a';
     ctx.fillRect(0, 0, w, h);
-    ctx.strokeStyle = 'rgba(245, 184, 65, 0.55)';
+    ctx.strokeStyle = 'rgba(242, 185, 92, 0.65)';
     ctx.lineWidth = 2;
     ctx.beginPath();
     ctx.moveTo(0, h / 2);
@@ -712,7 +818,7 @@ export class InteractiveController {
 
   async startRecording() {
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-      this.voiceStatus.textContent = 'Цей браузер не підтримує запис з мікрофона.';
+      this.voiceStatus.textContent = 'Цей браузер не підтримує мікрофон, але ти можеш зберегти нотатку в капсулу нижче!';
       return;
     }
     try {
@@ -726,11 +832,23 @@ export class InteractiveController {
         const blob = new Blob(this.mediaChunks, { type: this.mediaRecorder.mimeType || 'audio/webm' });
         const dur = Math.max(1, Math.round((Date.now() - this.recStartAt) / 1000));
         await saveVoiceWish(blob, dur);
+        this.recBlob = blob;
         if (this.recAudioUrl) URL.revokeObjectURL(this.recAudioUrl);
         this.recAudioUrl = URL.createObjectURL(blob);
         this.playBtn.disabled = false;
+        if (this.dlBtn) this.dlBtn.disabled = false;
         this.delBtn.disabled = false;
-        this.voiceStatus.textContent = `Побажання збережено на цьому пристрої (${dur} с).`;
+        const note = (this.capsuleNoteInput?.value || '').trim();
+        this.capsuleMeta = {
+          ...(this.capsuleMeta || {}),
+          hasAudio: true,
+          durationSec: dur,
+          note: note || this.capsuleMeta?.note || '',
+          savedAt: Date.now(),
+        };
+        await saveCapsuleMeta(this.capsuleMeta);
+        this.renderCapsuleCard(this.capsuleMeta);
+        this.voiceStatus.textContent = `Капсулу часу 2027 збережено (${dur} с)! Відкриєш наступного року.`;
         this.stopStream();
         this.drawIdleWave();
       };
@@ -738,10 +856,10 @@ export class InteractiveController {
       this.mediaRecorder.start();
       this.recBtn.disabled = true;
       this.stopBtn.disabled = false;
-      this.voiceStatus.textContent = 'Йде запис... Говори найтепліші побажання.';
+      this.voiceStatus.textContent = 'Йде запис... Говори своє бажання на 2027 рік.';
       this.startVisualizer();
     } catch {
-      this.voiceStatus.textContent = 'Не вдалося отримати доступ до мікрофона. Перевір дозвіл браузера.';
+      this.voiceStatus.textContent = 'Не вдалося отримати доступ до мікрофона. Перевір дозвіл або напиши нотатку нижче.';
     }
   }
 
@@ -763,12 +881,12 @@ export class InteractiveController {
       const w = this.waveCanvas.width;
       const h = this.waveCanvas.height;
       this.recAnalyser.getByteFrequencyData(data);
-      ctx.fillStyle = '#0f182e';
+      ctx.fillStyle = '#170f0a';
       ctx.fillRect(0, 0, w, h);
       const barW = w / data.length;
       for (let i = 0; i < data.length; i++) {
         const bh = Math.max(4, (data[i] / 255) * (h - 14));
-        ctx.fillStyle = i % 2 === 0 ? '#f5b841' : '#d7e3f4';
+        ctx.fillStyle = i % 2 === 0 ? '#f2b95c' : '#ffe4b0';
         ctx.fillRect(i * barW + 1, (h - bh) / 2, Math.max(2, barW - 2), bh);
       }
       this.recRaf = requestAnimationFrame(draw);
@@ -797,14 +915,26 @@ export class InteractiveController {
   }
 
   async restoreVoiceWish() {
-    const saved = await loadVoiceWish();
-    if (!saved || !saved.blob) return;
-    if (this.recAudioUrl) URL.revokeObjectURL(this.recAudioUrl);
-    this.recAudioUrl = URL.createObjectURL(saved.blob);
-    if (this.playBtn) this.playBtn.disabled = false;
-    if (this.delBtn) this.delBtn.disabled = false;
-    if (this.voiceStatus) {
-      this.voiceStatus.textContent = `Збережено локальне побажання (${saved.durationSec || 1} с).`;
+    const [saved, meta] = await Promise.all([loadVoiceWish(), loadCapsuleMeta()]);
+    if (saved && saved.blob) {
+      this.recBlob = saved.blob;
+      if (this.recAudioUrl) URL.revokeObjectURL(this.recAudioUrl);
+      this.recAudioUrl = URL.createObjectURL(saved.blob);
+      if (this.playBtn) this.playBtn.disabled = false;
+      if (this.dlBtn) this.dlBtn.disabled = false;
+      if (this.delBtn) this.delBtn.disabled = false;
+    }
+    this.capsuleMeta = meta || (saved?.blob ? { hasAudio: true, durationSec: saved.durationSec || 1, savedAt: saved.savedAt || Date.now() } : null);
+    if (this.capsuleMeta?.note && this.capsuleNoteInput && !this.capsuleNoteInput.value) {
+      this.capsuleNoteInput.value = this.capsuleMeta.note;
+    }
+    this.renderCapsuleCard(this.capsuleMeta);
+    if (this.voiceStatus && this.capsuleMeta) {
+      this.voiceStatus.textContent = this.capsuleMeta.fulfilled
+        ? 'Твоє бажання з капсули 2027 вже позначено як здійснене!'
+        : saved?.blob
+          ? `У твоїй капсулі часу є запис (${saved.durationSec || 1} с).`
+          : 'У твоїй капсулі часу збережено нотатку на 2027 рік.';
     }
   }
 
@@ -816,21 +946,26 @@ export class InteractiveController {
     }
     this.playingAudio = new Audio(this.recAudioUrl);
     this.playingAudio.play().catch(() => {});
-    this.voiceStatus.textContent = 'Відтворюється твоє голосове побажання.';
+    this.voiceStatus.textContent = 'Відтворюється твоя капсула часу 2027.';
     this.playingAudio.onended = () => {
-      this.voiceStatus.textContent = 'Побажання збережено на цьому пристрої.';
+      this.voiceStatus.textContent = 'Капсула часу збережена у цьому браузері.';
     };
   }
 
   async removeRecording() {
-    await deleteVoiceWish();
+    await Promise.all([deleteVoiceWish(), deleteCapsuleMeta()]);
+    this.recBlob = null;
+    this.capsuleMeta = null;
     if (this.recAudioUrl) {
       URL.revokeObjectURL(this.recAudioUrl);
       this.recAudioUrl = null;
     }
+    if (this.capsuleNoteInput) this.capsuleNoteInput.value = '';
     if (this.playBtn) this.playBtn.disabled = true;
+    if (this.dlBtn) this.dlBtn.disabled = true;
     if (this.delBtn) this.delBtn.disabled = true;
-    if (this.voiceStatus) this.voiceStatus.textContent = 'Запис видалено з цього пристрою.';
+    this.renderCapsuleCard(null);
+    if (this.voiceStatus) this.voiceStatus.textContent = 'Капсулу часу очищено з цього пристрою.';
     this.drawIdleWave();
   }
 

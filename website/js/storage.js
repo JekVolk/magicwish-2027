@@ -106,6 +106,27 @@ export const saveVoiceWish = (blob, durationSec) =>
 export const loadVoiceWish = () => idbGet('voice_wish');
 export const deleteVoiceWish = () => idbDelete('voice_wish');
 
+const CAPSULE_LS_KEY = 'magicwish_2027_capsule';
+export async function saveCapsuleMeta(meta) {
+  const payload = { ...meta, updatedAt: Date.now() };
+  try { localStorage.setItem(CAPSULE_LS_KEY, JSON.stringify(payload)); } catch { /* ignore */ }
+  return idbSet('time_capsule_meta', payload);
+}
+export async function loadCapsuleMeta() {
+  const fromIdb = await idbGet('time_capsule_meta');
+  if (fromIdb) return fromIdb;
+  try {
+    const raw = localStorage.getItem(CAPSULE_LS_KEY);
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    return null;
+  }
+}
+export async function deleteCapsuleMeta() {
+  try { localStorage.removeItem(CAPSULE_LS_KEY); } catch { /* ignore */ }
+  return idbDelete('time_capsule_meta');
+}
+
 export const savePersonalPhoto = (payload) => idbSet('personal_photo', payload);
 export const loadPersonalPhoto = () => idbGet('personal_photo');
 export const deletePersonalPhoto = () => idbDelete('personal_photo');

@@ -624,7 +624,8 @@ class MagicWishApp {
     scenes.forEach((sc, i) => {
       const el = this.sceneEls[i];
       if (!el) return;
-      const plate = el.querySelector('.scene-plate');
+      const plates = el.querySelectorAll('.scene-plate');
+      const liveVideo = el.querySelector('.scene-live-video');
       const copy = el.querySelector('.scene-copy');
       const near = el.querySelector('.scene-near');
       const coverTitle = el.querySelector('.cover-title-layer');
@@ -646,8 +647,13 @@ class MagicWishApp {
         el.style.clipPath = 'none';
         el.style.pointerEvents = 'none';
         el.classList.remove('is-active');
-        if (plate) plate.style.willChange = 'auto';
+        plates.forEach((pl) => { pl.style.willChange = 'auto'; });
+        if (liveVideo && !liveVideo.paused) liveVideo.pause();
         return;
+      }
+
+      if (liveVideo && liveVideo.paused && !this.reducedMotion) {
+        liveVideo.play().catch(() => {});
       }
 
       el.style.visibility = 'visible';
@@ -670,18 +676,18 @@ class MagicWishApp {
       }
       el.classList.toggle('is-active', isResting || (isIncoming && wipeT > 0.6));
 
-      // Base plate gentle Ken-Burns + pointer parallax inside overscan headroom
-      if (plate) {
+      // Base plate (img + live Veo video) gentle Ken-Burns + pointer parallax inside overscan headroom
+      plates.forEach((pl) => {
         if (this.reducedMotion) {
-          plate.style.transform = 'scale(1.04)';
+          pl.style.transform = 'scale(1.04)';
         } else {
           const scale = 1.07 + localP * 0.055;
           const driftX = (i % 2 === 0 ? -1 : 1) * (localP - 0.5) * 1.6 - px * 1.25;
           const driftY = (localP - 0.5) * -1.4 - py * 0.85;
-          plate.style.transform = `translate3d(${driftX.toFixed(3)}%, ${driftY.toFixed(3)}%, 0) scale(${scale.toFixed(4)})`;
-          plate.style.willChange = 'transform';
+          pl.style.transform = `translate3d(${driftX.toFixed(3)}%, ${driftY.toFixed(3)}%, 0) scale(${scale.toFixed(4)})`;
+          pl.style.willChange = 'transform';
         }
-      }
+      });
 
       // Near-lens foreground pine boughs (z-near) moving faster & opposing pointer parallax
       if (near) {

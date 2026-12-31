@@ -65,7 +65,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&family=Yeseva+One&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/styles.css?v=5">
+  <link rel="stylesheet" href="css/styles.css?v=6">
 </head>
 <body>
   <!-- Boot loader gated strictly on Beat-0 image completion -->
@@ -143,6 +143,17 @@
         data-mobile-src="assets/layers/s2-scene-mob.webp"
         alt="Світлі голуби та золоті стрічки перетворюються на святкові іскри"
       >
+      <video
+        class="scene-plate scene-live-video"
+        src="assets/video/scene_02_loop.mp4"
+        poster="assets/layers/s2-scene.webp"
+        autoplay
+        muted
+        loop
+        playsinline
+        preload="metadata"
+        aria-hidden="true"
+      ></video>
       <div class="scene-copy copy-left">
         <h2 class="scene-headline">Усе темне перетворюється на салюти і сніжинки</h2>
         <p class="scene-body">Дрони й ракети лишаються в 2026: на порозі 2027 настає мир і світло!</p>
@@ -163,6 +174,17 @@
         data-mobile-src="assets/layers/s3-scene-mob.webp"
         alt="Сяюче українське місто над засніженою річкою з феєрверками"
       >
+      <video
+        class="scene-plate scene-live-video"
+        src="assets/video/scene_03_loop.mp4"
+        poster="assets/layers/s3-scene.webp"
+        autoplay
+        muted
+        loop
+        playsinline
+        preload="metadata"
+        aria-hidden="true"
+      ></video>
       <div class="scene-copy copy-upper-left">
         <h2 class="scene-headline">Запали вогні у кожному вікні</h2>
         <p class="scene-body">Щоб у 2027 світла, тепла й добрих новин було через край.</p>
@@ -189,6 +211,17 @@
         data-mobile-src="assets/layers/s4-scene-mob.webp"
         alt="Святковий засніжений двір із високою ялинкою і гірляндами"
       >
+      <video
+        class="scene-plate scene-live-video"
+        src="assets/video/scene_04_loop.mp4"
+        poster="assets/layers/s4-scene.webp"
+        autoplay
+        muted
+        loop
+        playsinline
+        preload="metadata"
+        aria-hidden="true"
+      ></video>
       <div class="scene-copy copy-upper-left">
         <h2 class="scene-headline">Ялинка, сніжки і наш пес у шарфику</h2>
         <p class="scene-body">Погладь песика, кинь сніжку й заскоч на санчата!</p>
@@ -296,6 +329,17 @@
         data-mobile-src="assets/layers/s5-scene-mob.webp"
         alt="Теплий новорічний стіл біля морозного вікна з феєрверками"
       >
+      <video
+        class="scene-plate scene-live-video"
+        src="assets/video/scene_05_loop.mp4"
+        poster="assets/layers/s5-scene.webp"
+        autoplay
+        muted
+        loop
+        playsinline
+        preload="metadata"
+        aria-hidden="true"
+      ></video>
       <!-- Ambient glowing candle halos -->
       <div class="candle-halo" style="left: 5%; bottom: 26%;"></div>
       <div class="candle-halo" style="right: 5%; bottom: 26%;"></div>
@@ -352,15 +396,26 @@
         data-mobile-src="assets/layers/s6-scene-mob.webp"
         alt="Зоряне зимове небо із золотистим сяйвом над засніженими пагорбами"
       >
+      <video
+        class="scene-plate scene-live-video"
+        src="assets/video/scene_06_loop.mp4"
+        poster="assets/layers/s6-scene.webp"
+        autoplay
+        muted
+        loop
+        playsinline
+        preload="metadata"
+        aria-hidden="true"
+      ></video>
       <div class="scene-copy copy-left">
         <h2 class="scene-headline">Загадай бажання під зорями</h2>
-        <p class="scene-body">Запусти ліхтарик або нашепчи бажання собі на згадку: запис лишається тільки на твоєму пристрої.</p>
+        <p class="scene-body">Запусти ліхтарик або заклади свою капсулу часу на 2027 — наступного року відкриєш, прослухаєш і відзначиш, що збулося.</p>
         <div class="copy-actions">
           <button type="button" id="btn-release-lantern" class="btn-primary" data-interaction="release_wish_lantern">
             Відпустити ліхтарик
           </button>
           <button type="button" id="btn-open-voice-wish" class="btn-secondary" data-interaction="record_local_voice_wish">
-            Голосове побажання
+            Капсула часу 2027
           </button>
         </div>
       </div>
@@ -589,23 +644,42 @@
     </div>
   </dialog>
 
-  <!-- Dialog 3: Local Voice Wish Recorder -->
+  <!-- Dialog 3: Local Time Capsule 2027 (Voice + Note + Fulfilled Check) -->
   <dialog id="voice-dialog" class="mw-dialog" aria-labelledby="voice-heading">
     <div class="dialog-inner">
       <div class="dialog-head">
-        <h2 id="voice-heading">Голосове побажання</h2>
+        <h2 id="voice-heading">Капсула часу 2027</h2>
         <button type="button" class="btn-secondary btn-compact" data-close-dialog>Закрити</button>
       </div>
       <div class="dialog-body">
+        <p class="capsule-lead">Запиши своє бажання голосом або словом — воно <strong>залишається тут як капсула часу</strong>. У наступному році повернешся сюди, <strong>прослухаєш себе</strong> й відзначиш, <strong>чи воно збулося</strong>!</p>
         <canvas id="voice-waveform" class="voice-canvas" width="600" height="92" aria-label="Візуалізація голосу"></canvas>
-        <p id="voice-status" class="field-hint">Натисни кнопку нижче, щоб записати тепле побажання.</p>
+        <p id="voice-status" class="field-hint">Натисни «Записати бажання» або напиши свою мрію на 2027 рік нижче.</p>
         <div class="voice-controls">
-          <button type="button" id="voice-record-btn" class="btn-primary">Записати побажання</button>
+          <button type="button" id="voice-record-btn" class="btn-primary">Записати бажання</button>
           <button type="button" id="voice-stop-btn" class="btn-secondary" disabled>Зупинити</button>
           <button type="button" id="voice-play-btn" class="btn-secondary" disabled>Прослухати</button>
+          <button type="button" id="voice-download-btn" class="btn-secondary" disabled>Завантажити</button>
           <button type="button" id="voice-delete-btn" class="btn-secondary" disabled>Видалити</button>
         </div>
-        <p class="field-hint">Запис обробляється і зберігається локально у браузері через Web Audio та IndexedDB. Він нікуди не завантажується.</p>
+        <div class="field-group">
+          <label for="capsule-note">Нотатка у капсулу на 2027 рік (за бажанням)</label>
+          <textarea id="capsule-note" class="text-area" rows="2" maxlength="320" placeholder="Наприклад: зустріти мирний світанок у Карпатах, обійняти рідних, реалізувати мрію..."></textarea>
+          <div class="capsule-actions">
+            <button type="button" id="capsule-save-note-btn" class="btn-secondary btn-compact">Зберегти в капсулу</button>
+          </div>
+        </div>
+        <div id="capsule-card" class="capsule-card" hidden>
+          <div class="capsule-card-top">
+            <span id="capsule-date" class="capsule-date"></span>
+            <span id="capsule-badge" class="capsule-badge">Чекає на здійснення</span>
+          </div>
+          <p id="capsule-note-preview" class="capsule-note-preview" hidden></p>
+          <div class="capsule-actions">
+            <button type="button" id="capsule-fulfill-btn" class="btn-primary btn-compact">Збулося у 2027!</button>
+          </div>
+        </div>
+        <p class="field-hint">Твоя капсула бережно зберігається прямо у цьому браузері та нікуди не відправляється. Щоб мати копію назавжди, натисни «Завантажити».</p>
       </div>
     </div>
   </dialog>

@@ -657,6 +657,22 @@ body {
   outline-offset: 2px;
 }
 
+.btn-secondary:disabled,
+.btn-primary:disabled,
+.file-trigger-btn:disabled {
+  background: rgba(236, 224, 204, 0.24);
+  color: rgba(255, 244, 224, 0.56);
+  border-color: rgba(224, 174, 102, 0.28);
+  box-shadow: none;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.btn-secondary:disabled::after,
+.btn-primary:disabled::after {
+  display: none;
+}
+
 .btn-compact {
   padding: 10px 15px;
   border-radius: 12px;
@@ -1208,13 +1224,13 @@ button:disabled {
   max-height: 54dvh;
   overflow-y: auto;
   background:
-    radial-gradient(circle at 12% 14%, rgba(255, 224, 150, 0.08), transparent 46%),
-    radial-gradient(circle at 88% 86%, rgba(92, 196, 255, 0.1), transparent 48%),
-    rgba(var(--bg-surface-rgb), 0.92);
-  border: 1px solid rgba(242, 206, 128, 0.52);
+    radial-gradient(circle at 12% 14%, rgba(255, 214, 138, 0.14), transparent 46%),
+    radial-gradient(circle at 88% 86%, rgba(224, 145, 58, 0.12), transparent 48%),
+    linear-gradient(180deg, rgba(44, 28, 18, 0.94) 0%, rgba(28, 18, 12, 0.95) 100%);
+  border: 1px solid rgba(232, 184, 106, 0.56);
   box-shadow:
-    inset 0 0 0 4px rgba(242, 206, 128, 0.09),
-    0 24px 60px rgba(4, 10, 24, 0.62);
+    inset 0 0 0 4px rgba(242, 206, 128, 0.1),
+    0 24px 60px rgba(14, 8, 4, 0.62);
   border-radius: 22px;
   padding: clamp(20px, 3vw, 32px);
   backdrop-filter: blur(16px);
@@ -1281,9 +1297,10 @@ button:disabled {
   padding: 10px 16px;
   max-width: 56ch;
   border-radius: 12px;
-  background: rgba(var(--bg-canvas-rgb), 0.56);
+  background: rgba(255, 240, 212, 0.1);
+  border: 1px solid rgba(232, 184, 106, 0.28);
   font-size: var(--text-body);
-  color: var(--snow-bright);
+  color: #fff6e2;
 }
 
 .card-from {
@@ -1302,7 +1319,8 @@ button:disabled {
 }
 
 .wish-item {
-  background: rgba(var(--bg-canvas-rgb), 0.52);
+  background: rgba(255, 240, 212, 0.08);
+  border: 1px solid rgba(232, 184, 106, 0.22);
   border-radius: 12px;
   padding: 10px 12px;
   display: flex;
@@ -1434,7 +1452,7 @@ button:disabled {
   right: 0;
   height: 3px;
   z-index: 250;
-  background: rgba(215, 227, 244, 0.12);
+  background: rgba(242, 214, 168, 0.16);
   pointer-events: none;
 }
 
@@ -1443,7 +1461,7 @@ button:disabled {
   width: 100%;
   transform-origin: left center;
   transform: scaleX(0);
-  background: linear-gradient(90deg, var(--accent-gold), #cfeaff);
+  background: linear-gradient(90deg, #e0913a, #ffe2a4);
 }
 
 /* Accessible Toast */
@@ -1456,15 +1474,16 @@ button:disabled {
   max-width: min(520px, 88vw);
   padding: 11px 18px;
   border-radius: 999px;
-  background: rgba(var(--bg-surface-rgb), 0.94);
-  border: 1px solid rgba(var(--accent-rgb), 0.45);
-  color: var(--snow-bright);
+  background: rgba(42, 27, 18, 0.94);
+  border: 1px solid rgba(232, 184, 106, 0.56);
+  color: #fff6e4;
   font-size: var(--text-sm);
   font-weight: 600;
   text-align: center;
   opacity: 0;
   pointer-events: none;
   backdrop-filter: blur(10px);
+  box-shadow: 0 12px 28px rgba(14, 8, 4, 0.45);
   transition: opacity 200ms var(--ease-out), transform 200ms var(--ease-out);
 }
 
@@ -1473,20 +1492,25 @@ button:disabled {
   transform: translate(-50%, 0);
 }
 
-/* Native <dialog> Modals */
+/* Native <dialog> Modals — Warm Mahogany-Parchment & Embossed Gold */
 dialog.mw-dialog {
   width: min(720px, 94vw);
   max-height: 90dvh;
   padding: 0;
-  border: 1px solid rgba(var(--accent-rgb), 0.35);
+  border: 1px solid rgba(232, 184, 106, 0.52);
   border-radius: 22px;
-  background: var(--bg-surface);
-  color: var(--text-primary);
+  background:
+    radial-gradient(circle at 10% 8%, rgba(255, 210, 128, 0.08), transparent 45%),
+    linear-gradient(180deg, #2b1c13 0%, #1b110b 100%);
+  box-shadow:
+    inset 0 0 0 2px rgba(242, 206, 128, 0.12),
+    0 28px 64px rgba(10, 6, 3, 0.72);
+  color: #f8ecd8;
   overflow: hidden;
 }
 
 dialog.mw-dialog::backdrop {
-  background: rgba(8, 13, 26, 0.72);
+  background: rgba(16, 10, 6, 0.74);
   backdrop-filter: blur(6px);
 }
 
@@ -1501,7 +1525,7 @@ dialog.mw-dialog::backdrop {
   align-items: center;
   justify-content: space-between;
   padding: 18px 22px;
-  border-bottom: 1px solid rgba(215, 227, 244, 0.14);
+  border-bottom: 1px solid rgba(232, 184, 106, 0.24);
 }
 
 .dialog-head h2 {
@@ -1509,7 +1533,7 @@ dialog.mw-dialog::backdrop {
   font-family: var(--font-display);
   font-size: var(--text-heading);
   font-weight: 700;
-  color: var(--snow-bright);
+  color: #fff4de;
 }
 
 .dialog-body {
@@ -1535,15 +1559,15 @@ dialog.mw-dialog::backdrop {
 .field-group label {
   font-size: var(--text-sm);
   font-weight: 600;
-  color: var(--text-muted);
+  color: #e8d2b0;
 }
 
 .text-input,
 .text-area {
   width: 100%;
-  background: var(--bg-canvas);
-  color: var(--text-primary);
-  border: 1px solid rgba(215, 227, 244, 0.24);
+  background: rgba(18, 11, 7, 0.78);
+  color: #fff5e3;
+  border: 1px solid rgba(224, 174, 102, 0.34);
   border-radius: 10px;
   padding: 10px 12px;
   font-family: var(--font-body);
@@ -1581,14 +1605,14 @@ dialog.mw-dialog::backdrop {
   align-items: center;
   gap: 8px;
   font-size: var(--text-sm);
-  color: var(--text-primary);
+  color: #f4e5ca;
   cursor: pointer;
 }
 
 .check-option input {
   width: 18px;
   height: 18px;
-  accent-color: var(--accent-gold);
+  accent-color: #d9882c;
 }
 
 .toggle-row {
@@ -1600,7 +1624,7 @@ dialog.mw-dialog::backdrop {
 .field-hint {
   margin: 0;
   font-size: var(--text-sm);
-  color: var(--text-muted);
+  color: #d7be98;
 }
 
 .share-actions {
@@ -1651,9 +1675,9 @@ dialog.mw-dialog::backdrop {
 
 .seg-btn {
   appearance: none;
-  background: var(--bg-canvas);
-  color: var(--text-primary);
-  border: 1px solid rgba(215, 227, 244, 0.24);
+  background: rgba(18, 11, 7, 0.78);
+  color: #f4e5ca;
+  border: 1px solid rgba(224, 174, 102, 0.34);
   border-radius: 8px;
   padding: 6px 12px;
   font-family: var(--font-body);
@@ -1663,26 +1687,91 @@ dialog.mw-dialog::backdrop {
 }
 
 .seg-btn[aria-pressed='true'] {
-  background: var(--accent-gold);
-  color: var(--accent-gold-ink);
-  border-color: var(--accent-gold);
+  background: linear-gradient(180deg, #e0913a 0%, #bf671c 100%);
+  color: #fffaf0;
+  border-color: rgba(255, 232, 192, 0.72);
 }
 
 .range-input {
   width: 100%;
-  accent-color: var(--accent-gold);
+  accent-color: #d9882c;
 }
 
-/* Voice Wish Recorder */
+/* Voice Wish Recorder & Time Capsule 2027 */
+.capsule-lead {
+  margin: 0;
+  font-size: var(--text-body);
+  line-height: 1.5;
+  color: #f7ead2;
+}
+
+.capsule-lead strong {
+  color: #ffd88d;
+}
+
 .voice-canvas {
   width: 100%;
   height: 92px;
   border-radius: 12px;
-  background: #0f182e;
+  background: #170f0a;
+  border: 1px solid rgba(224, 174, 102, 0.32);
   display: block;
 }
 
 .voice-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.capsule-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: rgba(255, 236, 200, 0.08);
+  border: 1px solid rgba(232, 184, 106, 0.42);
+}
+
+.capsule-card-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.capsule-date {
+  font-size: var(--text-sm);
+  color: #e4cfa9;
+  font-weight: 600;
+}
+
+.capsule-badge {
+  font-size: 0.78rem;
+  font-weight: 800;
+  padding: 4px 11px;
+  border-radius: 999px;
+  background: rgba(224, 145, 58, 0.22);
+  color: #ffd88d;
+  border: 1px solid rgba(232, 184, 106, 0.48);
+}
+
+.capsule-badge.is-fulfilled {
+  background: linear-gradient(180deg, #4b8f5e 0%, #2f6940 100%);
+  color: #f4fff6;
+  border-color: rgba(186, 240, 198, 0.6);
+}
+
+.capsule-note-preview {
+  margin: 0;
+  font-size: var(--text-body);
+  color: #fff6e4;
+  font-style: italic;
+}
+
+.capsule-actions {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
