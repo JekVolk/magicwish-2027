@@ -20,11 +20,11 @@ __pycache__/
 node_modules/
 
 # Heavy raw production & intermediate assets (keep final website/assets/)
-assets/originals/
-assets/candidates/
-assets/approved/
-assets/optimized/
-assets/audio_raw/
+assets/
+video/assets/
+video/.hyperframes/
+video_trailer/assets/
+video_trailer/.hyperframes/
 reports/
 qa-captures/
 work/

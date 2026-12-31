@@ -392,12 +392,85 @@ body {
   pointer-events: auto;
 }
 
+/* New bright joyful scenes already contain photorealistic dog, snowman, sled, champagne & Olivier salad!
+ * Hide duplicate overlay artwork & keep crisp invisible clickable hotspots for all interactions. */
+.prop-dog-btn img,
+.prop-snowman-btn svg,
+.champagne-bottle,
+.flute-left,
+.flute-right,
+.olivier-bowl-svg {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.prop-dog-btn {
+  position: absolute;
+  left: 26%;
+  bottom: 4%;
+  z-index: 53;
+  width: 17%;
+  height: 28%;
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+}
+
+.prop-snowman-btn {
+  position: absolute;
+  left: 51%;
+  bottom: 18%;
+  z-index: 52;
+  width: 8%;
+  height: 20%;
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+}
+
+.champagne-stage {
+  position: absolute;
+  left: 26%;
+  bottom: 16%;
+  transform: translateX(-50%);
+  z-index: 54;
+  width: 24%;
+  height: 46%;
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+}
+
+.olivier-widget {
+  position: absolute;
+  left: clamp(18px, 3vw, 44px);
+  bottom: clamp(66px, 10dvh, 96px);
+  z-index: 53;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  max-width: min(330px, 46vw);
+  background: rgba(7, 22, 43, 0.72);
+  padding: 12px 14px;
+  border-radius: 16px;
+  border: 1px solid rgba(242, 206, 128, 0.35);
+  backdrop-filter: blur(12px);
+}
+
+.olivier-bowl-svg {
+  display: none;
+}
+
 .scene-copy::before {
   content: '';
   position: absolute;
-  inset: -44px -56px;
+  inset: -48px -64px;
   z-index: -1;
-  background: radial-gradient(closest-side, rgba(var(--bg-canvas-rgb), 0.78) 0%, rgba(var(--bg-canvas-rgb), 0.44) 60%, rgba(var(--bg-canvas-rgb), 0) 100%);
+  background: radial-gradient(closest-side, rgba(6, 16, 34, 0.78) 0%, rgba(6, 16, 34, 0.44) 62%, rgba(6, 16, 34, 0) 100%);
   pointer-events: none;
 }
 
@@ -685,13 +758,17 @@ button:disabled {
   z-index: 0;
 }
 
+/* Scene 5: Keep clickable hotspot clear over real painted champagne bottle & flutes */
 .prop-sled-btn img {
-  width: 100%;
-  height: auto;
-  display: block;
-  position: relative;
-  z-index: 1;
-  filter: drop-shadow(0 16px 20px rgba(8, 13, 26, 0.55));
+  opacity: 0;
+  pointer-events: none;
+}
+
+.prop-sled-btn {
+  left: 2%;
+  bottom: 4%;
+  width: 18%;
+  height: 22%;
 }
 
 .prop-sled-btn:hover {
