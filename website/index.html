@@ -41,7 +41,7 @@
   <link rel="preload" as="image" href="assets/layers/s1-scene.webp" fetchpriority="high">
   <link rel="preload" as="image" href="assets/layers/prop-pine-frame.webp" fetchpriority="high">
   <style>html,body{margin:0;background:#07162b}#stage-loader{position:fixed;inset:0;z-index:900;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#07162b;color:#f5ead7}</style>
-  <link rel="stylesheet" href="css/styles.css?v=18">
+  <link rel="stylesheet" href="css/styles.css?v=19">
 
   <!-- Structured Data (JSON-LD) -->
   <script type="application/ld+json">
@@ -254,6 +254,9 @@
       <button type="button" id="prop-snowman-btn" class="prop-snowman-btn" data-interaction="pet_the_dog" aria-label="Привітати усміхненого сніговика">
         <span class="hotspot-beacon" aria-hidden="true"></span>
       </button>
+      <button type="button" id="prop-gifts-btn" class="prop-gifts-btn" data-interaction="pop_gift_box" aria-label="Відкрити подарунки під ялинкою">
+        <span class="hotspot-beacon" aria-hidden="true"></span>
+      </button>
     </section>
 
     <!-- Scene 5: Holiday Table -->
@@ -304,21 +307,21 @@
         <span class="toast-clink-ring" aria-hidden="true"></span>
       </button>
 
-      <!-- Olivier Salad Bowl Mini-Game -->
+      <!-- Olivier Salad Bowl Mini-Game with compact visible animated crystal bowl -->
       <div class="olivier-widget" data-interaction="mix_olivier_salad">
-        <svg class="olivier-bowl-svg" viewBox="0 0 160 100" aria-hidden="true">
-          <ellipse cx="80" cy="48" rx="64" ry="20" fill="#1d2c4a" stroke="#f5b841" stroke-width="2"></ellipse>
-          <g id="olivier-bowl-layers"></g>
-          <path d="M16 48 Q20 92 80 92 Q140 92 144 48" fill="#dce8f7" stroke="#9cb1d1" stroke-width="2"></path>
-          <path d="M36 74 Q80 84 124 74" fill="none" stroke="#c94038" stroke-width="3" stroke-dasharray="6 6"></path>
-          <g id="olivier-spoon">
-            <rect x="78" y="8" width="7" height="44" rx="3" fill="#c99352" transform="rotate(24 80 48)"></rect>
-          </g>
-        </svg>
-        <div>
+        <div class="olivier-head-row">
+          <svg class="olivier-bowl-svg" viewBox="0 0 160 100" aria-hidden="true">
+            <ellipse cx="80" cy="48" rx="64" ry="20" fill="#2d1c12" stroke="#f5b841" stroke-width="3"></ellipse>
+            <g id="olivier-bowl-layers"></g>
+            <path d="M16 48 Q20 92 80 92 Q140 92 144 48" fill="#f7eedd" stroke="#c9a058" stroke-width="3"></path>
+            <path d="M36 74 Q80 84 124 74" fill="none" stroke="#c94038" stroke-width="4" stroke-dasharray="7 6"></path>
+            <g id="olivier-spoon">
+              <rect x="78" y="8" width="8" height="46" rx="4" fill="#c99352" transform="rotate(24 80 48)"></rect>
+            </g>
+          </svg>
           <p id="olivier-status" class="widget-caption" aria-live="polite">Додано 0 з 7</p>
-          <div id="olivier-ingredients" class="olivier-ingredients"></div>
         </div>
+        <div id="olivier-ingredients" class="olivier-ingredients"></div>
       </div>
     </section>
 
@@ -466,6 +469,9 @@
     <div class="dock-group">
       <button type="button" id="btn-sound-toggle" class="dock-btn" aria-pressed="true" aria-label="Вимкнути звук">
         Звук
+      </button>
+      <button type="button" id="btn-dock-voice" class="dock-btn" aria-label="Послухати голосове привітання">
+        <span>▸ Озвучка</span>
       </button>
       <button type="button" id="btn-autoplay-toggle" class="dock-btn" aria-pressed="false" hidden>
         Автопоказ

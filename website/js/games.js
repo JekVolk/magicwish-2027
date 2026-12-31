@@ -474,21 +474,26 @@ export class InteractiveController {
       });
     }
 
-    // Scene 4: Pop gift box button
+    // Scene 4: Pop gift box button AND painted gifts pile under the Christmas tree
     const giftBtn = document.getElementById('btn-pop-gift');
-    if (giftBtn) {
-      giftBtn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        this.audio.unlock();
-        this.audio.playSfx('gift_open');
-        const wish = MINI_WISHES[this.giftIndex % MINI_WISHES.length];
-        this.giftIndex += 1;
-        const rect = giftBtn.getBoundingClientRect();
-        this.vfx.spawnSparkBurst(rect.left + rect.width / 2, rect.top, '#ffbe2e', 28);
-        this.vfx.spawnConfetti(rect.left + rect.width / 2, rect.top, 46);
-        this.showToast(wish);
-      });
-    }
+    const giftPileBtn = document.getElementById('prop-gifts-btn');
+    const triggerGift = (srcEl) => (e) => {
+      e.stopPropagation();
+      this.audio.unlock();
+      this.audio.playSfx('gift_open');
+      const wish = MINI_WISHES[this.giftIndex % MINI_WISHES.length];
+      this.giftIndex += 1;
+      const rect = srcEl.getBoundingClientRect();
+      this.vfx.spawnSparkBurst(rect.left + rect.width / 2, rect.top + rect.height * 0.35, '#ffbe2e', 30);
+      this.vfx.spawnConfetti(rect.left + rect.width / 2, rect.top + rect.height * 0.3, 48);
+      if (giftPileBtn && srcEl !== giftPileBtn) {
+        const pr = giftPileBtn.getBoundingClientRect();
+        this.vfx.spawnSparkBurst(pr.left + pr.width / 2, pr.top + pr.height * 0.4, '#ffe194', 24);
+      }
+      this.showToast(wish);
+    };
+    if (giftBtn) giftBtn.addEventListener('click', triggerGift(giftBtn));
+    if (giftPileBtn) giftPileBtn.addEventListener('click', triggerGift(giftPileBtn));
 
     // Scene 4: Cheerful Snowman wave + confetti puff
     const snowmanBtn = document.getElementById('prop-snowman-btn');
@@ -632,6 +637,13 @@ export class InteractiveController {
               olivierLayers.appendChild(cube);
             }
           }
+          // Sparkle burst right over the real painted crystal Olivier bowl!
+          this.vfx.spawnSparkBurst(
+            window.innerWidth * (window.innerWidth <= 768 ? 0.34 : 0.40),
+            window.innerHeight * (window.innerWidth <= 768 ? 0.66 : 0.71),
+            ing.color,
+            16
+          );
           if (olivierSpoon) {
             olivierSpoon.classList.remove('is-stirring');
             void olivierSpoon.offsetWidth;
@@ -646,6 +658,7 @@ export class InteractiveController {
           }
           if (left === 0) {
             this.audio.playSfx('holiday_chimes');
+            this.vfx.spawnConfetti(window.innerWidth * 0.40, window.innerHeight * 0.68, 42);
             this.showToast('Сімейне олівʼє готове до столу.');
             this.awardAchievement('chef_olivier', 'Майстер олівʼє');
           }
@@ -766,12 +779,13 @@ export class InteractiveController {
       });
     }
 
-    // Scene 7: Real Ukrainian voice greeting button (works even if muted, preserves SVG icon, no stuck timer!)
+    // Always-available Studio Ukrainian Voice button in bottom dock + Scene 7 cover + card
     const voicePlayBtn = document.getElementById('btn-finale-voice');
     const coverVoiceBtn = document.getElementById('btn-cover-voice-listen');
-    const triggerVoice = async (btn) => {
+    const dockVoiceBtn = document.getElementById('btn-dock-voice');
+    const triggerVoice = async (btn, forceRole = null) => {
       if (!btn) return;
-      const role = (this.config && this.config.role) || 'family';
+      const role = forceRole || (this.config && this.config.role) || 'family';
       const lbl = btn.querySelector('span') || btn;
       const origText = lbl.dataset.origLabel || lbl.textContent;
       lbl.dataset.origLabel = origText;
@@ -814,6 +828,13 @@ export class InteractiveController {
       coverVoiceBtn.addEventListener('click', (e) => {
         e.stopPropagation();
         triggerVoice(coverVoiceBtn);
+      });
+    }
+    if (dockVoiceBtn) {
+      dockVoiceBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const curScene = window.__MAGICWISH_APP__?.activeSceneIndex ?? 0;
+        triggerVoice(dockVoiceBtn, curScene === 0 ? 'intro' : null);
       });
     }
 

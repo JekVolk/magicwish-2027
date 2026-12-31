@@ -448,6 +448,19 @@ body.has-finale-card #vfx-canvas {
   cursor: pointer;
 }
 
+.prop-gifts-btn {
+  position: absolute;
+  left: 55%;
+  bottom: 10%;
+  width: 29%;
+  height: 16%;
+  z-index: 52;
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+}
+
 /* Subtle pulsing golden sparkle beacon showing clickable objects without clutter */
 .hotspot-beacon {
   position: absolute;
@@ -1011,8 +1024,19 @@ button:disabled {
   gap: 7px;
 }
 
+.olivier-head-row {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+}
+
 .olivier-bowl-svg {
-  display: none !important;
+  display: block;
+  width: 62px;
+  height: 40px;
+  flex-shrink: 0;
+  filter: drop-shadow(0 4px 10px rgba(20, 10, 4, 0.45));
 }
 
 #olivier-spoon.is-stirring {
@@ -2126,12 +2150,21 @@ dialog.mw-dialog::backdrop {
     right: 12px;
     bottom: 72px;
     max-width: none;
-    flex-direction: row;
-    align-items: center;
+    flex-direction: column;
+    align-items: flex-start;
   }
 
   .olivier-bowl-svg {
-    display: none !important;
+    display: block !important;
+    width: 52px;
+    height: 34px;
+  }
+
+  .prop-gifts-btn {
+    left: 54%;
+    bottom: 14%;
+    width: 40%;
+    height: 14%;
   }
 
   .champagne-stage {
