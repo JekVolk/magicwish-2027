@@ -554,6 +554,8 @@ export class InteractiveController {
 
     // Scene 7: Finale buttons
     const revealBtn = document.getElementById('btn-reveal-card');
+    const closeCardBtn = document.getElementById('btn-finale-close');
+    const finaleScene = document.querySelector('section[data-scene="finale_2027"]');
     const cardWrap = document.getElementById('finale-card');
     const coverWrap = document.getElementById('gift-cover-wrap');
     if (revealBtn && cardWrap && coverWrap) {
@@ -563,7 +565,16 @@ export class InteractiveController {
         this.audio.playSfx('gift_open');
         coverWrap.hidden = true;
         cardWrap.hidden = false;
+        if (finaleScene) finaleScene.classList.add('is-card-open');
         this.vfx.launchSalvo(4);
+      });
+    }
+    if (closeCardBtn && cardWrap && coverWrap) {
+      closeCardBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        cardWrap.hidden = true;
+        coverWrap.hidden = false;
+        if (finaleScene) finaleScene.classList.remove('is-card-open');
       });
     }
 
@@ -1013,18 +1024,34 @@ export class InteractiveController {
     }
 
     if (wishesEl) {
+      const WISH_ICONS = {
+        peace: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.6 5.3L20 9.1l-4 3.9.9 5.5L12 15.9l-4.9 2.6.9-5.5-4-3.9 5.4-.8L12 3z"/></svg>',
+        health: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/></svg>',
+        money: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><path d="M12 7v10M9.5 10.2c0-1 1.1-1.7 2.5-1.7s2.5.7 2.5 1.7-1.1 1.6-2.5 1.8-2.5.8-2.5 1.8 1.1 1.7 2.5 1.7 2.5-.7 2.5-1.7"/></svg>',
+        love: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 20.5s-7.5-4.7-7.5-10.3a4.2 4.2 0 0 1 7.5-2.6 4.2 4.2 0 0 1 7.5 2.6c0 5.6-7.5 10.3-7.5 10.3z"/></svg>',
+        career: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l3 7h7l-5.5 4.2L18.5 21 12 16.5 5.5 21l2-7.8L2 9h7z"/></svg>',
+        travel: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M3.8 12h16.4M12 3.5a12.5 12.5 0 0 1 0 17M12 3.5a12.5 12.5 0 0 0 0 17"/></svg>',
+      };
       wishesEl.textContent = '';
       (this.config.wishes || []).slice(0, 4).forEach((id) => {
         const wb = this.presetsData.wish_blocks[id];
         if (!wb) return;
         const item = document.createElement('div');
         item.className = 'wish-item';
+        const iconWrap = document.createElement('span');
+        iconWrap.className = 'wish-icon';
+        iconWrap.setAttribute('aria-hidden', 'true');
+        iconWrap.innerHTML = WISH_ICONS[id] || WISH_ICONS.peace;
+        const copyWrap = document.createElement('div');
+        copyWrap.className = 'wish-copy';
         const h = document.createElement('strong');
         h.textContent = wb.title;
         const p = document.createElement('span');
         p.textContent = wb.message;
-        item.appendChild(h);
-        item.appendChild(p);
+        copyWrap.appendChild(h);
+        copyWrap.appendChild(p);
+        item.appendChild(iconWrap);
+        item.appendChild(copyWrap);
         wishesEl.appendChild(item);
       });
     }

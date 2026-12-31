@@ -3,7 +3,7 @@
  * HTML uses network-first so updated SEO/meta tags are always fresh;
  * static CSS/JS/WebP/audio assets use cache-first for resilient loading.
  */
-const CACHE_NAME = 'magicwish-2027-v5';
+const CACHE_NAME = 'magicwish-2027-v6';
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();

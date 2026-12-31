@@ -65,7 +65,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&family=Yeseva+One&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/styles.css?v=7">
+  <link rel="stylesheet" href="css/styles.css?v=8">
 </head>
 <body>
   <!-- Boot loader gated strictly on Beat-0 image completion -->
@@ -469,28 +469,44 @@
         </div>
 
         <article id="finale-card" class="finale-card" hidden>
-          <div class="finale-card-head">
-            <div id="card-photo-wrap" class="card-photo-wrap" hidden>
-              <img id="card-photo-img" alt="Особисте фото у рамці">
-            </div>
-            <h3 id="card-title" class="card-title">З Новим 2027 роком!</h3>
+          <button type="button" id="btn-finale-close" class="finale-close-btn" aria-label="Згорнути листівку">✕</button>
+          <div class="finale-banner" aria-hidden="true">
+            <img src="assets/layers/s7-scene.webp" alt="">
+            <div class="finale-banner-scrim"></div>
           </div>
-          <p id="card-body" class="card-body"></p>
-          <p id="card-custom-msg" class="card-custom-msg" hidden></p>
-          <p id="card-from" class="card-from" hidden></p>
-          <div id="card-wishes" class="card-wishes"></div>
-          <p id="card-achievements" class="card-achievements" hidden></p>
-          <div class="card-actions">
-            <button type="button" id="btn-finale-voice" class="btn-primary" hidden>Послухати привітання</button>
-            <button type="button" id="btn-finale-download" class="btn-secondary">Зберегти PNG</button>
-            <button type="button" id="btn-finale-builder" class="btn-primary">Створити свою листівку</button>
-            <button type="button" id="btn-finale-fireworks" class="btn-secondary">Салют</button>
-            <button type="button" id="btn-finale-copy" class="btn-secondary">Скопіювати посилання</button>
-            <a id="btn-finale-tg" class="btn-secondary" href="https://t.me/share/url" target="_blank" rel="noopener">Telegram</a>
-            <a id="btn-finale-viber" class="btn-secondary" href="viber://forward">Viber</a>
-            <a id="btn-finale-wa" class="btn-secondary" href="https://wa.me/" target="_blank" rel="noopener">WhatsApp</a>
-            <a id="btn-finale-sms" class="btn-secondary" href="sms:">SMS</a>
-            <button type="button" id="btn-finale-replay" class="btn-secondary">Спочатку</button>
+          <div class="finale-card-inner">
+            <div class="finale-card-head">
+              <div id="card-photo-wrap" class="card-photo-wrap" hidden>
+                <img id="card-photo-img" alt="Особисте фото у рамці">
+              </div>
+              <h3 id="card-title" class="card-title">З Новим 2027 роком!</h3>
+            </div>
+            <p id="card-body" class="card-body"></p>
+            <p id="card-custom-msg" class="card-custom-msg" hidden></p>
+            <p id="card-from" class="card-from" hidden></p>
+            <div id="card-wishes" class="card-wishes"></div>
+            <p id="card-achievements" class="card-achievements" hidden></p>
+            <div class="card-actions">
+              <button type="button" id="btn-finale-voice" class="btn-primary" hidden>
+                <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>
+                <span>Послухати</span>
+              </button>
+              <button type="button" id="btn-finale-download" class="btn-secondary">
+                <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 19h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>
+                <span>Зберегти PNG</span>
+              </button>
+              <button type="button" id="btn-finale-builder" class="btn-primary">
+                <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.2 5.4L20 10l-4.4 3.8L17 20l-5-3.2L7 20l1.4-6.2L4 10l5.8-1.6L12 3z" fill="currentColor"/></svg>
+                <span>Створити свою</span>
+              </button>
+            </div>
+            <div class="card-share-row">
+              <button type="button" id="btn-finale-copy" class="share-chip">Копіювати</button>
+              <a id="btn-finale-tg" class="share-chip" href="https://t.me/share/url" target="_blank" rel="noopener">Telegram</a>
+              <a id="btn-finale-viber" class="share-chip" href="viber://forward">Viber</a>
+              <a id="btn-finale-wa" class="share-chip" href="https://wa.me/" target="_blank" rel="noopener">WhatsApp</a>
+              <button type="button" id="btn-finale-replay" class="share-chip">Спочатку</button>
+            </div>
           </div>
         </article>
       </div>
