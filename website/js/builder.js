@@ -22,6 +22,15 @@ const ROLE_HINTS = {
   couples: 'Для двох',
   love: 'Зустріч року',
 };
+
+const WISH_SHORT = {
+  peace: 'Мир',
+  health: 'Здоровʼя',
+  money: 'Достаток',
+  love: 'Кохання',
+  career: 'Успіх',
+  travel: 'Подорожі',
+};
 import { saveDraft } from './storage.js';
 import { PhotoEditor } from './photo-editor.js';
 
@@ -324,7 +333,7 @@ export class GreetingBuilder {
         if (!wb) return;
         const chip = document.createElement('span');
         chip.className = 'blp-wish-pill';
-        chip.textContent = wb.title.split(' ')[0];
+        chip.textContent = WISH_SHORT[wid] || wb.title;
         if (isLight) {
           chip.style.background = 'rgba(22, 46, 69, 0.08)';
           chip.style.borderColor = 'rgba(22, 46, 69, 0.18)';
