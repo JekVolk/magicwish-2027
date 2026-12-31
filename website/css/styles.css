@@ -306,6 +306,10 @@ body {
   pointer-events: none;
 }
 
+.scene-live-video {
+  z-index: 1;
+}
+
 .scene-near {
   position: absolute;
   inset: -3%;
