@@ -122,6 +122,17 @@
       "accent_ink": "#19080e",
       "secondary": "#401422",
       "highlight": "#e63946"
+    },
+    "frost-day": {
+      "label": "Сніговий світанок",
+      "bg_canvas": "#b8d3e8",
+      "bg_surface": "#f4f8fc",
+      "text_primary": "#162e45",
+      "text_muted": "#4b6782",
+      "accent": "#d4822a",
+      "accent_ink": "#f8fbfe",
+      "secondary": "#dbeaf5",
+      "highlight": "#3288bd"
     }
   },
   "presets": {

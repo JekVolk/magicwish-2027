@@ -68,6 +68,110 @@ export class InteractiveController {
     this.refreshAchievements();
   }
 
+  downloadPostcardPng() {
+    const W = 1200;
+    const H = 630;
+    const c = document.createElement('canvas');
+    c.width = W;
+    c.height = H;
+    const ctx = c.getContext('2d');
+    const isLight = this.config && this.config.themeId === 'frost-day';
+
+    // Festive gradient background matching active theme
+    const bg = ctx.createLinearGradient(0, 0, W, H);
+    if (isLight) {
+      bg.addColorStop(0, '#b8d3e8');
+      bg.addColorStop(0.55, '#dbeaf5');
+      bg.addColorStop(1, '#f5ebd9');
+    } else {
+      bg.addColorStop(0, '#07162b');
+      bg.addColorStop(0.58, '#0f284b');
+      bg.addColorStop(1, '#1a3554');
+    }
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, W, H);
+
+    // Subtle decorative filigree double border
+    ctx.strokeStyle = isLight ? 'rgba(212, 130, 42, 0.72)' : 'rgba(242, 206, 128, 0.65)';
+    ctx.lineWidth = 3;
+    ctx.strokeRect(24, 24, W - 48, H - 48);
+    ctx.lineWidth = 1;
+    ctx.strokeRect(34, 34, W - 68, H - 68);
+
+    // Sparkles
+    for (let i = 0; i < 42; i++) {
+      const sx = 60 + ((i * 197) % (W - 120));
+      const sy = 56 + ((i * 131) % (H - 112));
+      ctx.fillStyle = i % 2 === 0 ? (isLight ? 'rgba(212,130,42,0.4)' : 'rgba(255,220,135,0.45)') : 'rgba(130,206,255,0.42)';
+      ctx.beginPath();
+      ctx.arc(sx, sy, (i % 3) + 1.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    const ink = isLight ? '#162e45' : '#f0f6ff';
+    const accent = isLight ? '#d4822a' : '#7dd3fc';
+    const muted = isLight ? '#4b6782' : '#c4dcf2';
+
+    const titleEl = document.getElementById('card-title');
+    const bodyEl = document.getElementById('card-body');
+    const msgEl = document.getElementById('card-custom-msg');
+    const fromEl = document.getElementById('card-from');
+
+    const titleTxt = (titleEl && titleEl.textContent) || 'З Новим 2027 роком!';
+    const bodyTxt = ((msgEl && !msgEl.hidden && msgEl.textContent) || (bodyEl && bodyEl.textContent) || '').trim();
+    const fromTxt = (fromEl && !fromEl.hidden && fromEl.textContent) || '';
+
+    ctx.textAlign = 'center';
+    ctx.fillStyle = accent;
+    ctx.font = '700 84px "Yeseva One", Georgia, serif';
+    ctx.fillText('2027', W / 2, 148);
+
+    ctx.fillStyle = ink;
+    ctx.font = '700 42px "Yeseva One", Georgia, serif';
+    ctx.fillText(titleTxt.slice(0, 42), W / 2, 224);
+
+    // Wrap body lines nicely
+    ctx.fillStyle = muted;
+    ctx.font = '600 26px Nunito, sans-serif';
+    const words = bodyTxt.split(/\s+/);
+    const lines = [];
+    let cur = '';
+    for (const w of words) {
+      const test = cur ? `${cur} ${w}` : w;
+      if (ctx.measureText(test).width > 940 && cur) {
+        lines.push(cur);
+        cur = w;
+      } else {
+        cur = test;
+      }
+    }
+    if (cur) lines.push(cur);
+    lines.slice(0, 4).forEach((ln, idx) => {
+      ctx.fillText(ln, W / 2, 298 + idx * 42);
+    });
+
+    if (fromTxt) {
+      ctx.fillStyle = accent;
+      ctx.font = 'italic 700 30px Georgia, serif';
+      ctx.fillText(fromTxt, W / 2, 514);
+    }
+    ctx.fillStyle = muted;
+    ctx.font = '600 18px Nunito, sans-serif';
+    ctx.fillText('MagicWish 2027 · jekvolk.github.io/magicwish-2027', W / 2, 568);
+
+    c.toBlob((blob) => {
+      if (!blob) return;
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'MagicWish-2027.png';
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
+      this.audio.playSfx('ui_chime');
+      this.showToast('Листівку MagicWish-2027.png збережено!');
+    }, 'image/png');
+  }
+
   async refreshAchievements() {
     this.achievements = await loadAchievements();
     this.renderFinaleCard();
@@ -177,9 +281,10 @@ export class InteractiveController {
       });
     }
 
-    // Scene 4: Pet the happy dog (prop-happy-dog.webp)
+    // Scene 4: Pet the happy dog (3 pets unlock secret festive spin + achievement!)
     const dogBtn = document.getElementById('prop-dog-btn');
     if (dogBtn) {
+      this.dogPets = 0;
       dogBtn.addEventListener('click', (e) => {
         e.stopPropagation();
         this.audio.unlock();
@@ -189,7 +294,14 @@ export class InteractiveController {
         dogBtn.classList.add('is-happy');
         const rect = dogBtn.getBoundingClientRect();
         this.vfx.spawnHearts(rect.left + rect.width / 2, rect.top + 30, 8);
-        this.showToast('Веселий песик махає хвостом і бажає тепла.');
+        this.dogPets += 1;
+        if (this.dogPets === 3) {
+          this.vfx.spawnConfetti(rect.left + rect.width / 2, rect.top + 20, 44);
+          this.awardAchievement('best_friend', 'Кращий друг свята');
+          this.showToast('Цуценя радісно підстрибнуло! У тебе новий бонус щастя!');
+        } else {
+          this.showToast('Веселий песик махає хвостом і бажає тепла.');
+        }
       });
     }
 
@@ -449,6 +561,15 @@ export class InteractiveController {
         coverWrap.hidden = true;
         cardWrap.hidden = false;
         this.vfx.launchSalvo(4);
+      });
+    }
+
+    // Scene 7: Downloadable personalized 1200x630 PNG postcard
+    const dlBtn = document.getElementById('btn-finale-download');
+    if (dlBtn) {
+      dlBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        this.downloadPostcardPng();
       });
     }
 

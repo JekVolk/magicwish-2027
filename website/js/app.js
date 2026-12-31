@@ -890,4 +890,8 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     if (app.audio) app.audio.playSfx('festive_firework');
   });
+  // Register offline-capable Service Worker cleanly (no console noise on file://)
+  if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  }
 });

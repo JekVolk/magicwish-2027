@@ -9,7 +9,7 @@ const MAX_MSG_LEN = 360;
 export const ALLOWED_ROLES = ['family', 'grandparents', 'kids', 'dev', 'gamer', 'couples', 'love'];
 export const ALLOWED_WISHES = ['peace', 'health', 'money', 'love', 'career', 'travel'];
 export const ALLOWED_INTERACT = ['min', 'balanced', 'max'];
-export const ALLOWED_THEMES = ['midnight-gold', 'emerald-frost', 'crimson-hearth'];
+export const ALLOWED_THEMES = ['midnight-gold', 'emerald-frost', 'crimson-hearth', 'frost-day'];
 
 export function sanitizeText(value, maxLen = MAX_TEXT_LEN) {
   if (typeof value !== 'string') return '';
