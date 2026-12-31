@@ -91,15 +91,15 @@
   },
   "themes": {
     "midnight-gold": {
-      "label": "Північне золото",
-      "bg_canvas": "#060d1f",
-      "bg_surface": "#0f1b38",
-      "text_primary": "#e6eef9",
-      "text_muted": "#adc2e2",
-      "accent": "#ffbe2e",
-      "accent_ink": "#060d1f",
-      "secondary": "#155943",
-      "highlight": "#e03c32"
+      "label": "Морозне небо",
+      "bg_canvas": "#07162b",
+      "bg_surface": "#0e2442",
+      "text_primary": "#e8f2fc",
+      "text_muted": "#a6c4e3",
+      "accent": "#5cc4ff",
+      "accent_ink": "#07162b",
+      "secondary": "#154370",
+      "highlight": "#e04754"
     },
     "emerald-frost": {
       "label": "Смарагдовий іній",

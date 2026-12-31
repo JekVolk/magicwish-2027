@@ -7,20 +7,20 @@
  */
 
 :root {
-  --bg-canvas: #060d1f;
-  --bg-surface: #0f1b38;
-  --text-primary: #e6eef9;
-  --text-muted: #adc2e2;
-  --accent-gold: #ffbe2e;
-  --accent-gold-ink: #060d1f;
-  --accent-secondary: #155943;
-  --accent-highlight: #e03c32;
-  --snow-bright: #edf3fc;
+  --bg-canvas: #07162b;
+  --bg-surface: #0e2442;
+  --text-primary: #e8f2fc;
+  --text-muted: #a6c4e3;
+  --accent-gold: #5cc4ff;
+  --accent-gold-ink: #07162b;
+  --accent-secondary: #154370;
+  --accent-highlight: #e04754;
+  --snow-bright: #f0f6ff;
 
-  --bg-canvas-rgb: 11, 18, 36;
-  --bg-surface-rgb: 19, 30, 56;
-  --accent-rgb: 245, 184, 65;
-  --highlight-rgb: 201, 64, 56;
+  --bg-canvas-rgb: 7, 22, 43;
+  --bg-surface-rgb: 14, 36, 66;
+  --accent-rgb: 92, 196, 255;
+  --highlight-rgb: 224, 71, 84;
 
   --font-display: 'Yeseva One', Georgia, serif;
   --font-body: 'Nunito', system-ui, -apple-system, sans-serif;
@@ -139,15 +139,15 @@ body {
   height: 9px;
   margin-top: 2px;
   border-radius: 50%;
-  background: #ffe08a;
-  box-shadow: 0 0 12px 3px rgba(245, 184, 65, 0.72);
+  background: #bfe6ff;
+  box-shadow: 0 0 12px 3px rgba(92, 196, 255, 0.78);
   opacity: 0.9;
   animation: bulbTwinkle 3.2s ease-in-out infinite alternate;
 }
 
 .garland-strip .bulb:nth-child(3n) {
-  background: #ffd1a6;
-  box-shadow: 0 0 12px 3px rgba(224, 108, 80, 0.65);
+  background: #fff0c2;
+  box-shadow: 0 0 12px 3px rgba(255, 224, 138, 0.72);
   animation-delay: 0.7s;
   margin-top: 6px;
 }
@@ -338,8 +338,8 @@ body {
   font-weight: 800;
   line-height: 0.9;
   letter-spacing: -0.04em;
-  color: #f4d388;
-  text-shadow: 0 12px 42px rgba(8, 13, 26, 0.45);
+  color: #e6f3ff;
+  text-shadow: 0 12px 44px rgba(5, 16, 36, 0.55), 0 0 38px rgba(92, 196, 255, 0.28);
 }
 
 .cover-subtitle {
@@ -475,7 +475,7 @@ body {
 .btn-primary:hover,
 .btn-primary:focus-visible {
   transform: translateY(-1px);
-  background-color: #f9ca63;
+  background-color: #87d6ff;
   outline: 2px solid var(--snow-bright);
   outline-offset: 2px;
 }
@@ -1216,7 +1216,7 @@ button:disabled {
   width: 100%;
   transform-origin: left center;
   transform: scaleX(0);
-  background: linear-gradient(90deg, var(--accent-gold), #ffe299);
+  background: linear-gradient(90deg, var(--accent-gold), #cfeaff);
 }
 
 /* Accessible Toast */

@@ -519,7 +519,7 @@ export class WinterVfxEngine {
       }
     }
 
-    // Periodic Santa / St. Nicholas sleigh flyby across midnight sky
+    // Periodic St. Nicholas sleigh flyby across midnight sky
     if (!this.reducedMotion && (this.sceneId === 'cover_night' || this.sceneId === 'festive_yard' || this.sceneId === 'finale_2027')) {
       if (this.santa.active) {
         this.santa.x += (this.isMobile ? 96 : 138) * dt;
