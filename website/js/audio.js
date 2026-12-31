@@ -45,6 +45,7 @@ export class AudioManager {
     this.availableSfx = new Map(); // sfxName -> url or false
     this.activeAudio = null;
     this.fadingAudio = null;
+    this.activeVoice = null;
     this.fadeTimer = null;
     this.probed = false;
     this.onChange = null;
@@ -60,12 +61,18 @@ export class AudioManager {
         const manifest = await res.json();
         const musicItems = manifest.music || [];
         musicItems.forEach((m) => {
-          const url = m.mp3 ? `assets/audio/${m.mp3.replace(/^assets\/audio\//, '')}` : `assets/audio/music/${m.id}.mp3`;
+          const rawPath = typeof m.mp3 === 'string' ? m.mp3 : m.mp3?.path;
+          const url = rawPath
+            ? `assets/audio/${rawPath.replace(/^assets\/audio\//, '')}`
+            : `assets/audio/music/${m.id}.mp3`;
           this.availableMusic.set(`music/${m.id}`, url);
         });
         const sfxItems = manifest.sfx || [];
         sfxItems.forEach((s) => {
-          const url = s.mp3 ? `assets/audio/${s.mp3.replace(/^assets\/audio\//, '')}` : `assets/audio/sfx/${s.id}.mp3`;
+          const rawPath = typeof s.mp3 === 'string' ? s.mp3 : s.mp3?.path;
+          const url = rawPath
+            ? `assets/audio/${rawPath.replace(/^assets\/audio\//, '')}`
+            : `assets/audio/sfx/${s.id}.mp3`;
           this.availableSfx.set(s.id, url);
         });
         if (this.enabled && this.unlocked && this.currentSceneId) {
@@ -123,6 +130,9 @@ export class AudioManager {
       }
       if (this.fadingAudio) {
         this.fadingAudio.pause();
+      }
+      if (this.activeVoice) {
+        this.activeVoice.pause();
       }
     } else if (this.unlocked) {
       if (this.ctx && this.ctx.state === 'suspended') {
@@ -244,14 +254,21 @@ export class AudioManager {
     const chosen = knownVoices.has(role) ? role : 'intro';
     const url = `assets/audio/voice/voice_${chosen}.mp3`;
     try {
+      if (this.activeVoice) {
+        this.activeVoice.pause();
+        this.activeVoice.currentTime = 0;
+      }
       const prevVol = this.activeAudio ? this.activeAudio.volume : this.musicVolume;
       if (this.activeAudio) this.activeAudio.volume = Math.min(prevVol, 0.12);
       const v = new Audio(url);
+      this.activeVoice = v;
       v.volume = 0.94;
       v.addEventListener('ended', () => {
+        if (this.activeVoice === v) this.activeVoice = null;
         if (this.activeAudio && this.enabled) this.activeAudio.volume = this.musicVolume;
       }, { once: true });
       v.addEventListener('error', () => {
+        if (this.activeVoice === v) this.activeVoice = null;
         if (this.activeAudio && this.enabled) this.activeAudio.volume = this.musicVolume;
       }, { once: true });
       await v.play();

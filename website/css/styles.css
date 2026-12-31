@@ -389,8 +389,9 @@ body {
 .cover-recipient {
   margin: 12px 0 0;
   font-size: var(--text-body);
-  font-weight: 600;
-  color: var(--accent-gold);
+  font-weight: 700;
+  color: #ffe6a8;
+  text-shadow: 0 2px 10px rgba(20, 12, 6, 0.85);
 }
 
 /* Scene Copy Pockets (feathered radial scrim strictly behind text, zero boxes) */
@@ -1074,10 +1075,11 @@ button:disabled {
   align-items: flex-start;
   gap: 8px;
   max-width: min(320px, 46vw);
-  background: rgba(var(--bg-surface-rgb), 0.78);
+  background: rgba(42, 27, 18, 0.58);
   padding: 12px 14px;
   border-radius: 16px;
-  border: 1px solid rgba(215, 227, 244, 0.22);
+  border: 1px solid rgba(240, 200, 140, 0.44);
+  box-shadow: 0 10px 26px rgba(20, 12, 6, 0.36);
   backdrop-filter: blur(10px);
 }
 
