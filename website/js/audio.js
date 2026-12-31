@@ -310,6 +310,9 @@ export class AudioManager {
     const knownClips = new Set([
       'intro', 'family', 'grandparents', 'kids', 'dev',
       'gamer', 'couples', 'love',
+      'surprise_1', 'surprise_2', 'surprise_3', 'surprise_4', 'surprise_5',
+      'toast', 'candle_off', 'candle_on', 'olivier',
+      'help_s1', 'help_s2', 'help_s3', 'help_s4', 'help_s5', 'help_s6', 'help_s7',
     ]);
     if (!knownClips.has(clipId)) {
       if (fallbackText) return this.speakText(fallbackText, { forcePlay });

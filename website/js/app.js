@@ -431,18 +431,90 @@ class MagicWishApp {
       });
     }
 
-    // Header buttons
+    // Header buttons — minimal contextual help for current scene with auto-voicing
+    const SCENE_HELP = [
+      {
+        voiceId: 'help_s1',
+        title: 'Обкладинка 2027',
+        text: 'Натисни «Відкрити привітання», щоб почати історію. Унизу можеш увімкнути звук або послухати живу озвучку. На телефоні гортай вгору, як у TikTok.',
+      },
+      {
+        voiceId: 'help_s2',
+        title: 'Перетворення світла',
+        text: 'Натисни «Перетворити на салют» або торкнися неба, щоб запустити світлові іскри й голубів миру.',
+      },
+      {
+        voiceId: 'help_s3',
+        title: 'Світле місто',
+        text: 'Торкайся темних віконець унизу, щоб запалити всі шість вогників і освітити святкове місто.',
+      },
+      {
+        voiceId: 'help_s4',
+        title: 'Святковий двір',
+        text: 'Кидай сніжки в золоті мішені, гладь песика, запускай санчата, прикрашай ялинку й натискай «Відкрити сюрприз» або подарунки під ялинкою.',
+      },
+      {
+        voiceId: 'help_s5',
+        title: 'Святковий стіл',
+        text: 'Відкрий шампанське й цокнися келихами, приглуши або запали свічки, почисть мандаринки та збери олівʼє з усіх семи інгредієнтів.',
+      },
+      {
+        voiceId: 'help_s6',
+        title: 'Небо бажань',
+        text: 'Запусти ліхтарик мрій і відкрий «Капсулу часу 2027», щоб записати своє бажання голосом або текстом прямо у браузері.',
+      },
+      {
+        voiceId: 'help_s7',
+        title: 'Фінал 2027',
+        text: 'Відкрий персональну листівку, послухай живе привітання, збережи PNG-картку або поділися нею у Telegram, Viber, WhatsApp чи SMS.',
+      },
+    ];
     const helpDialog = document.getElementById('help-dialog');
     const hdrHelp = document.getElementById('hdr-help-btn');
+    const helpBadge = document.getElementById('help-current-badge');
+    const helpTitle = document.getElementById('help-current-title');
+    const helpText = document.getElementById('help-current-text');
+    const listenHelpBtn = document.getElementById('btn-listen-help');
+    let currentHelp = SCENE_HELP[0];
+
+    const speakCurrentHelp = async (forcePlay = false) => {
+      if (!currentHelp) return false;
+      return this.audio.playVoiceClip(currentHelp.voiceId, {
+        forcePlay,
+        fallbackText: `${currentHelp.title}. ${currentHelp.text}`,
+      });
+    };
+
     if (hdrHelp && helpDialog) {
       hdrHelp.addEventListener('click', () => {
         this.audio.unlock();
         this.audio.playSfx('ui_chime');
+        const idx = Math.max(0, Math.min(SCENE_HELP.length - 1, this.activeSceneIndex || 0));
+        currentHelp = SCENE_HELP[idx];
+        if (helpBadge) helpBadge.textContent = String(idx + 1);
+        if (helpTitle) helpTitle.textContent = currentHelp.title;
+        if (helpText) helpText.textContent = currentHelp.text;
+        const more = helpDialog.querySelector('details.help-more');
+        if (more) more.open = false;
         helpDialog.showModal();
+        speakCurrentHelp(false);
       });
       helpDialog.querySelectorAll('[data-close-dialog]').forEach((btn) => {
         btn.addEventListener('click', () => helpDialog.close());
       });
+      helpDialog.addEventListener('close', () => {
+        this.audio.stopVoice();
+        this.audio.stopSpeech();
+      });
+      if (listenHelpBtn) {
+        listenHelpBtn.addEventListener('click', async () => {
+          this.audio.unlock();
+          const ok = await speakCurrentHelp(true);
+          if (!ok) {
+            this.games?.showToast?.('У цьому браузері немає українського голосу TTS. Живе привітання доступне кнопкою «Озвучка» знизу.');
+          }
+        });
+      }
       const helpBuilderBtn = document.getElementById('help-open-builder');
       if (helpBuilderBtn) {
         helpBuilderBtn.addEventListener('click', () => {
