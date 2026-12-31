@@ -455,29 +455,7 @@ body {
   cursor: pointer;
 }
 
-.olivier-widget {
-  position: absolute;
-  left: clamp(18px, 3vw, 44px);
-  bottom: clamp(66px, 10dvh, 96px);
-  z-index: 53;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 8px;
-  max-width: min(336px, 46vw);
-  background:
-    repeating-linear-gradient(45deg, rgba(164, 118, 60, 0.045) 0px, rgba(164, 118, 60, 0.045) 1px, transparent 1px, transparent 4px),
-    linear-gradient(180deg, rgba(252, 245, 233, 0.94) 0%, rgba(235, 221, 198, 0.91) 100%);
-  padding: 13px 15px;
-  border-radius: 18px;
-  border: 1px solid rgba(176, 118, 52, 0.5);
-  box-shadow: inset 0 0 0 2px rgba(212, 162, 74, 0.2), 0 12px 28px rgba(34, 18, 8, 0.28);
-  backdrop-filter: blur(12px);
-}
-
-.olivier-bowl-svg {
-  display: none;
-}
+/* (Olivier widget styles consolidated cleanly below) */
 
 .scene-copy::before {
   content: '';
@@ -1083,23 +1061,29 @@ button:disabled {
   45% { transform: translateX(-18px) rotate(-12deg); }
 }
 
-/* Olivier Salad Interactive Bowl */
+/* Olivier Salad Interactive Controls (clean borderless floating pills, zero box) */
 .olivier-widget {
   position: absolute;
-  left: clamp(18px, 4.5vw, 68px);
-  bottom: clamp(72px, 11dvh, 108px);
+  left: clamp(18px, 3.5vw, 56px);
+  bottom: clamp(68px, 9.5dvh, 96px);
   z-index: 53;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   gap: 8px;
-  max-width: min(320px, 46vw);
-  background: rgba(42, 27, 18, 0.58);
-  padding: 12px 14px;
-  border-radius: 16px;
-  border: 1px solid rgba(240, 200, 140, 0.44);
-  box-shadow: 0 10px 26px rgba(20, 12, 6, 0.36);
-  backdrop-filter: blur(10px);
+  max-width: min(340px, 42vw);
+  background: transparent;
+  padding: 0;
+  border: none;
+  box-shadow: none;
+  backdrop-filter: none;
+}
+
+.olivier-widget > div {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 7px;
 }
 
 .olivier-bowl-svg {
@@ -1129,14 +1113,14 @@ button:disabled {
     repeating-linear-gradient(45deg, rgba(164, 118, 60, 0.04) 0px, rgba(164, 118, 60, 0.04) 1px, transparent 1px, transparent 4px),
     linear-gradient(180deg, #fffaf0 0%, #ede0cb 100%);
   color: #2a1d14;
-  border: 1px solid rgba(176, 118, 52, 0.44);
+  border: 1px solid rgba(176, 118, 52, 0.52);
   border-radius: 999px;
-  padding: 6px 11px;
+  padding: 5px 11px;
   font-family: var(--font-body);
-  font-size: var(--text-sm);
+  font-size: 0.84rem;
   font-weight: 700;
   cursor: pointer;
-  box-shadow: inset 0 1px 0 rgba(255, 252, 245, 0.8), 0 2px 6px rgba(38, 22, 8, 0.14);
+  box-shadow: inset 0 1px 0 rgba(255, 252, 245, 0.85), 0 4px 12px rgba(24, 12, 4, 0.34);
   transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out), transform var(--dur-fast) var(--ease-out);
 }
 
