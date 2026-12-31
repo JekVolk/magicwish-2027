@@ -572,6 +572,7 @@ export class InteractiveController {
         coverWrap.hidden = true;
         cardWrap.hidden = false;
         if (finaleScene) finaleScene.classList.add('is-card-open');
+        document.body.classList.add('has-finale-card');
         this.vfx.launchSalvo(4);
       });
     }
@@ -581,6 +582,7 @@ export class InteractiveController {
         cardWrap.hidden = true;
         coverWrap.hidden = false;
         if (finaleScene) finaleScene.classList.remove('is-card-open');
+        document.body.classList.remove('has-finale-card');
       });
     }
 
@@ -593,24 +595,54 @@ export class InteractiveController {
       });
     }
 
-    // Scene 7: Real Ukrainian voice greeting button (patriotyk/styletts2-ukrainian)
+    // Scene 7: Real Ukrainian voice greeting button (works even if muted, preserves SVG icon, no stuck timer!)
     const voicePlayBtn = document.getElementById('btn-finale-voice');
+    const coverVoiceBtn = document.getElementById('btn-cover-voice-listen');
+    const triggerVoice = async (btn) => {
+      if (!btn) return;
+      const role = (this.config && this.config.role) || 'family';
+      const lbl = btn.querySelector('span') || btn;
+      const origText = lbl.dataset.origLabel || lbl.textContent;
+      lbl.dataset.origLabel = origText;
+      if (this.voiceRestoreTimer) {
+        clearTimeout(this.voiceRestoreTimer);
+        this.voiceRestoreTimer = null;
+      }
+      btn.disabled = true;
+      lbl.textContent = 'Грає...';
+      const ok = await this.audio.playVoiceGreeting(role, { forcePlay: true });
+      const restore = () => {
+        if (this.voiceRestoreTimer) {
+          clearTimeout(this.voiceRestoreTimer);
+          this.voiceRestoreTimer = null;
+        }
+        btn.disabled = false;
+        lbl.textContent = origText;
+      };
+      if (!ok) {
+        this.showToast('Не вдалося відтворити голосове привітання. Спробуй ще раз.');
+        restore();
+        return;
+      }
+      if (this.audio.activeVoice) {
+        this.audio.activeVoice.addEventListener('ended', restore, { once: true });
+        this.audio.activeVoice.addEventListener('error', restore, { once: true });
+        this.voiceRestoreTimer = setTimeout(restore, 24000);
+      } else {
+        this.voiceRestoreTimer = setTimeout(restore, 2000);
+      }
+    };
     if (voicePlayBtn) {
       voicePlayBtn.hidden = false;
-      voicePlayBtn.addEventListener('click', async (e) => {
+      voicePlayBtn.addEventListener('click', (e) => {
         e.stopPropagation();
-        const role = (this.config && this.config.role) || 'family';
-        voicePlayBtn.disabled = true;
-        const origText = voicePlayBtn.textContent;
-        voicePlayBtn.textContent = 'Грає привітання...';
-        const ok = await this.audio.playVoiceGreeting(role);
-        if (!ok) {
-          this.showToast('Голосове привітання скоро завантажиться.');
-        }
-        setTimeout(() => {
-          voicePlayBtn.disabled = false;
-          voicePlayBtn.textContent = origText;
-        }, 5200);
+        triggerVoice(voicePlayBtn);
+      });
+    }
+    if (coverVoiceBtn) {
+      coverVoiceBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        triggerVoice(coverVoiceBtn);
       });
     }
 

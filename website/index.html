@@ -41,7 +41,7 @@
   <link rel="preload" as="image" href="assets/layers/s1-scene.webp" fetchpriority="high">
   <link rel="preload" as="image" href="assets/layers/prop-pine-frame.webp" fetchpriority="high">
   <style>html,body{margin:0;background:#07162b}#stage-loader{position:fixed;inset:0;z-index:900;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#07162b;color:#f5ead7}</style>
-  <link rel="stylesheet" href="css/styles.css?v=13">
+  <link rel="stylesheet" href="css/styles.css?v=16">
 
   <!-- Structured Data (JSON-LD) -->
   <script type="application/ld+json">
@@ -236,87 +236,23 @@
       <div class="snow-hud" data-interaction="throw_snowball">
         <p id="snow-score" class="widget-caption">Влучань: 0</p>
       </div>
-      <button type="button" class="snow-target" data-interaction="throw_snowball" style="left: 43%; top: 52%;" aria-label="Кинути сніжку в ліхтар"></button>
-      <button type="button" class="snow-target" data-interaction="throw_snowball" style="left: 58%; top: 44%;" aria-label="Кинути сніжку в мішень"></button>
+      <button type="button" class="snow-target" data-interaction="throw_snowball" style="left: 25.5%; top: 68%;" aria-label="Кинути сніжку в ліхтар"></button>
+      <button type="button" class="snow-target" data-interaction="throw_snowball" style="left: 90.5%; top: 68%;" aria-label="Кинути сніжку в мішень"></button>
 
       <!-- Clickable Christmas tree ornament layer -->
       <button type="button" id="tree-decorate-zone" class="tree-decorate-zone" data-interaction="decorate_tree" aria-label="Прикрасити ялинку іграшкою">
         <span id="tree-ornaments" class="tree-ornaments" aria-hidden="true"></span>
       </button>
 
-      <!-- Grounded RGBA Props -->
+      <!-- Invisible hotspots with subtle golden sparkle beacons matched to s4-scene.webp -->
       <button type="button" id="prop-sled-btn" class="prop-sled-btn" data-interaction="sled_ride" aria-label="Проїхатися на санчатах з подарунками">
-        <img src="assets/layers/prop-gifts-sled.webp" alt="Деревʼяні санчата з подарунками">
+        <span class="hotspot-beacon" aria-hidden="true"></span>
       </button>
       <button type="button" id="prop-dog-btn" class="prop-dog-btn" data-interaction="pet_the_dog" aria-label="Погладити веселого песика">
-        <img src="assets/layers/prop-happy-dog.webp" alt="Щасливе цуценя в українському шарфику">
+        <span class="hotspot-beacon" aria-hidden="true"></span>
       </button>
       <button type="button" id="prop-snowman-btn" class="prop-snowman-btn" aria-label="Привітати усміхненого сніговика">
-        <svg viewBox="0 0 116 156" aria-hidden="true">
-          <defs>
-            <radialGradient id="smBallBottom" cx="38%" cy="32%" r="68%">
-              <stop offset="0%" stop-color="#f2f6fc"></stop>
-              <stop offset="56%" stop-color="#c9d9ee"></stop>
-              <stop offset="100%" stop-color="#6c84aa"></stop>
-            </radialGradient>
-            <radialGradient id="smBallMid" cx="36%" cy="28%" r="70%">
-              <stop offset="0%" stop-color="#f6f9fe"></stop>
-              <stop offset="58%" stop-color="#d2e0f3"></stop>
-              <stop offset="100%" stop-color="#768db3"></stop>
-            </radialGradient>
-            <radialGradient id="smBallHead" cx="36%" cy="28%" r="68%">
-              <stop offset="0%" stop-color="#f8fafe"></stop>
-              <stop offset="60%" stop-color="#d7e4f5"></stop>
-              <stop offset="100%" stop-color="#8097bc"></stop>
-            </radialGradient>
-            <linearGradient id="smHat" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stop-color="#3a9df2"></stop>
-              <stop offset="100%" stop-color="#175296"></stop>
-            </linearGradient>
-            <linearGradient id="smScarf" x1="0%" y1="0%" x2="100%" y2="0%">
-              <stop offset="0%" stop-color="#1c72c7"></stop>
-              <stop offset="50%" stop-color="#4ab0f7"></stop>
-              <stop offset="100%" stop-color="#154d8a"></stop>
-            </linearGradient>
-            <linearGradient id="smRimGold" x1="0%" y1="0%" x2="100%" y2="0%">
-              <stop offset="0%" stop-color="#ffbe2e" stop-opacity="0"></stop>
-              <stop offset="100%" stop-color="#ffd97a" stop-opacity="0.72"></stop>
-            </linearGradient>
-          </defs>
-          <!-- Contact AO snow shadow -->
-          <ellipse cx="58" cy="144" rx="34" ry="8" fill="#081022" fill-opacity="0.52"></ellipse>
-          <!-- 3D shaded snowballs with cool shadow + warm right SSS rim -->
-          <circle cx="58" cy="116" r="29" fill="url(#smBallBottom)"></circle>
-          <path d="M74 93 A29 29 0 0 1 86 119" fill="none" stroke="url(#smRimGold)" stroke-width="3" stroke-linecap="round"></path>
-          <circle cx="58" cy="74" r="22" fill="url(#smBallMid)"></circle>
-          <path d="M70 56 A22 22 0 0 1 79 76" fill="none" stroke="url(#smRimGold)" stroke-width="2.5" stroke-linecap="round"></path>
-          <circle cx="58" cy="40" r="15.5" fill="url(#smBallHead)"></circle>
-          <path d="M67 28 A15.5 15.5 0 0 1 73 41" fill="none" stroke="url(#smRimGold)" stroke-width="2" stroke-linecap="round"></path>
-          <!-- Soft Ukrainian sky-blue knit hat with golden trim -->
-          <rect x="42" y="13" width="32" height="17" rx="5" fill="url(#smHat)"></rect>
-          <rect x="38" y="25" width="40" height="6" rx="3" fill="#ffd95a"></rect>
-          <circle cx="58" cy="11" r="4" fill="#edf3fc"></circle>
-          <!-- Glossy coal eyes + rosy cheeks + shaded carrot nose -->
-          <circle cx="52.5" cy="36.5" r="2.4" fill="#0f1b38"></circle>
-          <circle cx="53.3" cy="35.6" r="0.8" fill="#edf3fc"></circle>
-          <circle cx="63.5" cy="36.5" r="2.4" fill="#0f1b38"></circle>
-          <circle cx="64.3" cy="35.6" r="0.8" fill="#edf3fc"></circle>
-          <ellipse cx="48.5" cy="42.5" rx="3" ry="1.8" fill="#e86f73" fill-opacity="0.48"></ellipse>
-          <ellipse cx="67.5" cy="42.5" rx="3" ry="1.8" fill="#e86f73" fill-opacity="0.48"></ellipse>
-          <polygon points="57.5,40.5 72,44.2 57.5,47.5" fill="#f0711c"></polygon>
-          <polygon points="57.5,40.5 72,44.2 57.5,43.8" fill="#ffa347"></polygon>
-          <path d="M52 50 Q58 54.5 64 50" fill="none" stroke="#182745" stroke-width="2" stroke-linecap="round"></path>
-          <!-- Knit scarf with warm golden-wheat Ukrainian tail -->
-          <rect x="38" y="53" width="40" height="8.5" rx="4.2" fill="url(#smScarf)"></rect>
-          <rect x="64" y="58" width="9" height="20" rx="3.5" fill="#ffd95a"></rect>
-          <path d="M64 65 H73 M64 71 H73" stroke="#1c72c7" stroke-width="1.6"></path>
-          <!-- Buttons -->
-          <circle cx="58" cy="70" r="2.7" fill="#101d3b"></circle>
-          <circle cx="58" cy="82" r="2.7" fill="#101d3b"></circle>
-          <!-- Twig arms -->
-          <path d="M36 72 L15 55 M21 60 L15 47" stroke="#5e3a1f" stroke-width="3.6" stroke-linecap="round"></path>
-          <path d="M80 72 L101 53 M93 60 L102 46" stroke="#5e3a1f" stroke-width="3.6" stroke-linecap="round"></path>
-        </svg>
+        <span class="hotspot-beacon" aria-hidden="true"></span>
       </button>
     </section>
 
@@ -363,6 +299,7 @@
 
       <!-- Invisible clickable hotspot aligned exactly to the painted bottle & two flutes -->
       <button type="button" id="champagne-stage" class="champagne-stage" data-interaction="toast_champagne_glasses" aria-label="Відкрити шампанське і цокнутися келихами">
+        <span class="hotspot-beacon" style="top: 44%; left: 72%;" aria-hidden="true"></span>
         <span class="champagne-cork" aria-hidden="true"></span>
         <span class="toast-clink-ring" aria-hidden="true"></span>
       </button>
@@ -461,9 +398,15 @@
 
       <div class="finale-stage">
         <div id="gift-cover-wrap" class="gift-cover-wrap" data-interaction="reveal_gift_card">
-          <button type="button" id="btn-reveal-card" class="btn-primary">
-            Відкрити подарункову листівку
-          </button>
+          <div class="copy-actions">
+            <button type="button" id="btn-reveal-card" class="btn-primary">
+              Відкрити подарункову листівку
+            </button>
+            <button type="button" id="btn-cover-voice-listen" class="btn-secondary">
+              <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>
+              <span>Послухати привітання</span>
+            </button>
+          </div>
         </div>
 
         <article id="finale-card" class="finale-card" hidden>

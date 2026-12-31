@@ -46,9 +46,44 @@ export class AudioManager {
     this.activeAudio = null;
     this.fadingAudio = null;
     this.activeVoice = null;
+    this.isDucked = false;
+    this.cachedUkVoice = null;
     this.fadeTimer = null;
     this.probed = false;
     this.onChange = null;
+    this._initSpeechVoices();
+  }
+
+  _initSpeechVoices() {
+    if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
+    const pick = () => {
+      const voices = window.speechSynthesis.getVoices() || [];
+      this.cachedUkVoice =
+        voices.find((v) => /^uk/i.test(v.lang)) ||
+        voices.find((v) => /ukrain/i.test(v.name)) ||
+        null;
+    };
+    pick();
+    try {
+      window.speechSynthesis.addEventListener('voiceschanged', pick);
+    } catch {
+      // ignore older browsers
+    }
+  }
+
+  getTargetMusicVol() {
+    return this.isDucked ? Math.min(this.musicVolume, 0.12) : this.musicVolume;
+  }
+
+  applyDucking(ducked) {
+    this.isDucked = Boolean(ducked);
+    const target = this.getTargetMusicVol();
+    if (this.activeAudio && !this.fadeTimer && this.enabled) {
+      this.activeAudio.volume = target;
+    }
+    if (this.fadingAudio && this.isDucked) {
+      this.fadingAudio.volume = Math.min(this.fadingAudio.volume, target);
+    }
   }
 
   async probeAssets() {
@@ -93,12 +128,21 @@ export class AudioManager {
       this._pausedByHidden = true;
       this.activeAudio.pause();
     }
+    if (this.activeVoice && !this.activeVoice.paused) {
+      this._pausedVoiceByHidden = true;
+      this.activeVoice.pause();
+    }
+    this.stopSpeech();
   }
 
   resumeFromHidden() {
     if (this._pausedByHidden && this.enabled && this.activeAudio) {
       this._pausedByHidden = false;
       this.activeAudio.play().catch(() => {});
+    }
+    if (this._pausedVoiceByHidden && this.enabled && this.activeVoice) {
+      this._pausedVoiceByHidden = false;
+      this.activeVoice.play().catch(() => {});
     }
   }
 
@@ -131,9 +175,8 @@ export class AudioManager {
       if (this.fadingAudio) {
         this.fadingAudio.pause();
       }
-      if (this.activeVoice) {
-        this.activeVoice.pause();
-      }
+      this.stopVoice();
+      this.stopSpeech();
     } else if (this.unlocked) {
       if (this.ctx && this.ctx.state === 'suspended') {
         this.ctx.resume().catch(() => {});
@@ -201,8 +244,9 @@ export class AudioManager {
     this.fadeTimer = setInterval(() => {
       step += 1;
       const t = Math.min(1, step / steps);
+      const targetVol = this.getTargetMusicVol();
       if (this.activeAudio) {
-        this.activeAudio.volume = Math.max(0, Math.min(1, t * this.musicVolume));
+        this.activeAudio.volume = Math.max(0, Math.min(1, t * targetVol));
       }
       if (prev) {
         prev.volume = Math.max(0, Math.min(1, (1 - t) * startVol));
@@ -245,36 +289,91 @@ export class AudioManager {
     this.playSynthFallback(name);
   }
 
-  async playVoiceGreeting(role = 'family') {
-    if (!this.enabled) return false;
+  stopVoice() {
+    if (this.activeVoice) {
+      try {
+        this.activeVoice.pause();
+        this.activeVoice.currentTime = 0;
+        this.activeVoice.removeAttribute('src');
+        this.activeVoice.load();
+      } catch {
+        // ignore
+      }
+      this.activeVoice = null;
+    }
+    this.applyDucking(false);
+  }
+
+  async playVoiceGreeting(role = 'family', { forcePlay = false } = {}) {
+    if (!this.enabled && !forcePlay) return false;
+    if (forcePlay && !this.enabled) this.setEnabled(true);
     this.unlock();
     const knownVoices = new Set([
       'intro', 'family', 'grandparents', 'kids', 'dev',
-      'gamer', 'couples', 'love', 'toast', 'finale',
+      'gamer', 'couples', 'love',
     ]);
     const chosen = knownVoices.has(role) ? role : 'intro';
     const url = `assets/audio/voice/voice_${chosen}.mp3`;
-    try {
-      if (this.activeVoice) {
-        this.activeVoice.pause();
-        this.activeVoice.currentTime = 0;
+    this.stopSpeech();
+    this.stopVoice();
+    const v = new Audio(url);
+    v.volume = 0.96;
+    v.preload = 'auto';
+    const onDone = () => {
+      if (this.activeVoice === v) {
+        this.activeVoice = null;
+        this.applyDucking(false);
       }
-      const prevVol = this.activeAudio ? this.activeAudio.volume : this.musicVolume;
-      if (this.activeAudio) this.activeAudio.volume = Math.min(prevVol, 0.12);
-      const v = new Audio(url);
-      this.activeVoice = v;
-      v.volume = 0.94;
-      v.addEventListener('ended', () => {
-        if (this.activeVoice === v) this.activeVoice = null;
-        if (this.activeAudio && this.enabled) this.activeAudio.volume = this.musicVolume;
-      }, { once: true });
-      v.addEventListener('error', () => {
-        if (this.activeVoice === v) this.activeVoice = null;
-        if (this.activeAudio && this.enabled) this.activeAudio.volume = this.musicVolume;
-      }, { once: true });
+    };
+    v.addEventListener('ended', onDone, { once: true });
+    v.addEventListener('error', onDone, { once: true });
+    try {
       await v.play();
+      this.activeVoice = v;
+      this.applyDucking(true);
       return true;
     } catch {
+      onDone();
+      return false;
+    }
+  }
+
+  stopSpeech() {
+    try {
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+    } catch {
+      // ignore
+    }
+    if (!this.activeVoice) this.applyDucking(false);
+  }
+
+  speakText(text) {
+    if (!this.enabled || !this.unlocked || !text || !('speechSynthesis' in window)) return false;
+    if (this.activeVoice && !this.activeVoice.paused) return false;
+    try {
+      this.stopSpeech();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = 'uk-UA';
+      utter.rate = 0.98;
+      utter.pitch = 1.02;
+      utter.volume = 0.92;
+      if (!this.cachedUkVoice) {
+        const voices = window.speechSynthesis.getVoices() || [];
+        this.cachedUkVoice =
+          voices.find((v) => /^uk/i.test(v.lang)) ||
+          voices.find((v) => /ukrain/i.test(v.name)) ||
+          null;
+      }
+      if (this.cachedUkVoice) utter.voice = this.cachedUkVoice;
+      this.applyDucking(true);
+      utter.onend = () => {
+        if (!this.activeVoice) this.applyDucking(false);
+      };
+      utter.onerror = utter.onend;
+      window.speechSynthesis.speak(utter);
+      return true;
+    } catch {
+      if (!this.activeVoice) this.applyDucking(false);
       return false;
     }
   }

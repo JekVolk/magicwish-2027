@@ -340,8 +340,8 @@ class MagicWishApp {
         e.stopPropagation();
         this.audio.unlock();
         this.audio.playSfx('holiday_chimes');
-        if (this.autoVoiceEnabled && !this.playedAutoVoices.has('intro')) {
-          this.playedAutoVoices.add('intro');
+        if (this.autoVoiceEnabled && !this.playedAutoVoices.has('cover_night')) {
+          this.playedAutoVoices.add('cover_night');
           this.audio.playVoiceGreeting('intro');
         }
         this.jumpToScene(1);
@@ -354,6 +354,10 @@ class MagicWishApp {
       autoVoiceCb.checked = this.autoVoiceEnabled;
       autoVoiceCb.addEventListener('change', () => {
         this.autoVoiceEnabled = autoVoiceCb.checked;
+        if (!this.autoVoiceEnabled) {
+          this.audio.stopVoice();
+          this.audio.stopSpeech();
+        }
       });
     }
 
@@ -653,8 +657,10 @@ class MagicWishApp {
         return;
       }
 
-      if (liveVideo && liveVideo.paused && !this.reducedMotion) {
-        liveVideo.play().catch(() => {});
+      if (liveVideo && liveVideo.paused && !this.reducedMotion && liveVideo.dataset.videoFailed !== '1') {
+        liveVideo.play().catch(() => {
+          liveVideo.dataset.videoFailed = '1';
+        });
       }
 
       el.style.visibility = 'visible';
@@ -736,16 +742,24 @@ class MagicWishApp {
       }
     });
 
-    // Update active scene index & audio/vfx cues
+    // Update active scene index & audio/vfx cues + auto-reading across ALL 7 scenes
     const currentIdx = transitionIdx !== -1 && wipeT > 0.5 ? transitionIdx + 1 : activeIdx;
     if (currentIdx !== this.activeSceneIndex) {
       this.activeSceneIndex = currentIdx;
       const sc = scenes[currentIdx];
       this.vfx.setScene(sc.scene_id);
       this.audio.playSceneMusic(sc.scene_id);
-      if (sc.scene_id === 'finale_2027' && this.autoVoiceEnabled && this.audio.unlocked && !this.playedAutoVoices.has('finale')) {
-        this.playedAutoVoices.add('finale');
-        this.audio.playVoiceGreeting(this.config.role || 'family');
+      if (this.autoVoiceEnabled && this.audio.unlocked && !this.playedAutoVoices.has(sc.scene_id)) {
+        this.playedAutoVoices.add(sc.scene_id);
+        if (sc.scene_id === 'cover_night') {
+          this.audio.playVoiceGreeting('intro');
+        } else if (sc.scene_id === 'finale_2027') {
+          this.audio.playVoiceGreeting(this.config.role || 'family');
+        } else if (!this.audio.activeVoice) {
+          const resolved = getSceneCopy(sc, this.config);
+          const speakLine = `${resolved.headline || ''}. ${resolved.body || ''}`.trim();
+          this.audio.speakText(speakLine);
+        }
       }
     }
 
