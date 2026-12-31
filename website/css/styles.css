@@ -498,6 +498,7 @@ body.has-finale-card #vfx-canvas {
 .prop-sled-btn:hover .hotspot-beacon,
 .prop-dog-btn:hover .hotspot-beacon,
 .prop-snowman-btn:hover .hotspot-beacon,
+.prop-gifts-btn:hover .hotspot-beacon,
 .champagne-stage:hover .hotspot-beacon {
   transform: scale(1.35);
 }
@@ -2124,10 +2125,12 @@ dialog.mw-dialog::backdrop {
   }
 
   .prop-dog-btn {
-    left: auto;
-    right: 14px;
-    bottom: 82px;
-    width: 108px;
+    left: 18%;
+    right: auto;
+    bottom: 10%;
+    width: 28%;
+    height: 18%;
+    z-index: 53;
   }
 
   .tree-decorate-zone {
@@ -2155,9 +2158,10 @@ dialog.mw-dialog::backdrop {
 
   .prop-gifts-btn {
     left: 54%;
-    bottom: 14%;
-    width: 40%;
-    height: 14%;
+    bottom: 13%;
+    width: 38%;
+    height: 15%;
+    z-index: 54;
   }
 
   .champagne-stage {
@@ -2397,6 +2401,132 @@ body.has-finale-card .reel-dots {
     font-size: 0.74rem;
     max-width: 86vw;
   }
+}
+
+/* Scene 4 Centered Surprise Reveal Dialog */
+dialog.surprise-dialog {
+  width: min(460px, 92vw);
+}
+
+.surprise-counter {
+  font-size: 0.85rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #f6ce7c;
+}
+
+.surprise-body {
+  align-items: center;
+  text-align: center;
+  gap: 14px;
+  padding: 18px 22px 22px;
+}
+
+.surprise-stage {
+  position: relative;
+  width: 100%;
+  min-height: 220px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 16px;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 50%, rgba(255, 208, 114, 0.24) 0%, rgba(28, 16, 8, 0.32) 72%);
+}
+
+.surprise-glow {
+  position: absolute;
+  inset: -16%;
+  background: conic-gradient(
+    from 0deg,
+    transparent 0deg 22deg,
+    rgba(255, 224, 148, 0.16) 22deg 36deg,
+    transparent 36deg 68deg,
+    rgba(255, 212, 128, 0.14) 68deg 82deg,
+    transparent 82deg 130deg,
+    rgba(255, 224, 148, 0.16) 130deg 144deg,
+    transparent 144deg 210deg,
+    rgba(255, 212, 128, 0.14) 210deg 226deg,
+    transparent 226deg 360deg
+  );
+  animation: surpriseRays 14s linear infinite;
+  pointer-events: none;
+}
+
+@keyframes surpriseRays {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.surprise-img {
+  position: relative;
+  z-index: 2;
+  display: block;
+}
+
+.surprise-img.is-cutout {
+  max-width: 82%;
+  max-height: 210px;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  filter: drop-shadow(0 14px 26px rgba(10, 5, 2, 0.56));
+}
+
+.surprise-img.is-banner {
+  width: 100%;
+  height: 220px;
+  object-fit: cover;
+  border-radius: 14px;
+  border: 1px solid rgba(232, 184, 106, 0.42);
+}
+
+.surprise-stage.is-popping .surprise-img {
+  animation: surprisePop 420ms var(--ease-out);
+}
+
+@keyframes surprisePop {
+  0% { transform: scale(0.72) rotate(-4deg); opacity: 0.25; }
+  65% { transform: scale(1.06) rotate(1.5deg); opacity: 1; }
+  100% { transform: scale(1) rotate(0deg); opacity: 1; }
+}
+
+.surprise-title {
+  margin: 2px 0 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.35rem, 2.6vw, 1.8rem);
+  font-weight: 700;
+  color: #fff3dc;
+}
+
+.surprise-text {
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.5;
+  color: #f3e4ca;
+  max-width: 36ch;
+}
+
+.surprise-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+html[data-theme="frost-day"] .surprise-counter,
+html[data-theme="frost-day"] .surprise-title {
+  color: #8f420c;
+}
+
+html[data-theme="frost-day"] .surprise-text {
+  color: #1e3b56;
+}
+
+html[data-theme="frost-day"] .surprise-stage {
+  background: radial-gradient(circle at 50% 50%, rgba(255, 214, 138, 0.45) 0%, rgba(184, 211, 232, 0.28) 76%);
 }
 
 /* Reduced Motion */

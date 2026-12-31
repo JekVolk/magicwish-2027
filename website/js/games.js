@@ -16,12 +16,43 @@ import {
 } from './storage.js';
 import { formatTemplate, buildShareUrl } from './presets.js';
 
-const MINI_WISHES = [
-  'Нехай у 2027 році буде багато приводів для щирого сміху.',
-  'Бажаємо теплої зустрічі, яку ти запамʼятаєш надовго.',
-  'Хай дім наповнюється світлом, спокоєм і ароматом мандаринів.',
-  'Нового року з легкими рішеннями та щедрим достатком.',
-  'Мирного неба й яскравих ранків щодня.',
+const SURPRISE_GIFTS = [
+  {
+    title: 'Щирий сміх і подарунки',
+    text: 'Нехай у 2027 році буде багато приводів для щирого сміху, легких сюрпризів і теплих обіймів.',
+    img: 'assets/layers/prop-gifts-sled.webp',
+    alt: 'Санчата зі святковими подарунками',
+    kind: 'cutout',
+  },
+  {
+    title: 'Вірний настрій і тепло',
+    text: 'Бажаємо теплої зустрічі, яку ти запамʼятаєш надовго, і добрих друзів поруч щодня.',
+    img: 'assets/layers/prop-happy-dog.webp',
+    alt: 'Веселий песик у святковому шарфику',
+    kind: 'cutout',
+  },
+  {
+    title: 'Світлий дім і мандарини',
+    text: 'Хай оселя наповнюється світлом, спокоєм, щирим сміхом і ароматом зимових мандаринів.',
+    img: 'assets/layers/s5-scene.webp',
+    alt: 'Затишний новорічний стіл біля вікна з феєрверками',
+    kind: 'banner',
+  },
+  {
+    title: 'Щедрий достаток',
+    text: 'Нового року з легкими рішеннями, сміливими мріями та щедрим достатком.',
+    img: 'assets/layers/prop-champagne.webp',
+    alt: 'Святкове шампанське і два келихи',
+    kind: 'cutout',
+    adultOnly: true,
+  },
+  {
+    title: 'Мирне небо над Україною',
+    text: 'Мирного неба, добрих новин, світлих ранків і яскравого 2027 року.',
+    img: 'assets/layers/s3-scene.webp',
+    alt: 'Світле українське місто під святковими феєрверками',
+    kind: 'banner',
+  },
 ];
 
 const OLIVIER_INGREDIENTS = [
@@ -477,23 +508,78 @@ export class InteractiveController {
     // Scene 4: Pop gift box button AND painted gifts pile under the Christmas tree
     const giftBtn = document.getElementById('btn-pop-gift');
     const giftPileBtn = document.getElementById('prop-gifts-btn');
-    const triggerGift = (srcEl) => (e) => {
-      e.stopPropagation();
-      this.audio.unlock();
-      this.audio.playSfx('gift_open');
-      const wish = MINI_WISHES[this.giftIndex % MINI_WISHES.length];
+    const surpriseDlg = document.getElementById('surprise-dialog');
+    const surpriseCounter = document.getElementById('surprise-counter');
+    const surpriseImg = document.getElementById('surprise-img');
+    const surpriseStage = document.getElementById('surprise-stage');
+    const surpriseTitle = document.getElementById('surprise-title');
+    const surpriseText = document.getElementById('surprise-text');
+    const nextSurpriseBtn = document.getElementById('btn-next-surprise');
+
+    const showSurpriseCard = (srcEl) => {
+      const total = SURPRISE_GIFTS.length;
+      const idx = this.giftIndex % total;
+      const gift = SURPRISE_GIFTS[idx];
       this.giftIndex += 1;
-      const rect = srcEl.getBoundingClientRect();
-      this.vfx.spawnSparkBurst(rect.left + rect.width / 2, rect.top + rect.height * 0.35, '#ffbe2e', 30);
-      this.vfx.spawnConfetti(rect.left + rect.width / 2, rect.top + rect.height * 0.3, 48);
+
+      const isKids = this.config?.role === 'kids';
+      const imgSrc = gift.adultOnly && isKids ? 'assets/layers/prop-gifts-sled.webp' : gift.img;
+      const imgAlt = gift.adultOnly && isKids ? 'Санчата зі святковими подарунками' : gift.alt;
+
+      if (surpriseCounter) surpriseCounter.textContent = `Сюрприз ${idx + 1} з ${total}`;
+      if (surpriseTitle) surpriseTitle.textContent = gift.title;
+      if (surpriseText) surpriseText.textContent = gift.text;
+      if (surpriseImg) {
+        surpriseImg.src = imgSrc;
+        surpriseImg.alt = imgAlt;
+        surpriseImg.classList.toggle('is-cutout', gift.kind === 'cutout');
+        surpriseImg.classList.toggle('is-banner', gift.kind === 'banner');
+      }
+      if (surpriseStage) {
+        surpriseStage.classList.remove('is-popping');
+        void surpriseStage.offsetWidth;
+        surpriseStage.classList.add('is-popping');
+      }
+
+      if (srcEl) {
+        const rect = srcEl.getBoundingClientRect();
+        this.vfx.spawnSparkBurst(rect.left + rect.width / 2, rect.top + rect.height * 0.35, '#ffbe2e', 30);
+        this.vfx.spawnConfetti(rect.left + rect.width / 2, rect.top + rect.height * 0.3, 48);
+      }
+      this.vfx.spawnSparkBurst(window.innerWidth * 0.5, window.innerHeight * 0.44, '#ffe194', 36);
+      this.vfx.spawnConfetti(window.innerWidth * 0.5, window.innerHeight * 0.42, 64);
       if (giftPileBtn && srcEl !== giftPileBtn) {
         const pr = giftPileBtn.getBoundingClientRect();
         this.vfx.spawnSparkBurst(pr.left + pr.width / 2, pr.top + pr.height * 0.4, '#ffe194', 24);
       }
-      this.showToast(wish);
+
+      if (surpriseDlg) {
+        if (!surpriseDlg.open) surpriseDlg.showModal();
+      } else {
+        this.showToast(gift.text);
+      }
+    };
+
+    const triggerGift = (srcEl) => (e) => {
+      e.stopPropagation();
+      this.audio.unlock();
+      this.audio.playSfx('gift_open');
+      showSurpriseCard(srcEl);
     };
     if (giftBtn) giftBtn.addEventListener('click', triggerGift(giftBtn));
     if (giftPileBtn) giftPileBtn.addEventListener('click', triggerGift(giftPileBtn));
+    if (surpriseDlg) {
+      surpriseDlg.querySelectorAll('[data-close-dialog]').forEach((btn) => {
+        btn.addEventListener('click', () => surpriseDlg.close());
+      });
+    }
+    if (nextSurpriseBtn) {
+      nextSurpriseBtn.addEventListener('click', () => {
+        this.audio.unlock();
+        this.audio.playSfx('gift_open');
+        showSurpriseCard(nextSurpriseBtn);
+      });
+    }
 
     // Scene 4: Cheerful Snowman wave + confetti puff
     const snowmanBtn = document.getElementById('prop-snowman-btn');
