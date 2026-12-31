@@ -539,6 +539,9 @@ class MagicWishApp {
       if (this.autoplayActive) this.stopAutoplay();
     }, { passive: true });
 
+    // TikTok/Reels-style crisp vertical swipe navigation on touch devices + subtle reel dots
+    this.initReelNavigation();
+
     // Responsive swap on resize
     window.addEventListener('resize', () => {
       const nextMobile = window.innerWidth <= 768;
@@ -547,6 +550,71 @@ class MagicWishApp {
         this.swapResponsivePlates();
       }
     });
+  }
+
+  initReelNavigation() {
+    const dotsWrap = document.getElementById('reel-dots');
+    this.reelDots = [];
+    if (dotsWrap && this.storyboard?.scenes) {
+      dotsWrap.textContent = '';
+      this.storyboard.scenes.forEach((sc, idx) => {
+        const dot = document.createElement('button');
+        dot.type = 'button';
+        dot.className = 'reel-dot' + (idx === 0 ? ' is-active' : '');
+        dot.setAttribute('aria-label', `${idx + 1}. ${sc.title}`);
+        dot.addEventListener('click', (e) => {
+          e.stopPropagation();
+          this.audio.unlock();
+          this.stopAutoplay();
+          this.jumpToScene(idx);
+        });
+        dotsWrap.appendChild(dot);
+        this.reelDots.push(dot);
+      });
+    }
+
+    const swipeHint = document.getElementById('swipe-hint');
+    let touchStartY = null;
+    let touchStartX = null;
+    let swipeLocked = false;
+
+    window.addEventListener('touchstart', (e) => {
+      if (!e.touches || e.touches.length !== 1) {
+        touchStartY = null;
+        return;
+      }
+      if (document.querySelector('dialog[open]') || document.body.classList.contains('has-finale-card')) {
+        touchStartY = null;
+        return;
+      }
+      if (e.target.closest('button, a, input, textarea, select, .olivier-widget, .windows-strip')) {
+        touchStartY = null;
+        return;
+      }
+      touchStartY = e.touches[0].clientY;
+      touchStartX = e.touches[0].clientX;
+    }, { passive: true });
+
+    window.addEventListener('touchend', (e) => {
+      if (touchStartY === null || swipeLocked || !e.changedTouches || !e.changedTouches.length) return;
+      const endY = e.changedTouches[0].clientY;
+      const endX = e.changedTouches[0].clientX;
+      const dy = touchStartY - endY;
+      const dx = Math.abs(touchStartX - endX);
+      touchStartY = null;
+      if (Math.abs(dy) < 42 || Math.abs(dy) < dx * 1.2) return;
+      swipeLocked = true;
+      setTimeout(() => { swipeLocked = false; }, 380);
+      if (swipeHint) swipeHint.classList.add('is-dismissed');
+      this.audio.unlock();
+      this.stopAutoplay();
+      const total = this.storyboard.scenes.length;
+      if (dy > 0) {
+        this.jumpToScene(Math.min(total - 1, this.activeSceneIndex + 1));
+      } else {
+        this.jumpToScene(Math.max(0, this.activeSceneIndex - 1));
+      }
+    }, { passive: true });
   }
 
   getScrollProgress() {
@@ -813,6 +881,9 @@ class MagicWishApp {
     }
     if (this.sceneCounterEl) {
       this.sceneCounterEl.textContent = `${currentIdx + 1} / ${count}`;
+    }
+    if (this.reelDots && this.reelDots.length > 0) {
+      this.reelDots.forEach((d, idx) => d.classList.toggle('is-active', idx === currentIdx));
     }
     if (this.prevBtn) this.prevBtn.disabled = currentIdx === 0;
     if (this.nextBtn) this.nextBtn.disabled = currentIdx === count - 1;
