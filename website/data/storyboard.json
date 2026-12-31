@@ -1,0 +1,250 @@
+{
+  "schema_version": "1.0",
+  "project": "MagicWish 2027",
+  "subtitle": "Від темряви до світла",
+  "total_duration_s": 160,
+  "style_anchor": "Luminous cinematic winter photography in a deep midnight indigo sky illuminated by abundant warm golden garlands, glowing Ukrainian apartment windows, a sparkling festive Christmas tree, and concentrated dazzling golden fireworks over soft blue-shadowed snow, radiating joy, warmth, peace, hope, and celebratory 2027 light.",
+  "music_leitmotif": {
+    "key_signature": "D major / B minor",
+    "core_tempo_bpm": 92,
+    "mode": "instrumental_only",
+    "description": "Warm crystalline celesta and bell motif in B minor that blooms cleanly into uplifting D major strings, soft brass glow, and sparkling percussion as light fills the city."
+  },
+  "scenes": [
+    {
+      "scene_id": "cover_night",
+      "title": "Остання ніч року",
+      "headline": "Засяє нове світло над рідним домом",
+      "body": "В останню ніч 2026 року кожне тепле вікно й кожна гірлянда тримають нашу спільну надію. Попереду світлий і радісний 2027 рік.",
+      "duration_s": 18,
+      "scroll_range": {
+        "start": 0.0,
+        "end": 0.12
+      },
+      "transition_type": "zoom_forward_through_garland_arch",
+      "transition_window": {
+        "start": 0.1,
+        "end": 0.12
+      },
+      "planes": {
+        "z_scene": "Wide 16:9 eye-level Ukrainian snowy town street at midnight: cozy historic facades with bright warm amber windows, thick golden street garlands, fresh blue-shadowed powder snow capped below pure white albedo with subtle footprint ruts, glossy packed ice reflecting warm light, and an expansive deep midnight-indigo sky packed with concentrated dazzling golden fireworks and clean room for the monumental Z-sandwiched 2027 numerals.",
+        "z_mid": "Grounded snow-dusted wrought-iron balcony railing and warmly lit streetlamp post anchored along the lower center-left and bottom edge with crisp contact AO, partially overlapping the bottom edge of the giant 2027 cover title for unmistakable 2.5D depth.",
+        "z_near": "Close-up frosted spruce boughs draped with warm bokeh golden fairy lights framing the outer left and right edges, softly defocused to keep the central street sightline and 2027 title crisp."
+      },
+      "copy_pocket": "center-upper",
+      "music_prompt": "Instrumental festive winter overture in B minor transitioning toward D major, soft crystalline celesta arpeggios over warm sustained cello pads, delicate sleigh bells in the distance, gentle hopeful momentum, spacious midnight atmosphere, no vocals.",
+      "sfx_list": [
+        "soft winter breeze over crisp snow",
+        "gentle distant celebratory firework crackle",
+        "subtle warm glass chime"
+      ],
+      "interactive_hooks": [
+        "launch_firework_tap",
+        "sound_toggle",
+        "pointer_parallax_depth"
+      ]
+    },
+    {
+      "scene_id": "light_transform",
+      "title": "Перетворення світла",
+      "headline": "Темрява відступає перед тисячами золотих вогнів",
+      "body": "Холодні нічні силуети розсипаються на теплі зорі, світлі крила голубів і щедрі іскри. Кожен промінь несе спокій і віру в добрий завтрашній день.",
+      "duration_s": 12,
+      "scroll_range": {
+        "start": 0.12,
+        "end": 0.21
+      },
+      "transition_type": "vertical_tilt_up_through_rising_sparks",
+      "transition_window": {
+        "start": 0.19,
+        "end": 0.21
+      },
+      "planes": {
+        "z_scene": "Dramatic upward-angled midnight indigo sky where abstract dark winter cloud silhouettes dissolve cleanly into streams of luminous golden stars, radiant soaring white-gold doves, and sparkling firework trails radiating upward from a distant glowing city skyline. Zero harsh explosions, zero smoke gloom, pure bright transformation and hopeful glow.",
+        "z_mid": "Midground curved roof eaves encrusted with matte blue-tinted snow and soft amber SSS rim light along the bottom border, releasing ascending golden light ribbons and gentle dove silhouettes.",
+        "z_near": "Close-up drifting translucent bokeh gold embers and frosted pine tips along outer lower corners, accelerating past the camera as the view lifts toward the luminous sky."
+      },
+      "copy_pocket": "upper-left",
+      "music_prompt": "Instrumental transformation bridge rising from B minor to bright D major, shimmering harp glissando, soaring legato violins, luminous bell chimes mimicking unfolding golden sparks, hopeful energetic swell, no vocals.",
+      "sfx_list": [
+        "crystalline ascending star chime",
+        "soft fluttering wing whoosh in warm air",
+        "sparkling magic dust shimmer"
+      ],
+      "interactive_hooks": [
+        "transform_spark_click",
+        "release_golden_dove"
+      ]
+    },
+    {
+      "scene_id": "rebirth_city",
+      "title": "Сяюче місто",
+      "headline": "Наше місто сяє теплом і спокоєм",
+      "body": "Світлі мости, теплі оселі та яскраві святкові вулиці збирають людей разом. У 2027 році хочеться ще більше вогників радості та мирного неба.",
+      "duration_s": 25,
+      "scroll_range": {
+        "start": 0.21,
+        "end": 0.37
+      },
+      "transition_type": "lateral_track_past_illuminated_bridge_pillar",
+      "transition_window": {
+        "start": 0.35,
+        "end": 0.37
+      },
+      "planes": {
+        "z_scene": "Panoramic elevated 16:9 view of a restored luminous modern Ukrainian city along a snowy river embankment: illuminated suspension bridges with planar golden reflections on dark winter ice, hundreds of glowing apartment windows, crisp snow roofs with ACES cool-blue shadow vs warm-gold light grading, golden light beams rising cleanly into a deep indigo sky full of concentrated vibrant fireworks.",
+        "z_mid": "Grounded snow-covered stone embankment parapet with glowing festive garlands and a pair of vintage amber lampposts anchored along the bottom-right foreground counter-balance zone.",
+        "z_near": "Close-up foreground illuminated bridge cable and snow-dusted wrought arch pier sweeping along the far right border to execute the lateral tracking wipe into the yard."
+      },
+      "copy_pocket": "upper-left",
+      "music_prompt": "Uplifting instrumental cinematic D major theme, warm orchestral brass accents blended with sparkling piano chords, driving joyful pulse, crisp festive chime melody carrying the main leitmotif, radiant celebratory mood, no vocals.",
+      "sfx_list": [
+        "gentle celebratory firework bloom",
+        "distant joyful town bells",
+        "soft winter river ice ambience"
+      ],
+      "interactive_hooks": [
+        "light_up_window",
+        "launch_city_firework"
+      ]
+    },
+    {
+      "scene_id": "festive_yard",
+      "title": "Святковий двір",
+      "headline": "Ялинка, сміх і сніжки чекають у дворі",
+      "body": "Під пухнастим снігом і яскравими гірляндами оживає справжнє свято. Можна покататися на санчатах, погратися з веселим песиком і зазирнути під подарунки.",
+      "duration_s": 20,
+      "scroll_range": {
+        "start": 0.37,
+        "end": 0.5
+      },
+      "transition_type": "zoom_forward_toward_frosted_window",
+      "transition_window": {
+        "start": 0.48,
+        "end": 0.5
+      },
+      "planes": {
+        "z_scene": "Cozy Ukrainian courtyard bathed in warm window spill and sparkling fairy garlands: a tall richly decorated Christmas tree glowing with amber-gold baubles and a bright star on the right third, soft wind-sculpted FBM snowdrifts with pressed footprint trails, glossy small ice slide reflecting ornaments, playful wooden sled area, joyful fluffy golden-brown dog bounding through powder snow, and colorful wrapped gifts resting cleanly on contact AO shadows under the tree.",
+        "z_mid": "Grounded handcrafted wooden sled, neat stack of freshly packed snowballs, and brightly ribboned gift boxes anchored along the lower left counter-balance edge with soft warm SSS rim glow on the snow rims.",
+        "z_near": "Close-up twinkling string of oversized warm golden courtyard bulbs and frosted evergreen twigs framing the upper-right and bottom-left outer corners."
+      },
+      "copy_pocket": "upper-left",
+      "music_prompt": "Playful joyful instrumental holiday arrangement in D major, bouncy pizzicato strings, warm glockenspiel and woodwinds playing the main leitmotif, light brisk shaker rhythm, cozy family fun atmosphere, no vocals.",
+      "sfx_list": [
+        "crunchy fresh powder snow footsteps",
+        "cheerful soft dog bark",
+        "wooden sled swoosh on snow",
+        "ribbon rustle and bell jingle"
+      ],
+      "interactive_hooks": [
+        "throw_snowball",
+        "sled_ride",
+        "pet_the_dog",
+        "decorate_tree",
+        "pop_gift_box"
+      ]
+    },
+    {
+      "scene_id": "holiday_table",
+      "title": "Святковий стіл",
+      "headline": "Найкращі розмови починаються за теплим столом",
+      "body": "Поруч із морозним вікном пахнуть мандарини, горить свічка, а олів'є об'єднує всю родину. На столі вишитий рушник і келихи для найсвітліших тостів.",
+      "duration_s": 30,
+      "scroll_range": {
+        "start": 0.5,
+        "end": 0.68
+      },
+      "transition_type": "lift_overhead_pine_garland_and_step_through_window",
+      "transition_window": {
+        "start": 0.66,
+        "end": 0.68
+      },
+      "planes": {
+        "z_scene": "Warm candlelit New Year table set beside a large frosted wooden window overlooking the luminous snowy city and concentrated golden fireworks in the midnight indigo sky: traditional Ukrainian embroidered vyshyvanka table runner, glowing beeswax candles, vibrant glossy tangerines, festive Olivier salad bowl with fresh ingredients, chilled champagne bottle with sparkling crystal flutes showing warm specular reflections, pine boughs, and an embroidered star ornament.",
+        "z_mid": "Grounded foreground corner of the table showing a ceramic plate, two crystal champagne flutes catching amber highlights, peeled tangerine slices, and neatly folded embroidered linen bleeding off the bottom edge with realistic contact AO.",
+        "z_near": "Close-up frosted window sash edge, swaying pine branch with golden glass bauble, and soft warm candle flame bokeh framing the outer right and top edges."
+      },
+      "copy_pocket": "upper-right",
+      "music_prompt": "Warm intimate instrumental acoustic waltz in D major (gentle 3/4 feel derived from the leitmotif), soft nylon-string guitar, mellow upright bass, delicate celesta melody, warm glowing fireplace intimacy, subtle glass sparkle, no vocals.",
+      "sfx_list": [
+        "soft champagne cork pop and fizz",
+        "crystal flute clink toast",
+        "gentle cozy candle crackle",
+        "light spoon mixing festive salad"
+      ],
+      "interactive_hooks": [
+        "mix_olivier_salad",
+        "toast_champagne_glasses",
+        "peel_tangerine",
+        "light_table_candle"
+      ]
+    },
+    {
+      "scene_id": "wish_sky",
+      "title": "Небо бажань",
+      "headline": "Загадай бажання, яке зігріє весь рік",
+      "body": "Відпусти теплий ліхтарик у зоряне небо й збережи своє голосове побажання прямо на цьому пристрої. Усе залишається особистим, теплим і тільки твоїм.",
+      "duration_s": 25,
+      "scroll_range": {
+        "start": 0.68,
+        "end": 0.83
+      },
+      "transition_type": "parting_frosted_shutters_into_panorama",
+      "transition_window": {
+        "start": 0.81,
+        "end": 0.83
+      },
+      "planes": {
+        "z_scene": "Vast cosmic luminous winter sky seen through a grand arched frosted window aperture: deep midnight indigo sky laced with delicate emerald-gold aurora shimmer, dense warm golden stardust clouds, and distant peaceful snow peaks catching cool moonlight and warm starlight reflections.",
+        "z_mid": "Single glowing paper wish lantern drifting gently upward in the right-center golden clearing, casting warm amber SSS radiance against the surrounding indigo sky and leaving spacious calm headroom on the left for copy and the local voice-wish control.",
+        "z_near": "Close-up frosted arched window frame with crystalline frost patterns and subtle warm interior edge reflection framing the outer left, right, and top borders, acting as an aperture that parts smoothly into the finale."
+      },
+      "copy_pocket": "center-left",
+      "music_prompt": "Dreamy luminous instrumental ambient D major piece, sparkling glass harmonics, airy choir-less synth pad shimmer, gentle harp repeating the core leitmotif slowly with wide crystalline reverb, inspiring cosmic warmth, no vocals.",
+      "sfx_list": [
+        "warm paper lantern whoosh upward",
+        "soft crystalline star chime",
+        "gentle microphone ready tone"
+      ],
+      "interactive_hooks": [
+        "record_local_voice_wish",
+        "release_wish_lantern",
+        "select_wish_star"
+      ]
+    },
+    {
+      "scene_id": "finale_2027",
+      "title": "Мирний 2027",
+      "headline": "Хай 2027 рік принесе мир, тепло і світло",
+      "body": "Відкрий персональне привітання, обери свій святковий настрій і поділися цим теплом із близькими. Нехай кожен день нового року буде наповнений радістю.",
+      "duration_s": 30,
+      "scroll_range": {
+        "start": 0.83,
+        "end": 1.0
+      },
+      "transition_type": "open_shutter_reveal_and_final_hold",
+      "transition_window": {
+        "start": 0.83,
+        "end": 0.86
+      },
+      "planes": {
+        "z_scene": "Grand panoramic 16:9 peaceful luminous Ukrainian city celebrating 2027: golden illuminated boulevards, radiant Christmas tree square glowing brightly below, warm amber windows across every neighborhood, glistening snow blankets with rich cool-blue shadows, and an abundant sky bursting with concentrated dazzling golden, crimson, and emerald fireworks with clean central-lower calm space for the personalized greeting card and gift reveal.",
+        "z_mid": "Festive terrace balustrade draped in lush pine garlands, sparkling warm bulbs, and wrapped golden gift boxes along the bottom edge with crisp contact AO shadows grounding the celebration overlook.",
+        "z_near": "Close-up celebratory out-of-focus golden sparkler embers and hanging star ornaments along the extreme upper-left and right corners so the center panorama, greeting card, and builder CTA stay wide open."
+      },
+      "copy_pocket": "center-upper",
+      "music_prompt": "Grand triumphant instrumental D major finale uniting the entire leitmotif, full warm orchestra, sparkling celesta and tubular bells, bright uplifting rhythm, heartfelt joyful resolution ending on a clean shimmering golden D major chord, no vocals.",
+      "sfx_list": [
+        "lush festive firework finale salvo",
+        "warm celebratory bell chord",
+        "gift ribbon reveal sparkle"
+      ],
+      "interactive_hooks": [
+        "reveal_gift_card",
+        "open_greeting_builder",
+        "copy_share_link",
+        "replay_finale_fireworks"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,829 @@
+/**
+ * MagicWish 2027: Main scroll-driven 2.5D parallax stage controller.
+ * Pure reversible function of scroll progress p in [0, 1].
+ * Supports ?p=, ?screenshot=1, ?reducedMotion=1, ?autoplay=on, keyboard & touch navigation.
+ */
+
+import {
+  parseQueryParams,
+  resolveConfig,
+  applyTheme,
+  getSceneCopy,
+  formatTemplate,
+  ALLOWED_ROLES,
+  ALLOWED_THEMES,
+  ALLOWED_INTERACT,
+} from './presets.js';
+import { loadPersonalPhoto } from './storage.js';
+import { AudioManager } from './audio.js';
+import { WinterVfxEngine } from './vfx-winter.js';
+import { InteractiveController } from './games.js';
+import { GreetingBuilder } from './builder.js';
+
+function clamp01(v) {
+  return Math.max(0, Math.min(1, v));
+}
+
+function easeOutCubic(t) {
+  return 1 - Math.pow(1 - t, 3);
+}
+
+function easeInOutCubic(t) {
+  return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+}
+
+class MagicWishApp {
+  constructor() {
+    this.params = parseQueryParams();
+    this.reducedMotion =
+      this.params.reducedMotion ||
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    this.isCoarsePointer = window.matchMedia('(pointer: coarse)').matches;
+    this.isMobile = window.innerWidth <= 768;
+
+    this.p = this.params.p !== null ? this.params.p : 0;
+    this.lastP = this.p;
+    this.pointerX = 0;
+    this.pointerY = 0;
+    this.smoothPointerX = 0;
+    this.smoothPointerY = 0;
+    this.activeSceneIndex = 0;
+    this.rafId = null;
+    this.autoplayTimer = null;
+    this.autoplayActive = this.params.autoplay === 'on';
+
+    this.storyboard = null;
+    this.presetsData = null;
+    this.config = null;
+    this.sceneEls = [];
+    this.imgEls = [];
+
+    this.stageEl = document.getElementById('stage');
+    this.headerEl = document.getElementById('site-header');
+    this.loaderEl = document.getElementById('stage-loader');
+    this.dockEl = document.getElementById('scene-dock');
+    this.progressBarEl = document.getElementById('story-progress-fill');
+    this.sceneNameEl = document.getElementById('scene-indicator-name');
+    this.prevBtn = document.getElementById('btn-prev-scene');
+    this.nextBtn = document.getElementById('btn-next-scene');
+    this.soundBtn = document.getElementById('btn-sound-toggle');
+    this.autoplayBtn = document.getElementById('btn-autoplay-toggle');
+  }
+
+  async init() {
+    try {
+      const [sbRes, prRes] = await Promise.all([
+        fetch('data/storyboard.json'),
+        fetch('data/presets.json'),
+      ]);
+      this.storyboard = await sbRes.json();
+      this.presetsData = await prRes.json();
+    } catch {
+      this.hideLoader(true);
+      return;
+    }
+
+    this.config = resolveConfig(this.params, this.presetsData);
+    applyTheme(this.config.themeId, this.presetsData, this.config.largeFont);
+    if (this.reducedMotion) {
+      document.documentElement.classList.add('is-reduced-motion');
+    }
+
+    // Collect scene DOM references & swap mobile variants cleanly
+    this.sceneEls = Array.from(document.querySelectorAll('.scene'));
+    this.swapResponsivePlates();
+    this.renderSceneCopy();
+
+    // Audio & Winter VFX Canvas
+    this.audio = new AudioManager(this.config.sound !== 'off');
+    this.audio.onChange = (on) => this.syncSoundUi(on);
+    this.syncSoundUi(this.audio.enabled);
+
+    const vfxCanvas = document.getElementById('vfx-canvas');
+    this.vfx = new WinterVfxEngine(vfxCanvas, { reducedMotion: this.reducedMotion });
+
+    // Interactive widgets & builder
+    this.builder = new GreetingBuilder({
+      dialogEl: document.getElementById('builder-dialog'),
+      presetsData: this.presetsData,
+      initialConfig: this.config,
+      audio: this.audio,
+      onPreview: (newState) => this.applyLiveState(newState),
+      onPhotoChange: (payload) => this.games.setPersonalPhoto(payload),
+    });
+
+    this.games = new InteractiveController({
+      vfx: this.vfx,
+      audio: this.audio,
+      presetsData: this.presetsData,
+      onOpenBuilder: () => this.builder.open(this.config),
+      onReplay: () => this.jumpToScene(0),
+    });
+    this.games.applyConfig(this.config);
+
+    // Restore optional saved personal photo
+    loadPersonalPhoto().then((saved) => {
+      if (saved && saved.dataUrl) this.games.setPersonalPhoto(saved);
+    });
+
+    this.initSettingsDialog();
+    this.bindEvents();
+    this.syncDockVisibility();
+
+    // Gate loader strictly on Beat-0 visible images + short safety timeout
+    await this.waitForBeatZero();
+
+    if (this.params.p !== null) {
+      this.scrollToProgress(this.params.p, true);
+      this.p = this.params.p;
+    }
+
+    this.renderFrame(this.p);
+
+    if (this.params.screenshot) {
+      await this.prepareScreenshotMode();
+    } else {
+      this.hideLoader(false);
+      this.vfx.start();
+      this.startLoop();
+      this.warmDecodeRemainingPlates();
+      if (this.autoplayActive) this.startAutoplay();
+    }
+  }
+
+  swapResponsivePlates() {
+    const mobile = window.innerWidth <= 768;
+    document.querySelectorAll('img[data-desktop-src]').forEach((img) => {
+      const target = mobile && img.dataset.mobileSrc ? img.dataset.mobileSrc : img.dataset.desktopSrc;
+      if (img.getAttribute('src') !== target) {
+        img.setAttribute('src', target);
+      }
+    });
+  }
+
+  renderSceneCopy() {
+    const scenes = this.storyboard.scenes;
+    scenes.forEach((scene, idx) => {
+      const el = this.sceneEls[idx];
+      if (!el) return;
+      const copy = getSceneCopy(scene, this.config);
+      const h = el.querySelector('.scene-headline');
+      const b = el.querySelector('.scene-body');
+      if (h) h.textContent = copy.headline;
+      if (b) b.textContent = copy.body;
+    });
+
+    // Cover optional personalized recipient greeting
+    const coverGreeting = document.getElementById('cover-recipient');
+    if (coverGreeting) {
+      const preset = this.config.preset;
+      if (this.config.to || this.config.partner) {
+        const line = formatTemplate(
+          preset.greeting_title,
+          { to: this.config.to, partner: this.config.partner },
+          preset.greeting_fallback
+        );
+        coverGreeting.textContent = line;
+        coverGreeting.hidden = false;
+      } else {
+        coverGreeting.hidden = true;
+      }
+    }
+  }
+
+  applyLiveState(newState) {
+    this.params = {
+      ...this.params,
+      ...newState,
+      p: null,
+      screenshot: false,
+    };
+    this.config = resolveConfig(this.params, this.presetsData);
+    applyTheme(this.config.themeId, this.presetsData, this.config.largeFont);
+    this.audio.setEnabled(this.config.sound !== 'off');
+    this.autoplayActive = this.config.autoplay === 'on';
+    this.syncAutoplayUi();
+    this.renderSceneCopy();
+    this.games.applyConfig(this.config);
+    this.syncDockVisibility();
+    this.syncSettingsInputs();
+    if (this.autoplayActive) this.startAutoplay();
+    else this.stopAutoplay();
+    this.jumpToScene(6);
+  }
+
+  initSettingsDialog() {
+    this.settingsDialog = document.getElementById('settings-dialog');
+    if (!this.settingsDialog) return;
+
+    this.sRole = document.getElementById('s-role');
+    this.sTheme = document.getElementById('s-theme');
+    this.sInteract = document.getElementById('s-interact');
+    this.sSound = document.getElementById('s-sound');
+    this.sAutoplay = document.getElementById('s-autoplay');
+
+    this.sRole.textContent = '';
+    ALLOWED_ROLES.forEach((id) => {
+      const opt = document.createElement('option');
+      opt.value = id;
+      opt.textContent = this.presetsData.presets[id]?.label || id;
+      this.sRole.appendChild(opt);
+    });
+
+    this.sTheme.textContent = '';
+    ALLOWED_THEMES.forEach((id) => {
+      const opt = document.createElement('option');
+      opt.value = id;
+      opt.textContent = this.presetsData.themes[id]?.label || id;
+      this.sTheme.appendChild(opt);
+    });
+
+    this.sInteract.textContent = '';
+    ALLOWED_INTERACT.forEach((id) => {
+      const opt = document.createElement('option');
+      opt.value = id;
+      opt.textContent = this.presetsData.ui_labels.interact_options[id] || id;
+      this.sInteract.appendChild(opt);
+    });
+
+    this.syncSettingsInputs();
+
+    const applySettings = () => {
+      this.params.role = this.sRole.value;
+      this.params.theme = this.sTheme.value;
+      this.params.interact = this.sInteract.value;
+      this.params.sound = this.sSound.checked ? 'on' : 'off';
+      this.params.autoplay = this.sAutoplay.checked ? 'on' : 'off';
+      this.config = resolveConfig(this.params, this.presetsData);
+      applyTheme(this.config.themeId, this.presetsData, this.config.largeFont);
+      this.audio.setEnabled(this.config.sound !== 'off');
+      this.autoplayActive = this.config.autoplay === 'on';
+      this.syncAutoplayUi();
+      this.renderSceneCopy();
+      this.games.applyConfig(this.config);
+      this.syncDockVisibility();
+      if (this.autoplayActive) this.startAutoplay();
+      else this.stopAutoplay();
+    };
+
+    [this.sRole, this.sTheme, this.sInteract, this.sSound, this.sAutoplay].forEach((el) => {
+      el.addEventListener('change', applySettings);
+    });
+
+    const openBuilderFromSettings = document.getElementById('s-open-builder');
+    if (openBuilderFromSettings) {
+      openBuilderFromSettings.addEventListener('click', () => {
+        this.settingsDialog.close();
+        this.builder.open(this.config);
+      });
+    }
+
+    this.settingsDialog.querySelectorAll('[data-close-dialog]').forEach((btn) => {
+      btn.addEventListener('click', () => this.settingsDialog.close());
+    });
+  }
+
+  syncSettingsInputs() {
+    if (!this.sRole) return;
+    this.sRole.value = this.config.role;
+    this.sTheme.value = this.config.themeId;
+    this.sInteract.value = this.config.interact;
+    this.sSound.checked = this.audio.enabled;
+    this.sAutoplay.checked = this.autoplayActive;
+  }
+
+  syncSoundUi(on) {
+    if (this.soundBtn) {
+      this.soundBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+      this.soundBtn.setAttribute('aria-label', on ? 'Вимкнути звук' : 'Увімкнути звук');
+      this.soundBtn.dataset.muted = on ? 'false' : 'true';
+    }
+    if (this.sSound) this.sSound.checked = on;
+  }
+
+  syncAutoplayUi() {
+    if (this.autoplayBtn) {
+      this.autoplayBtn.setAttribute('aria-pressed', this.autoplayActive ? 'true' : 'false');
+      this.autoplayBtn.textContent = this.autoplayActive ? 'Пауза' : 'Автопоказ';
+    }
+    if (this.sAutoplay) this.sAutoplay.checked = this.autoplayActive;
+  }
+
+  syncDockVisibility() {
+    if (this.dockEl) {
+      this.dockEl.classList.toggle('is-prominent', Boolean(this.config.showNextSceneBtn));
+    }
+    if (this.autoplayBtn) {
+      this.autoplayBtn.hidden = !(this.config.showNextSceneBtn || this.autoplayActive);
+    }
+  }
+
+  bindEvents() {
+    // Unlock audio cleanly on first gesture
+    const firstUnlock = () => {
+      this.audio.unlock();
+      window.removeEventListener('pointerdown', firstUnlock);
+      window.removeEventListener('keydown', firstUnlock);
+    };
+    window.addEventListener('pointerdown', firstUnlock, { passive: true });
+    window.addEventListener('keydown', firstUnlock, { passive: true });
+
+    // Top wordmark returns to top
+    const wordmark = document.getElementById('wordmark-btn');
+    if (wordmark) {
+      wordmark.addEventListener('click', () => {
+        this.audio.playSfx('ui_chime');
+        this.jumpToScene(0);
+      });
+    }
+
+    // Header buttons
+    const hdrBuilder = document.getElementById('hdr-builder-btn');
+    if (hdrBuilder) {
+      hdrBuilder.addEventListener('click', () => {
+        this.audio.playSfx('ui_chime');
+        this.builder.open(this.config);
+      });
+    }
+    const hdrSettings = document.getElementById('hdr-settings-btn');
+    if (hdrSettings) {
+      hdrSettings.addEventListener('click', () => {
+        this.audio.playSfx('ui_chime');
+        this.syncSettingsInputs();
+        this.settingsDialog.showModal();
+      });
+    }
+
+    // Dock controls
+    if (this.prevBtn) {
+      this.prevBtn.addEventListener('click', () => {
+        this.audio.unlock();
+        this.audio.playSfx('scene_transition');
+        this.stopAutoplay();
+        this.jumpToScene(Math.max(0, this.activeSceneIndex - 1));
+      });
+    }
+    if (this.nextBtn) {
+      this.nextBtn.addEventListener('click', () => {
+        this.audio.unlock();
+        this.audio.playSfx('scene_transition');
+        this.stopAutoplay();
+        this.jumpToScene(Math.min(this.storyboard.scenes.length - 1, this.activeSceneIndex + 1));
+      });
+    }
+    if (this.soundBtn) {
+      this.soundBtn.addEventListener('click', () => {
+        this.audio.toggle();
+      });
+    }
+    if (this.autoplayBtn) {
+      this.autoplayBtn.addEventListener('click', () => {
+        this.audio.unlock();
+        this.autoplayActive = !this.autoplayActive;
+        this.syncAutoplayUi();
+        if (this.autoplayActive) this.startAutoplay();
+        else this.stopAutoplay();
+      });
+    }
+
+    // Fine pointer parallax
+    if (!this.isCoarsePointer && !this.reducedMotion) {
+      window.addEventListener(
+        'pointermove',
+        (e) => {
+          this.pointerX = (e.clientX / Math.max(1, window.innerWidth)) * 2 - 1;
+          this.pointerY = (e.clientY / Math.max(1, window.innerHeight)) * 2 - 1;
+        },
+        { passive: true }
+      );
+    }
+
+    // Click open sky to launch fireworks (and doves in Scene 2!)
+    this.stageEl.addEventListener('click', (e) => {
+      if (e.target.closest('button, a, dialog, input, select, textarea, .interactive-widget, .finale-card')) {
+        return;
+      }
+      if (!this.config.enabledInteractions.has('launch_firework_tap')) return;
+      this.audio.unlock();
+      const nx = e.clientX / Math.max(1, window.innerWidth);
+      const ny = e.clientY / Math.max(1, window.innerHeight);
+      if (this.activeSceneIndex === 1) {
+        this.audio.playSfx('magic_sparkle');
+        this.vfx.spawnDove(nx * 0.7, Math.min(0.85, ny + 0.12));
+        this.vfx.burstAt(e.clientX, e.clientY, ['#f5b841', '#ffe6a3', '#dce8f7'], 34);
+      } else if (ny < 0.72) {
+        this.audio.playSfx('festive_firework');
+        this.vfx.burstAt(e.clientX, e.clientY);
+      }
+    });
+
+    // Keyboard shortcuts
+    window.addEventListener('keydown', (e) => {
+      const tag = (document.activeElement?.tagName || '').toLowerCase();
+      if (['input', 'textarea', 'select'].includes(tag)) return;
+      if (document.querySelector('dialog[open]')) return;
+      if (e.key === 'ArrowDown' || e.key === 'PageDown' || e.key === ' ') {
+        e.preventDefault();
+        this.stopAutoplay();
+        this.jumpToScene(Math.min(this.storyboard.scenes.length - 1, this.activeSceneIndex + 1));
+      } else if (e.key === 'ArrowUp' || e.key === 'PageUp') {
+        e.preventDefault();
+        this.stopAutoplay();
+        this.jumpToScene(Math.max(0, this.activeSceneIndex - 1));
+      }
+    });
+
+    // Scroll pause cancels autoplay on manual scroll
+    window.addEventListener('wheel', () => {
+      if (this.autoplayActive) this.stopAutoplay();
+    }, { passive: true });
+    window.addEventListener('touchstart', () => {
+      if (this.autoplayActive) this.stopAutoplay();
+    }, { passive: true });
+
+    // Responsive swap on resize
+    window.addEventListener('resize', () => {
+      const nextMobile = window.innerWidth <= 768;
+      if (nextMobile !== this.isMobile) {
+        this.isMobile = nextMobile;
+        this.swapResponsivePlates();
+      }
+    });
+  }
+
+  getScrollProgress() {
+    const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    return clamp01(window.scrollY / maxScroll);
+  }
+
+  scrollToProgress(p, instant = false) {
+    const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    const targetY = clamp01(p) * maxScroll;
+    window.scrollTo({ top: targetY, behavior: instant || this.reducedMotion ? 'auto' : 'smooth' });
+  }
+
+  jumpToScene(idx) {
+    const scenes = this.storyboard.scenes;
+    const clampedIdx = Math.max(0, Math.min(scenes.length - 1, idx));
+    const sc = scenes[clampedIdx];
+    const targetP =
+      clampedIdx === 0
+        ? 0
+        : clampedIdx === scenes.length - 1
+          ? 0.96
+          : sc.scroll_range.start + (sc.scroll_range.end - sc.scroll_range.start) * 0.42;
+    this.scrollToProgress(targetP, false);
+  }
+
+  startAutoplay() {
+    this.stopAutoplay();
+    this.autoplayActive = true;
+    this.syncAutoplayUi();
+    const step = () => {
+      if (!this.autoplayActive) return;
+      const nextIdx = this.activeSceneIndex + 1;
+      if (nextIdx >= this.storyboard.scenes.length) {
+        this.stopAutoplay();
+        return;
+      }
+      const curScene = this.storyboard.scenes[this.activeSceneIndex];
+      const holdMs = Math.round(Math.min(12000, Math.max(4500, (curScene.duration_s || 12) * 320 * this.config.paceMultiplier)));
+      this.autoplayTimer = setTimeout(() => {
+        if (!this.autoplayActive) return;
+        this.jumpToScene(nextIdx);
+        step();
+      }, holdMs);
+    };
+    step();
+  }
+
+  stopAutoplay() {
+    this.autoplayActive = false;
+    if (this.autoplayTimer) {
+      clearTimeout(this.autoplayTimer);
+      this.autoplayTimer = null;
+    }
+    this.syncAutoplayUi();
+  }
+
+  startLoop() {
+    const tick = () => {
+      const targetP = this.getScrollProgress();
+      if (this.reducedMotion) {
+        this.p = targetP;
+      } else {
+        this.p += (targetP - this.p) * 0.14;
+        if (Math.abs(targetP - this.p) < 0.0002) this.p = targetP;
+      }
+
+      const vel = (this.p - this.lastP) * 900;
+      this.lastP = this.p;
+      this.vfx.setScrollVelocity(vel);
+
+      this.smoothPointerX += (this.pointerX - this.smoothPointerX) * 0.09;
+      this.smoothPointerY += (this.pointerY - this.smoothPointerY) * 0.09;
+
+      this.renderFrame(this.p);
+      this.rafId = requestAnimationFrame(tick);
+    };
+    this.rafId = requestAnimationFrame(tick);
+  }
+
+  /**
+   * Pure deterministic scene composition & parallax driven strictly by p in [0, 1].
+   * Guarantees ZERO pre-wipe flashes before each transition window starts.
+   */
+  renderFrame(p) {
+    const scenes = this.storyboard.scenes;
+    const count = scenes.length;
+
+    // Header hidden strictly at p = 0 (opacity 0, visibility hidden, pointer-events none, inert)
+    const showHeader = p > 0.04;
+    if (this.headerEl) {
+      this.headerEl.classList.toggle('is-revealed', showHeader);
+      if (showHeader) this.headerEl.removeAttribute('inert');
+      else this.headerEl.setAttribute('inert', '');
+    }
+
+    if (this.progressBarEl) {
+      this.progressBarEl.style.transform = `scaleX(${clamp01(p).toFixed(4)})`;
+    }
+
+    // Determine primary active scene
+    let activeIdx = 0;
+    for (let i = 0; i < count; i++) {
+      const start = i === 0 ? 0 : scenes[i - 1].transition_window.start;
+      if (p >= start) activeIdx = i;
+    }
+
+    // Find wipe state cleanly between scenes
+    let transitionIdx = -1;
+    let wipeT = 0;
+    for (let i = 0; i < count - 1; i++) {
+      const tw = scenes[i].transition_window;
+      if (p >= tw.start && p <= tw.end) {
+        transitionIdx = i;
+        wipeT = clamp01((p - tw.start) / Math.max(0.0001, tw.end - tw.start));
+        break;
+      }
+    }
+
+    const px = this.reducedMotion || this.isCoarsePointer ? 0 : this.smoothPointerX;
+    const py = this.reducedMotion || this.isCoarsePointer ? 0 : this.smoothPointerY;
+
+    scenes.forEach((sc, i) => {
+      const el = this.sceneEls[i];
+      if (!el) return;
+      const plate = el.querySelector('.scene-plate');
+      const copy = el.querySelector('.scene-copy');
+      const near = el.querySelector('.scene-near');
+      const coverTitle = el.querySelector('.cover-title-layer');
+
+      const sr = sc.scroll_range;
+      const prevTw = i > 0 ? scenes[i - 1].transition_window : null;
+      const myTw = i < count - 1 ? sc.transition_window : null;
+
+      const isIncoming = transitionIdx !== -1 && i === transitionIdx + 1;
+      const isOutgoing = transitionIdx !== -1 && i === transitionIdx;
+      const isResting =
+        transitionIdx === -1 &&
+        (i === 0 ? p < myTw.start : i === count - 1 ? p > prevTw.end : p > prevTw.end && p < myTw.start);
+
+      const visible = isIncoming || isOutgoing || isResting;
+      if (!visible) {
+        el.style.visibility = 'hidden';
+        el.style.opacity = '0';
+        el.style.clipPath = 'none';
+        el.style.pointerEvents = 'none';
+        el.classList.remove('is-active');
+        if (plate) plate.style.willChange = 'auto';
+        return;
+      }
+
+      el.style.visibility = 'visible';
+      el.style.opacity = '1';
+      el.style.zIndex = isIncoming ? String(10 + i) : String(5 + i);
+
+      // Compute normalized within-scene progress
+      const spanStart = prevTw ? prevTw.start : 0;
+      const spanEnd = myTw ? myTw.end : 1;
+      const localP = clamp01((p - spanStart) / Math.max(0.001, spanEnd - spanStart));
+
+      // Apply strict one-way clip-path only during wipe window
+      if (isIncoming) {
+        const t = easeInOutCubic(wipeT);
+        el.style.clipPath = this.getWipeClipPath(i, t);
+        el.style.pointerEvents = t > 0.65 ? 'auto' : 'none';
+      } else {
+        el.style.clipPath = 'none';
+        el.style.pointerEvents = isResting ? 'auto' : 'none';
+      }
+      el.classList.toggle('is-active', isResting || (isIncoming && wipeT > 0.6));
+
+      // Base plate gentle Ken-Burns + pointer parallax inside overscan headroom
+      if (plate) {
+        if (this.reducedMotion) {
+          plate.style.transform = 'scale(1.04)';
+        } else {
+          const scale = 1.07 + localP * 0.055;
+          const driftX = (i % 2 === 0 ? -1 : 1) * (localP - 0.5) * 1.6 - px * 1.25;
+          const driftY = (localP - 0.5) * -1.4 - py * 0.85;
+          plate.style.transform = `translate3d(${driftX.toFixed(3)}%, ${driftY.toFixed(3)}%, 0) scale(${scale.toFixed(4)})`;
+          plate.style.willChange = 'transform';
+        }
+      }
+
+      // Near-lens foreground pine boughs (z-near) moving faster & opposing pointer parallax
+      if (near) {
+        if (this.reducedMotion) {
+          near.style.transform = 'scale(1.02)';
+        } else {
+          const nScale = 1.02 + localP * 0.22;
+          const nX = px * 2.8;
+          const nY = localP * 6 + py * 1.9;
+          near.style.transform = `translate3d(${nX.toFixed(3)}%, ${nY.toFixed(3)}%, 0) scale(${nScale.toFixed(4)})`;
+        }
+      }
+
+      // Monumental Z-sandwiched Cover Title (2027)
+      if (coverTitle) {
+        if (this.reducedMotion) {
+          coverTitle.style.transform = 'none';
+          coverTitle.style.opacity = '1';
+        } else {
+          const exitT = clamp01(p / 0.1);
+          const ty = -exitT * 12;
+          const op = 1 - easeOutCubic(clamp01((p - 0.055) / 0.05));
+          coverTitle.style.transform = `translate3d(${(-px * 0.5).toFixed(3)}%, ${ty.toFixed(3)}%, 0)`;
+          coverTitle.style.opacity = op.toFixed(3);
+        }
+      }
+
+      // Scene copy gentle entrance & clean readability
+      if (copy) {
+        if (this.reducedMotion) {
+          copy.style.opacity = '1';
+          copy.style.transform = 'none';
+        } else if (isIncoming) {
+          const ct = easeOutCubic(clamp01((wipeT - 0.35) / 0.65));
+          copy.style.opacity = ct.toFixed(3);
+          copy.style.transform = `translate3d(0, ${((1 - ct) * 18).toFixed(1)}px, 0)`;
+        } else if (isOutgoing) {
+          const ct = 1 - easeOutCubic(clamp01(wipeT / 0.45));
+          copy.style.opacity = ct.toFixed(3);
+          copy.style.transform = `translate3d(0, ${(-wipeT * 14).toFixed(1)}px, 0)`;
+        } else {
+          copy.style.opacity = '1';
+          copy.style.transform = 'translate3d(0, 0, 0)';
+        }
+      }
+    });
+
+    // Update active scene index & audio/vfx cues
+    const currentIdx = transitionIdx !== -1 && wipeT > 0.5 ? transitionIdx + 1 : activeIdx;
+    if (currentIdx !== this.activeSceneIndex) {
+      this.activeSceneIndex = currentIdx;
+      const sc = scenes[currentIdx];
+      this.vfx.setScene(sc.scene_id);
+      this.audio.playSceneMusic(sc.scene_id);
+    }
+
+    if (this.sceneNameEl && scenes[currentIdx]) {
+      this.sceneNameEl.textContent = scenes[currentIdx].title;
+    }
+    if (this.prevBtn) this.prevBtn.disabled = currentIdx === 0;
+    if (this.nextBtn) this.nextBtn.disabled = currentIdx === count - 1;
+  }
+
+  getWipeClipPath(incomingIndex, t) {
+    const pct = (t * 100).toFixed(3);
+    const inv = ((1 - t) * 100).toFixed(3);
+    switch (incomingIndex) {
+      case 1:
+        // Vertical bottom-to-top spark transformation reveal
+        return `inset(${inv}% 0% 0% 0%)`;
+      case 2:
+        // Smooth radial bloom from rising doves toward glowing city
+        return `circle(${(t * 150).toFixed(2)}% at 64% 48%)`;
+      case 3:
+        // Lateral right-to-left track past illuminated bridge into courtyard
+        return `inset(0% 0% 0% ${inv}%)`;
+      case 4:
+        // Step forward through frosted window arch onto holiday table
+        return `circle(${(t * 150).toFixed(2)}% at 50% 48%)`;
+      case 5:
+        // Lift overhead into starry cosmic wish sky
+        return `inset(0% 0% ${inv}% 0%)`;
+      case 6:
+        // Parting symmetrical shutters onto luminous 2027 finale plaza
+        return `inset(0% ${((1 - t) * 50).toFixed(3)}% 0% ${((1 - t) * 50).toFixed(3)}%)`;
+      default:
+        return `inset(0% ${inv}% 0% 0%)`;
+    }
+  }
+
+  waitForBeatZero() {
+    const beat0Imgs = Array.from(this.sceneEls[0]?.querySelectorAll('img') || []);
+    const waits = beat0Imgs.map((img) => {
+      if (img.complete && img.naturalWidth > 0) return Promise.resolve();
+      return new Promise((resolve) => {
+        const done = () => resolve();
+        img.addEventListener('load', done, { once: true });
+        img.addEventListener('error', done, { once: true });
+      });
+    });
+    const timeout = new Promise((resolve) => setTimeout(resolve, 4500));
+    return Promise.race([Promise.all(waits), timeout]);
+  }
+
+  warmDecodeRemainingPlates() {
+    const rest = Array.from(document.querySelectorAll('.scene:not([data-scene="cover_night"]) img'));
+    rest.forEach((img, idx) => {
+      setTimeout(() => {
+        if (typeof img.decode === 'function') {
+          img.decode().catch(() => {});
+        }
+      }, 220 + idx * 140);
+    });
+  }
+
+  hideLoader(instant) {
+    if (!this.loaderEl) return;
+    if (instant) {
+      this.loaderEl.style.display = 'none';
+      return;
+    }
+    this.loaderEl.classList.add('is-hidden');
+    setTimeout(() => {
+      this.loaderEl.style.display = 'none';
+    }, 360);
+  }
+
+  async prepareScreenshotMode() {
+    this.hideLoader(true);
+    try {
+      if (document.fonts && document.fonts.ready) {
+        await Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 2500))]);
+      }
+    } catch {
+      // ignore
+    }
+    // Wait until currently visible scene images are decoded
+    const visImgs = Array.from(document.querySelectorAll('.scene img')).filter((img) => {
+      const sc = img.closest('.scene');
+      return sc && getComputedStyle(sc).visibility !== 'hidden';
+    });
+    await Promise.race([
+      Promise.all(
+        visImgs.map((img) => {
+          if (img.complete && img.naturalWidth > 0) return Promise.resolve();
+          return new Promise((resolve) => {
+            img.addEventListener('load', resolve, { once: true });
+            img.addEventListener('error', resolve, { once: true });
+          });
+        })
+      ),
+      new Promise((r) => setTimeout(r, 3000)),
+    ]);
+
+    this.vfx.renderStaticFrame();
+    this.populateQaTextBoxes();
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+    document.body.id = 'screenshot-ready';
+  }
+
+  populateQaTextBoxes() {
+    const boxes = [];
+    const candidates = document.querySelectorAll(
+      '#site-header.is-revealed button, #site-header.is-revealed a, .scene .cover-numerals, .scene .cover-subtitle, .scene .cover-recipient, .scene .scene-headline, .scene .scene-body, .scene .btn-primary, .scene .btn-secondary'
+    );
+    candidates.forEach((el) => {
+      if (el.hidden) return;
+      const sc = el.closest('.scene');
+      if (sc && getComputedStyle(sc).visibility === 'hidden') return;
+      const style = getComputedStyle(el);
+      if (style.visibility === 'hidden' || Number(style.opacity) < 0.2 || style.display === 'none') return;
+      const r = el.getBoundingClientRect();
+      if (r.width < 8 || r.height < 8 || r.right <= 0 || r.bottom <= 0 || r.left >= window.innerWidth || r.top >= window.innerHeight) {
+        return;
+      }
+      boxes.push({
+        label: (el.textContent || el.getAttribute('aria-label') || '').trim().slice(0, 48),
+        color: style.color,
+        fontSize: style.fontSize,
+        fontWeight: style.fontWeight,
+        x0: Math.max(0, Math.round(r.left)),
+        y0: Math.max(0, Math.round(r.top)),
+        x1: Math.min(window.innerWidth, Math.round(r.right)),
+        y1: Math.min(window.innerHeight, Math.round(r.bottom)),
+      });
+    });
+    window.__QA_TEXT_BOXES__ = boxes;
+  }
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  const app = new MagicWishApp();
+  app.init();
+  window.__MAGICWISH_APP__ = app;
+});

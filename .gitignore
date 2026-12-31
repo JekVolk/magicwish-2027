@@ -1,0 +1,31 @@
+# Local environment & secrets
+.env
+.env.*
+*.key
+*.pem
+credentials*.json
+token*.json
+
+# Local agent customizations & skills
+.agents/
+agents/
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+*.log
+__pycache__/
+*.pyc
+.venv/
+node_modules/
+
+# Heavy raw production & intermediate assets (keep final website/assets/)
+assets/originals/
+assets/candidates/
+assets/approved/
+assets/optimized/
+assets/audio_raw/
+reports/
+qa-captures/
+work/
+colab/*_log.ipynb

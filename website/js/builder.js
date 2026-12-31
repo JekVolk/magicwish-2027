@@ -1,0 +1,261 @@
+/**
+ * MagicWish 2027: Greeting Builder dialog controller.
+ * Generates live personalized links with Copy / Preview / Telegram / SMS share actions.
+ */
+
+import {
+  ALLOWED_ROLES,
+  ALLOWED_WISHES,
+  ALLOWED_INTERACT,
+  ALLOWED_THEMES,
+  buildShareUrl,
+  sanitizeText,
+} from './presets.js';
+import { saveDraft } from './storage.js';
+import { PhotoEditor } from './photo-editor.js';
+
+export class GreetingBuilder {
+  constructor({ dialogEl, presetsData, initialConfig, onPreview, onPhotoChange, audio }) {
+    this.dialog = dialogEl;
+    this.presetsData = presetsData;
+    this.onPreview = onPreview;
+    this.onPhotoChange = onPhotoChange;
+    this.audio = audio;
+
+    this.state = {
+      to: initialConfig.to || '',
+      from: initialConfig.from || '',
+      partner: initialConfig.partner || '',
+      role: initialConfig.role || 'family',
+      wishes: [...(initialConfig.wishes || ['peace', 'health', 'money', 'love'])],
+      interact: initialConfig.interact || 'balanced',
+      sound: initialConfig.sound || 'on',
+      theme: initialConfig.themeId || 'midnight-gold',
+      msg: initialConfig.msg || '',
+      autoplay: initialConfig.autoplay || 'off',
+    };
+
+    this.bindElements();
+    this.syncToInputs();
+    this.updateLink();
+  }
+
+  bindElements() {
+    this.form = this.dialog.querySelector('#builder-form');
+    this.toInput = this.dialog.querySelector('#b-to');
+    this.fromInput = this.dialog.querySelector('#b-from');
+    this.partnerInput = this.dialog.querySelector('#b-partner');
+    this.partnerWrap = this.dialog.querySelector('#b-partner-wrap');
+    this.roleSelect = this.dialog.querySelector('#b-role');
+    this.themeSelect = this.dialog.querySelector('#b-theme');
+    this.interactSelect = this.dialog.querySelector('#b-interact');
+    this.soundCheckbox = this.dialog.querySelector('#b-sound');
+    this.autoplayCheckbox = this.dialog.querySelector('#b-autoplay');
+    this.msgInput = this.dialog.querySelector('#b-msg');
+    this.wishesWrap = this.dialog.querySelector('#b-wishes');
+    this.urlPreview = this.dialog.querySelector('#b-share-url');
+    this.copyBtn = this.dialog.querySelector('#b-copy-btn');
+    this.copyStatus = this.dialog.querySelector('#b-copy-status');
+    this.previewBtn = this.dialog.querySelector('#b-preview-btn');
+    this.tgBtn = this.dialog.querySelector('#b-tg-share');
+    this.smsBtn = this.dialog.querySelector('#b-sms-share');
+    this.photoMount = this.dialog.querySelector('#b-photo-editor');
+
+    // Populate selects dynamically from presets.json
+    this.roleSelect.textContent = '';
+    ALLOWED_ROLES.forEach((id) => {
+      const p = this.presetsData.presets[id];
+      if (!p) return;
+      const opt = document.createElement('option');
+      opt.value = id;
+      opt.textContent = p.label;
+      this.roleSelect.appendChild(opt);
+    });
+
+    this.themeSelect.textContent = '';
+    ALLOWED_THEMES.forEach((id) => {
+      const t = this.presetsData.themes[id];
+      if (!t) return;
+      const opt = document.createElement('option');
+      opt.value = id;
+      opt.textContent = t.label;
+      this.themeSelect.appendChild(opt);
+    });
+
+    this.interactSelect.textContent = '';
+    ALLOWED_INTERACT.forEach((id) => {
+      const opt = document.createElement('option');
+      opt.value = id;
+      opt.textContent = this.presetsData.ui_labels.interact_options[id] || id;
+      this.interactSelect.appendChild(opt);
+    });
+
+    // Wish checkboxes
+    this.wishesWrap.textContent = '';
+    this.wishBoxes = new Map();
+    ALLOWED_WISHES.forEach((id) => {
+      const wb = this.presetsData.wish_blocks[id];
+      if (!wb) return;
+      const label = document.createElement('label');
+      label.className = 'check-option';
+      const cb = document.createElement('input');
+      cb.type = 'checkbox';
+      cb.value = id;
+      cb.addEventListener('change', () => {
+        this.readFromInputs();
+        this.updateLink();
+      });
+      const span = document.createElement('span');
+      span.textContent = wb.title;
+      label.appendChild(cb);
+      label.appendChild(span);
+      this.wishesWrap.appendChild(label);
+      this.wishBoxes.set(id, cb);
+    });
+
+    // Input listeners
+    [
+      this.toInput,
+      this.fromInput,
+      this.partnerInput,
+      this.msgInput,
+    ].forEach((el) => {
+      el.addEventListener('input', () => {
+        this.readFromInputs();
+        this.updateLink();
+      });
+    });
+
+    this.roleSelect.addEventListener('change', () => {
+      const nextRole = this.roleSelect.value;
+      const preset = this.presetsData.presets[nextRole];
+      this.readFromInputs();
+      if (preset) {
+        this.state.theme = preset.default_theme || this.state.theme;
+        this.state.interact = preset.interact || this.state.interact;
+        this.state.wishes = [...(preset.default_wishes || this.state.wishes)];
+        this.syncToInputs();
+      }
+      this.updateLink();
+    });
+
+    [this.themeSelect, this.interactSelect, this.soundCheckbox, this.autoplayCheckbox].forEach((el) => {
+      el.addEventListener('change', () => {
+        this.readFromInputs();
+        this.updateLink();
+      });
+    });
+
+    this.copyBtn.addEventListener('click', () => this.copyLink());
+    this.previewBtn.addEventListener('click', () => {
+      this.readFromInputs();
+      saveDraft(this.state);
+      if (this.audio) this.audio.playSfx('ui_chime');
+      const nextUrl = buildShareUrl(this.state);
+      window.history.replaceState({}, '', nextUrl);
+      this.dialog.close();
+      if (typeof this.onPreview === 'function') this.onPreview(this.state);
+    });
+
+    // Close button inside dialog
+    this.dialog.querySelectorAll('[data-close-dialog]').forEach((btn) => {
+      btn.addEventListener('click', () => this.dialog.close());
+    });
+
+    // Local photo editor
+    if (this.photoMount) {
+      this.photoEditor = new PhotoEditor(this.photoMount, (payload) => {
+        if (typeof this.onPhotoChange === 'function') this.onPhotoChange(payload);
+      });
+    }
+  }
+
+  syncToInputs() {
+    this.toInput.value = this.state.to;
+    this.fromInput.value = this.state.from;
+    this.partnerInput.value = this.state.partner;
+    this.roleSelect.value = this.state.role;
+    this.themeSelect.value = this.state.theme;
+    this.interactSelect.value = this.state.interact;
+    this.soundCheckbox.checked = this.state.sound !== 'off';
+    this.autoplayCheckbox.checked = this.state.autoplay === 'on';
+    this.msgInput.value = this.state.msg;
+    this.partnerWrap.hidden = this.state.role !== 'couples';
+    this.wishBoxes.forEach((cb, id) => {
+      cb.checked = this.state.wishes.includes(id);
+    });
+  }
+
+  readFromInputs() {
+    this.state.to = sanitizeText(this.toInput.value, 60);
+    this.state.from = sanitizeText(this.fromInput.value, 60);
+    this.state.partner = sanitizeText(this.partnerInput.value, 60);
+    this.state.role = ALLOWED_ROLES.includes(this.roleSelect.value) ? this.roleSelect.value : 'family';
+    this.state.theme = ALLOWED_THEMES.includes(this.themeSelect.value) ? this.themeSelect.value : 'midnight-gold';
+    this.state.interact = ALLOWED_INTERACT.includes(this.interactSelect.value) ? this.interactSelect.value : 'balanced';
+    this.state.sound = this.soundCheckbox.checked ? 'on' : 'off';
+    this.state.autoplay = this.autoplayCheckbox.checked ? 'on' : 'off';
+    this.state.msg = sanitizeText(this.msgInput.value, 360);
+    const chosen = [];
+    this.wishBoxes.forEach((cb, id) => {
+      if (cb.checked) chosen.push(id);
+    });
+    this.state.wishes = chosen.length > 0 ? chosen : ['peace'];
+    this.partnerWrap.hidden = this.state.role !== 'couples';
+  }
+
+  updateLink() {
+    const url = buildShareUrl(this.state);
+    this.urlPreview.value = url;
+    const greetingText = this.state.to
+      ? `Світле новорічне привітання 2027 для ${this.state.to}`
+      : 'Світле новорічне привітання MagicWish 2027';
+    if (this.tgBtn) {
+      this.tgBtn.href = `https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(greetingText)}`;
+    }
+    if (this.smsBtn) {
+      this.smsBtn.href = `sms:?&body=${encodeURIComponent(`${greetingText}: ${url}`)}`;
+    }
+    saveDraft(this.state);
+  }
+
+  async copyLink() {
+    const url = this.urlPreview.value;
+    try {
+      await navigator.clipboard.writeText(url);
+      this.copyStatus.textContent = this.presetsData.ui_labels.builder_copied_msg || 'Посилання скопійовано.';
+    } catch {
+      this.urlPreview.select();
+      this.copyStatus.textContent = 'Виділено посилання. Скопіюй його вручну.';
+    }
+    if (this.audio) this.audio.playSfx('holiday_chimes');
+    setTimeout(() => {
+      if (this.copyStatus) this.copyStatus.textContent = '';
+    }, 3200);
+  }
+
+  open(currentConfig = null) {
+    if (currentConfig) {
+      this.state = {
+        ...this.state,
+        to: currentConfig.to || '',
+        from: currentConfig.from || '',
+        partner: currentConfig.partner || '',
+        role: currentConfig.role || 'family',
+        theme: currentConfig.themeId || this.state.theme,
+        interact: currentConfig.interact || this.state.interact,
+        sound: currentConfig.sound || 'on',
+        autoplay: currentConfig.autoplay || 'off',
+        wishes: [...(currentConfig.wishes || this.state.wishes)],
+        msg: currentConfig.msg || '',
+      };
+      this.syncToInputs();
+      this.updateLink();
+    }
+    if (typeof this.dialog.showModal === 'function') {
+      this.dialog.showModal();
+    } else {
+      this.dialog.setAttribute('open', '');
+    }
+  }
+}

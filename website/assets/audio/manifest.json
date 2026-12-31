@@ -1,0 +1,568 @@
+{
+  "project": "MagicWish 2027",
+  "generated_at": "2026-12-31T19:40:04Z",
+  "elapsed_sec": 56.17,
+  "totals": {
+    "music_tracks": 7,
+    "music_duration_sec": 157.17,
+    "sfx_tracks": 16,
+    "mp3_total_bytes": 3302356,
+    "ogg_total_bytes": 2219741
+  },
+  "music": [
+    {
+      "id": "scene_01_prologue",
+      "category": "music",
+      "duration": 21.358,
+      "sample_rate": 44100,
+      "channels": 2,
+      "loudness_target_lufs": -16.0,
+      "normalization_mode": "two-pass-loudnorm",
+      "mp3": {
+        "path": "assets/audio/music/scene_01_prologue.mp3",
+        "size_bytes": 384230
+      },
+      "ogg": {
+        "path": "assets/audio/music/scene_01_prologue.ogg",
+        "size_bytes": 274917
+      },
+      "source_model": "local-procedural-synth-v1",
+      "is_placeholder_synth": true,
+      "license": "MIT (project procedural synthesis)",
+      "title": "Winter Twilight Prologue",
+      "description": null,
+      "bpm": 72,
+      "key": "Bm"
+    },
+    {
+      "id": "scene_02_snow_memories",
+      "category": "music",
+      "duration": 21.668,
+      "sample_rate": 44100,
+      "channels": 2,
+      "loudness_target_lufs": -16.0,
+      "normalization_mode": "two-pass-loudnorm",
+      "mp3": {
+        "path": "assets/audio/music/scene_02_snow_memories.mp3",
+        "size_bytes": 271529
+      },
+      "ogg": {
+        "path": "assets/audio/music/scene_02_snow_memories.ogg",
+        "size_bytes": 168313
+      },
+      "source_model": "local-procedural-synth-v1",
+      "is_placeholder_synth": true,
+      "license": "MIT (project procedural synthesis)",
+      "title": "Snowfall & Quiet Wishes",
+      "description": null,
+      "bpm": 78,
+      "key": "Bm -> G"
+    },
+    {
+      "id": "scene_03_lantern_path",
+      "category": "music",
+      "duration": 21.704,
+      "sample_rate": 44100,
+      "channels": 2,
+      "loudness_target_lufs": -16.0,
+      "normalization_mode": "two-pass-loudnorm",
+      "mp3": {
+        "path": "assets/audio/music/scene_03_lantern_path.mp3",
+        "size_bytes": 329014
+      },
+      "ogg": {
+        "path": "assets/audio/music/scene_03_lantern_path.ogg",
+        "size_bytes": 210033
+      },
+      "source_model": "local-procedural-synth-v1",
+      "is_placeholder_synth": true,
+      "license": "MIT (project procedural synthesis)",
+      "title": "Path of Warm Lanterns",
+      "description": null,
+      "bpm": 84,
+      "key": "G -> Bm"
+    },
+    {
+      "id": "scene_04_hearth_magic",
+      "category": "music",
+      "duration": 21.638,
+      "sample_rate": 44100,
+      "channels": 2,
+      "loudness_target_lufs": -16.0,
+      "normalization_mode": "two-pass-loudnorm",
+      "mp3": {
+        "path": "assets/audio/music/scene_04_hearth_magic.mp3",
+        "size_bytes": 308740
+      },
+      "ogg": {
+        "path": "assets/audio/music/scene_04_hearth_magic.ogg",
+        "size_bytes": 199027
+      },
+      "source_model": "local-procedural-synth-v1",
+      "is_placeholder_synth": true,
+      "license": "MIT (project procedural synthesis)",
+      "title": "Cozy Hearth & Gift Magic",
+      "description": null,
+      "bpm": 88,
+      "key": "D"
+    },
+    {
+      "id": "scene_05_midnight_jazz",
+      "category": "music",
+      "duration": 23.714,
+      "sample_rate": 44100,
+      "channels": 2,
+      "loudness_target_lufs": -16.0,
+      "normalization_mode": "two-pass-loudnorm",
+      "mp3": {
+        "path": "assets/audio/music/scene_05_midnight_jazz.mp3",
+        "size_bytes": 468887
+      },
+      "ogg": {
+        "path": "assets/audio/music/scene_05_midnight_jazz.ogg",
+        "size_bytes": 323999
+      },
+      "source_model": "local-procedural-synth-v1",
+      "is_placeholder_synth": true,
+      "license": "MIT (project procedural synthesis)",
+      "title": "Festive Table & Midnight Jazz",
+      "description": null,
+      "bpm": 96,
+      "key": "Em9 -> Dmaj9"
+    },
+    {
+      "id": "scene_06_wishes_harp",
+      "category": "music",
+      "duration": 21.7,
+      "sample_rate": 44100,
+      "channels": 2,
+      "loudness_target_lufs": -16.0,
+      "normalization_mode": "two-pass-loudnorm",
+      "mp3": {
+        "path": "assets/audio/music/scene_06_wishes_harp.mp3",
+        "size_bytes": 330600
+      },
+      "ogg": {
+        "path": "assets/audio/music/scene_06_wishes_harp.ogg",
+        "size_bytes": 214738
+      },
+      "source_model": "local-procedural-synth-v1",
+      "is_placeholder_synth": true,
+      "license": "MIT (project procedural synthesis)",
+      "title": "Starlit Wishes & Golden Harp",
+      "description": null,
+      "bpm": 82,
+      "key": "F#m -> A -> D"
+    },
+    {
+      "id": "scene_07_new_year_2027",
+      "category": "music",
+      "duration": 25.39,
+      "sample_rate": 44100,
+      "channels": 2,
+      "loudness_target_lufs": -16.0,
+      "normalization_mode": "two-pass-loudnorm",
+      "mp3": {
+        "path": "assets/audio/music/scene_07_new_year_2027.mp3",
+        "size_bytes": 351608
+      },
+      "ogg": {
+        "path": "assets/audio/music/scene_07_new_year_2027.ogg",
+        "size_bytes": 259370
+      },
+      "source_model": "local-procedural-synth-v1",
+      "is_placeholder_synth": true,
+      "license": "MIT (project procedural synthesis)",
+      "title": "Radiant New Year 2027 Finale",
+      "description": null,
+      "bpm": 102,
+      "key": "D"
+    }
+  ],
+  "sfx": [
+    {
+      "id": "champagne_bubbles",
+      "category": "sfx",
+      "duration": 4.384,
+      "sample_rate": 44100,
+      "channels": 2,
+      "loudness_target_lufs": -17.0,
+      "normalization_mode": "two-pass-loudnorm",
+      "mp3": {
+        "path": "assets/audio/sfx/champagne_bubbles.mp3",
+        "size_bytes": 170211
+      },
+      "ogg": {
+        "path": "assets/audio/sfx/champagne_bubbles.ogg",
+        "size_bytes": 63813
+      },
+      "source_model": "local-procedural-synth-v1",
+      "is_placeholder_synth": true,
+      "license": "MIT (project procedural synthesis)",
+      "title": null,
+      "description": "Sparkling effervescent crystal flute bubbles",
+      "bpm": null,
+      "key": null
+    },
+    {
+      "id": "champagne_pop",
+      "category": "sfx",
+      "duration": 1.063,
+      "sample_rate": 44100,
+      "channels": 2,
+      "loudness_target_lufs": null,
+      "normalization_mode": "peak-safe-dynaudnorm-free",
+      "mp3": {
+        "path": "assets/audio/sfx/champagne_pop.mp3",
+        "size_bytes": 24729
+      },
+      "ogg": {
+        "path": "assets/audio/sfx/champagne_pop.ogg",
+        "size_bytes": 18930
+      },
+      "source_model": "local-procedural-synth-v1",
+      "is_placeholder_synth": true,
+      "license": "MIT (project procedural synthesis)",
+      "title": null,
+      "description": "Gentle cork pop and airy fizz",
+      "bpm": null,
+      "key": null
+    },
+    {
+      "id": "dog_bark_soft",
+      "category": "sfx",
+      "duration": 0.69,
+      "sample_rate": 44100,
+      "channels": 2,
+      "loudness_target_lufs": null,
+      "normalization_mode": "peak-safe-dynaudnorm-free",
+      "mp3": {
+        "path": "assets/audio/sfx/dog_bark_soft.mp3",
+        "size_bytes": 11361
+      },
+      "ogg": {
+        "path": "assets/audio/sfx/dog_bark_soft.ogg",
+        "size_bytes": 12235
+      },
+      "source_model": "local-procedural-synth-v1",
+      "is_placeholder_synth": true,
+      "license": "MIT (project procedural synthesis)",
+      "title": null,
+      "description": "Two cute gentle friendly small-dog barks",
+      "bpm": null,
+      "key": null
+    },
+    {
+      "id": "festive_firework",
+      "category": "sfx",
+      "duration": 4.012,
+      "sample_rate": 44100,
+      "channels": 2,
+      "loudness_target_lufs": -17.0,
+      "normalization_mode": "two-pass-loudnorm",
+      "mp3": {
+        "path": "assets/audio/sfx/festive_firework.mp3",
+        "size_bytes": 83660
+      },
+      "ogg": {
+        "path": "assets/audio/sfx/festive_firework.ogg",
+        "size_bytes": 56544
+      },
+      "source_model": "local-procedural-synth-v1",
+      "is_placeholder_synth": true,
+      "license": "MIT (project procedural synthesis)",
+      "title": null,
+      "description": "Whimsical gentle firework whistle and twinkle shower",
+      "bpm": null,
+      "key": null
+    },
+    {
+      "id": "fireplace_crackling",
+      "category": "sfx",
+      "duration": 6.356,
+      "sample_rate": 44100,
+      "channels": 2,
+      "loudness_target_lufs": -17.0,
+      "normalization_mode": "two-pass-loudnorm",
+      "mp3": {
+        "path": "assets/audio/sfx/fireplace_crackling.mp3",
+        "size_bytes": 136901
+      },
+      "ogg": {
+        "path": "assets/audio/sfx/fireplace_crackling.ogg",
+        "size_bytes": 95121
+      },
+      "source_model": "local-procedural-synth-v1",
+      "is_placeholder_synth": true,
+      "license": "MIT (project procedural synthesis)",
+      "title": null,
+      "description": "Cozy wooden hearth rumble and gentle ember crackles",
+      "bpm": null,
+      "key": null
+    },
+    {
+      "id": "gift_open",
+      "category": "sfx",
+      "duration": 2.439,
+      "sample_rate": 44100,
+      "channels": 2,
+      "loudness_target_lufs": null,
+      "normalization_mode": "peak-safe-dynaudnorm-free",
+      "mp3": {
+        "path": "assets/audio/sfx/gift_open.mp3",
+        "size_bytes": 60604
+      },
+      "ogg": {
+        "path": "assets/audio/sfx/gift_open.ogg",
+        "size_bytes": 34713
+      },
+      "source_model": "local-procedural-synth-v1",
+      "is_placeholder_synth": true,
+      "license": "MIT (project procedural synthesis)",
+      "title": null,
+      "description": "Festive paper rustle, box pop, and surprise chime",
+      "bpm": null,
+      "key": null
+    },
+    {
+      "id": "glass_clink",
+      "category": "sfx",
+      "duration": 1.698,
+      "sample_rate": 44100,
+      "channels": 2,
+      "loudness_target_lufs": null,
+      "normalization_mode": "peak-safe-dynaudnorm-free",
+      "mp3": {
+        "path": "assets/audio/sfx/glass_clink.mp3",
+        "size_bytes": 15881
+      },
+      "ogg": {
+        "path": "assets/audio/sfx/glass_clink.ogg",
+        "size_bytes": 16218
+      },
+      "source_model": "local-procedural-synth-v1",
+      "is_placeholder_synth": true,
+      "license": "MIT (project procedural synthesis)",
+      "title": null,
+      "description": "Warm sparkling crystal flute toast clink",
+      "bpm": null,
+      "key": null
+    },
+    {
+      "id": "holiday_chimes",
+      "category": "sfx",
+      "duration": 3.846,
+      "sample_rate": 44100,
+      "channels": 2,
+      "loudness_target_lufs": -17.0,
+      "normalization_mode": "two-pass-loudnorm",
+      "mp3": {
+        "path": "assets/audio/sfx/holiday_chimes.mp3",
+        "size_bytes": 68292
+      },
+      "ogg": {
+        "path": "assets/audio/sfx/holiday_chimes.ogg",
+        "size_bytes": 49547
+      },
+      "source_model": "local-procedural-synth-v1",
+      "is_placeholder_synth": true,
+      "license": "MIT (project procedural synthesis)",
+      "title": null,
+      "description": "Crystalline D-major wind chimes and soft sleigh bells",
+      "bpm": null,
+      "key": null
+    },
+    {
+      "id": "ice_glint",
+      "category": "sfx",
+      "duration": 1.458,
+      "sample_rate": 44100,
+      "channels": 2,
+      "loudness_target_lufs": null,
+      "normalization_mode": "peak-safe-dynaudnorm-free",
+      "mp3": {
+        "path": "assets/audio/sfx/ice_glint.mp3",
+        "size_bytes": 28270
+      },
+      "ogg": {
+        "path": "assets/audio/sfx/ice_glint.ogg",
+        "size_bytes": 20804
+      },
+      "source_model": "local-procedural-synth-v1",
+      "is_placeholder_synth": true,
+      "license": "MIT (project procedural synthesis)",
+      "title": null,
+      "description": "Delicate frozen crystal frost ping",
+      "bpm": null,
+      "key": null
+    },
+    {
+      "id": "magic_sparkle",
+      "category": "sfx",
+      "duration": 2.152,
+      "sample_rate": 44100,
+      "channels": 2,
+      "loudness_target_lufs": null,
+      "normalization_mode": "peak-safe-dynaudnorm-free",
+      "mp3": {
+        "path": "assets/audio/sfx/magic_sparkle.mp3",
+        "size_bytes": 46899
+      },
+      "ogg": {
+        "path": "assets/audio/sfx/magic_sparkle.ogg",
+        "size_bytes": 32883
+      },
+      "source_model": "local-procedural-synth-v1",
+      "is_placeholder_synth": true,
+      "license": "MIT (project procedural synthesis)",
+      "title": null,
+      "description": "Ascending stardust glockenspiel sparkle",
+      "bpm": null,
+      "key": null
+    },
+    {
+      "id": "salad_chop",
+      "category": "sfx",
+      "duration": 1.041,
+      "sample_rate": 44100,
+      "channels": 2,
+      "loudness_target_lufs": null,
+      "normalization_mode": "peak-safe-dynaudnorm-free",
+      "mp3": {
+        "path": "assets/audio/sfx/salad_chop.mp3",
+        "size_bytes": 18296
+      },
+      "ogg": {
+        "path": "assets/audio/sfx/salad_chop.ogg",
+        "size_bytes": 17515
+      },
+      "source_model": "local-procedural-synth-v1",
+      "is_placeholder_synth": true,
+      "license": "MIT (project procedural synthesis)",
+      "title": null,
+      "description": "Light festive wooden cutting-board vegetable chops",
+      "bpm": null,
+      "key": null
+    },
+    {
+      "id": "scene_transition",
+      "category": "sfx",
+      "duration": 2.606,
+      "sample_rate": 44100,
+      "channels": 2,
+      "loudness_target_lufs": null,
+      "normalization_mode": "peak-safe-dynaudnorm-free",
+      "mp3": {
+        "path": "assets/audio/sfx/scene_transition.mp3",
+        "size_bytes": 44329
+      },
+      "ogg": {
+        "path": "assets/audio/sfx/scene_transition.ogg",
+        "size_bytes": 34695
+      },
+      "source_model": "local-procedural-synth-v1",
+      "is_placeholder_synth": true,
+      "license": "MIT (project procedural synthesis)",
+      "title": null,
+      "description": "Airy dreamy whoosh with Dmaj9 harp sweep",
+      "bpm": null,
+      "key": null
+    },
+    {
+      "id": "snow_hit",
+      "category": "sfx",
+      "duration": 0.289,
+      "sample_rate": 44100,
+      "channels": 2,
+      "loudness_target_lufs": null,
+      "normalization_mode": "peak-safe-dynaudnorm-free",
+      "mp3": {
+        "path": "assets/audio/sfx/snow_hit.mp3",
+        "size_bytes": 6304
+      },
+      "ogg": {
+        "path": "assets/audio/sfx/snow_hit.ogg",
+        "size_bytes": 8055
+      },
+      "source_model": "local-procedural-synth-v1",
+      "is_placeholder_synth": true,
+      "license": "MIT (project procedural synthesis)",
+      "title": null,
+      "description": "Fluffy powdery snow impact",
+      "bpm": null,
+      "key": null
+    },
+    {
+      "id": "snow_throw",
+      "category": "sfx",
+      "duration": 0.439,
+      "sample_rate": 44100,
+      "channels": 2,
+      "loudness_target_lufs": null,
+      "normalization_mode": "peak-safe-dynaudnorm-free",
+      "mp3": {
+        "path": "assets/audio/sfx/snow_throw.mp3",
+        "size_bytes": 9594
+      },
+      "ogg": {
+        "path": "assets/audio/sfx/snow_throw.ogg",
+        "size_bytes": 9267
+      },
+      "source_model": "local-procedural-synth-v1",
+      "is_placeholder_synth": true,
+      "license": "MIT (project procedural synthesis)",
+      "title": null,
+      "description": "Soft brisk snowball whoosh",
+      "bpm": null,
+      "key": null
+    },
+    {
+      "id": "ui_chime",
+      "category": "sfx",
+      "duration": 1.082,
+      "sample_rate": 44100,
+      "channels": 2,
+      "loudness_target_lufs": null,
+      "normalization_mode": "peak-safe-dynaudnorm-free",
+      "mp3": {
+        "path": "assets/audio/sfx/ui_chime.mp3",
+        "size_bytes": 13946
+      },
+      "ogg": {
+        "path": "assets/audio/sfx/ui_chime.ogg",
+        "size_bytes": 13914
+      },
+      "source_model": "local-procedural-synth-v1",
+      "is_placeholder_synth": true,
+      "license": "MIT (project procedural synthesis)",
+      "title": null,
+      "description": "Clean soft glassy UI notification chime",
+      "bpm": null,
+      "key": null
+    },
+    {
+      "id": "winter_wind",
+      "category": "sfx",
+      "duration": 6.395,
+      "sample_rate": 44100,
+      "channels": 2,
+      "loudness_target_lufs": -17.0,
+      "normalization_mode": "two-pass-loudnorm",
+      "mp3": {
+        "path": "assets/audio/sfx/winter_wind.mp3",
+        "size_bytes": 118471
+      },
+      "ogg": {
+        "path": "assets/audio/sfx/winter_wind.ogg",
+        "size_bytes": 85090
+      },
+      "source_model": "local-procedural-synth-v1",
+      "is_placeholder_synth": true,
+      "license": "MIT (project procedural synthesis)",
+      "title": null,
+      "description": "Gentle stereo winter breeze through pine trees",
+      "bpm": null,
+      "key": null
+    }
+  ]
+}

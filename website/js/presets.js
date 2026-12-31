@@ -1,0 +1,222 @@
+/**
+ * MagicWish 2027: Presets, safe query parsing, theme & template resolver.
+ * Zero innerHTML interpolation of user input: all dynamic text stays plain strings.
+ */
+
+const MAX_TEXT_LEN = 120;
+const MAX_MSG_LEN = 360;
+
+export const ALLOWED_ROLES = ['family', 'grandparents', 'kids', 'dev', 'gamer', 'couples', 'love'];
+export const ALLOWED_WISHES = ['peace', 'health', 'money', 'love', 'career', 'travel'];
+export const ALLOWED_INTERACT = ['min', 'balanced', 'max'];
+export const ALLOWED_THEMES = ['midnight-gold', 'emerald-frost', 'crimson-hearth'];
+
+export function sanitizeText(value, maxLen = MAX_TEXT_LEN) {
+  if (typeof value !== 'string') return '';
+  return value
+    .replace(/[\u0000-\u001f\u007f]/g, '')
+    .replace(/[\u2013\u2014]/g, '-')
+    .trim()
+    .slice(0, maxLen);
+}
+
+export function parseQueryParams(search = window.location.search) {
+  const sp = new URLSearchParams(search);
+  const rawRole = (sp.get('role') || 'family').toLowerCase();
+  const role = ALLOWED_ROLES.includes(rawRole) ? rawRole : 'family';
+
+  const rawInteract = (sp.get('interact') || '').toLowerCase();
+  const interact = ALLOWED_INTERACT.includes(rawInteract) ? rawInteract : null;
+
+  const rawTheme = (sp.get('theme') || '').toLowerCase();
+  const theme = ALLOWED_THEMES.includes(rawTheme) ? rawTheme : null;
+
+  const rawSound = (sp.get('sound') || 'on').toLowerCase();
+  const sound = rawSound === 'off' ? 'off' : 'on';
+
+  const rawAutoplay = (sp.get('autoplay') || 'off').toLowerCase();
+  const autoplay = rawAutoplay === 'on' ? 'on' : 'off';
+
+  const rawWishes = sp.get('wishes');
+  const wishes = rawWishes
+    ? rawWishes
+        .split(',')
+        .map((w) => w.trim().toLowerCase())
+        .filter((w, i, arr) => ALLOWED_WISHES.includes(w) && arr.indexOf(w) === i)
+    : null;
+
+  const rawP = sp.get('p');
+  let p = null;
+  if (rawP !== null && rawP !== '') {
+    const parsed = Number(rawP);
+    if (Number.isFinite(parsed)) {
+      p = Math.max(0, Math.min(1, parsed));
+    }
+  }
+
+  return {
+    to: sanitizeText(sp.get('to') || '', 60),
+    from: sanitizeText(sp.get('from') || '', 60),
+    partner: sanitizeText(sp.get('partner') || '', 60),
+    role,
+    wishes: wishes && wishes.length > 0 ? wishes : null,
+    interact,
+    sound,
+    theme,
+    msg: sanitizeText(sp.get('msg') || '', MAX_MSG_LEN),
+    autoplay,
+    p,
+    screenshot: sp.get('screenshot') === '1',
+    reducedMotion: sp.get('reducedMotion') === '1',
+  };
+}
+
+export function resolveConfig(params, presetsData) {
+  const preset = presetsData.presets[params.role] || presetsData.presets.family;
+  const themeId = params.theme || preset.default_theme || 'midnight-gold';
+  const theme = presetsData.themes[themeId] || presetsData.themes['midnight-gold'];
+  const interact = params.interact || preset.interact || 'balanced';
+  const wishes =
+    params.wishes && params.wishes.length > 0
+      ? params.wishes
+      : preset.default_wishes || ['peace', 'health', 'money', 'love'];
+
+  // Resolve active interactions based on preset + user interact level override
+  const baseSet = new Set(preset.enabled_interactions || []);
+  const allInteractions = [
+    'launch_firework_tap',
+    'transform_spark_click',
+    'release_golden_dove',
+    'light_up_window',
+    'throw_snowball',
+    'sled_ride',
+    'pet_the_dog',
+    'decorate_tree',
+    'pop_gift_box',
+    'mix_olivier_salad',
+    'toast_champagne_glasses',
+    'peel_tangerine',
+    'light_table_candle',
+    'release_wish_lantern',
+    'record_local_voice_wish',
+    'reveal_gift_card',
+  ];
+
+  const enabled = new Set();
+  if (interact === 'max') {
+    allInteractions.forEach((id) => enabled.add(id));
+  } else if (interact === 'min') {
+    ['launch_firework_tap', 'light_table_candle', 'release_wish_lantern', 'record_local_voice_wish', 'reveal_gift_card'].forEach((id) =>
+      enabled.add(id)
+    );
+    if (baseSet.has('toast_champagne_glasses')) enabled.add('toast_champagne_glasses');
+  } else {
+    // balanced: preset hooks + core gentle scene magic
+    baseSet.forEach((id) => enabled.add(id));
+    ['launch_firework_tap', 'transform_spark_click', 'release_golden_dove', 'light_up_window', 'light_table_candle', 'peel_tangerine', 'release_wish_lantern', 'reveal_gift_card', 'record_local_voice_wish'].forEach((id) =>
+      enabled.add(id)
+    );
+  }
+
+  return {
+    ...params,
+    role: preset.id,
+    preset,
+    themeId,
+    theme,
+    interact,
+    wishes,
+    largeFont: Boolean(preset.large_font),
+    showNextSceneBtn: Boolean(preset.show_next_scene_btn) || params.autoplay === 'on',
+    paceMultiplier: Number(preset.pace_multiplier) || 1,
+    enabledInteractions: enabled,
+  };
+}
+
+export function applyTheme(themeId, presetsData, largeFont = false) {
+  const safeId = ALLOWED_THEMES.includes(themeId) ? themeId : 'midnight-gold';
+  const theme = presetsData.themes[safeId] || presetsData.themes['midnight-gold'];
+  const root = document.documentElement;
+  root.dataset.theme = safeId;
+  root.style.setProperty('--bg-canvas', theme.bg_canvas);
+  root.style.setProperty('--bg-surface', theme.bg_surface);
+  root.style.setProperty('--text-primary', theme.text_primary);
+  root.style.setProperty('--text-muted', theme.text_muted);
+  root.style.setProperty('--accent-gold', theme.accent);
+  root.style.setProperty('--accent-gold-ink', theme.accent_ink);
+  root.style.setProperty('--accent-secondary', theme.secondary);
+  root.style.setProperty('--accent-highlight', theme.highlight);
+
+  // RGB triplets for feathered scrims and soft glows
+  root.style.setProperty('--bg-canvas-rgb', hexToRgbString(theme.bg_canvas));
+  root.style.setProperty('--bg-surface-rgb', hexToRgbString(theme.bg_surface));
+  root.style.setProperty('--accent-rgb', hexToRgbString(theme.accent));
+  root.style.setProperty('--highlight-rgb', hexToRgbString(theme.highlight));
+
+  document.body.classList.toggle('is-large-font', Boolean(largeFont));
+}
+
+function hexToRgbString(hex) {
+  const clean = String(hex || '').replace('#', '');
+  if (clean.length !== 6) return '11, 18, 36';
+  const r = parseInt(clean.slice(0, 2), 16);
+  const g = parseInt(clean.slice(2, 4), 16);
+  const b = parseInt(clean.slice(4, 6), 16);
+  if ([r, g, b].some(Number.isNaN)) return '11, 18, 36';
+  return `${r}, ${g}, ${b}`;
+}
+
+export function formatTemplate(template, vars = {}, fallback = '') {
+  const raw = typeof template === 'string' ? template : '';
+  if (raw.includes('{to}') && !vars.to) return fallback || raw.replace('{to}', '').trim();
+  if (raw.includes('{partner}') && !vars.partner) return fallback || raw.replace('{partner}', '').trim();
+  return raw
+    .replace(/\{to\}/g, vars.to || '')
+    .replace(/\{from\}/g, vars.from || '')
+    .replace(/\{partner\}/g, vars.partner || '')
+    .replace(/[\u2013\u2014]/g, '-')
+    .trim();
+}
+
+export function getSceneCopy(scene, config) {
+  const override = config.preset?.scene_overrides?.[scene.scene_id] || {};
+  const vars = {
+    to: config.to,
+    from: config.from,
+    partner: config.partner,
+  };
+  const headline = override.headline
+    ? formatTemplate(override.headline, vars, scene.headline)
+    : scene.headline;
+  const body = override.body
+    ? formatTemplate(override.body, vars, scene.body)
+    : scene.body;
+  return {
+    title: sanitizeText(scene.title, 80),
+    headline: sanitizeText(headline, 120),
+    body: sanitizeText(body, 280),
+  };
+}
+
+export function buildShareUrl(state) {
+  const url = new URL(window.location.href);
+  url.search = '';
+  const map = {
+    to: sanitizeText(state.to || '', 60),
+    from: sanitizeText(state.from || '', 60),
+    partner: sanitizeText(state.partner || '', 60),
+    role: ALLOWED_ROLES.includes(state.role) ? state.role : 'family',
+    wishes: Array.isArray(state.wishes)
+      ? state.wishes.filter((w) => ALLOWED_WISHES.includes(w)).join(',')
+      : '',
+    interact: ALLOWED_INTERACT.includes(state.interact) ? state.interact : '',
+    sound: state.sound === 'off' ? 'off' : '',
+    theme: ALLOWED_THEMES.includes(state.theme) ? state.theme : '',
+    msg: sanitizeText(state.msg || '', MAX_MSG_LEN),
+    autoplay: state.autoplay === 'on' ? 'on' : '',
+  };
+  Object.entries(map).forEach(([k, v]) => {
+    if (v) url.searchParams.set(k, v);
+  });
+  return url.toString();
+}

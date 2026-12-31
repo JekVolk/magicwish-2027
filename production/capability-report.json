@@ -1,0 +1,72 @@
+{
+  "schema_version": "1.0",
+  "project": "MagicWish 2027",
+  "phase": "phase_0_capability_audit",
+  "verified_environment": {
+    "os": "Windows",
+    "cpu": "12th Gen Intel Core i5-12450H",
+    "ram_gb": 15.7,
+    "gpu": {
+      "name": "Intel(R) UHD Graphics",
+      "nvidia_cuda_available": false
+    },
+    "disk_free_gb": 48.1
+  },
+  "runtimes_and_tools": {
+    "python": {
+      "version": "3.11.4",
+      "packages_available": [
+        "PIL",
+        "cv2",
+        "numpy",
+        "scipy",
+        "soundfile",
+        "playwright",
+        "google.genai"
+      ],
+      "packages_missing": [
+        "rembg"
+      ]
+    },
+    "node": {
+      "version": "v24.13.0"
+    },
+    "ffmpeg": {
+      "version": "8.1"
+    },
+    "wsl": {
+      "distro": "Ubuntu-22.04",
+      "status": "available",
+      "intended_use": "google-colab-cli"
+    }
+  },
+  "credentials_and_generation": {
+    "gemini_api_key_in_env": false,
+    "image_generation_path": "native image-generator (Nano Banana) subagent",
+    "api_keys_shipped_in_bundle": false
+  },
+  "audio_models_evaluated": [
+    {
+      "model_id": "ACE-Music/ACE-Music-V1-Flash",
+      "code_license": "Apache 2.0",
+      "weights_license": "Community License",
+      "estimated_vram_gb": "8-13",
+      "local_execution_feasible": false,
+      "recommended_execution": "Colab GPU via WSL Ubuntu-22.04 and google-colab-cli"
+    },
+    {
+      "model_id": "ACE-Music/ACE-Step-1.5",
+      "code_license": "MIT/Apache 2.0",
+      "weights_license": "MIT/Apache 2.0",
+      "estimated_vram_gb": "<4 (base/turbo)",
+      "local_execution_feasible": false,
+      "notes": "No NVIDIA GPU locally; use Colab GPU for generation and export compressed assets via FFmpeg 8.1"
+    }
+  ],
+  "pipeline_implications": {
+    "visual_layers": "Use native image-generator (Nano Banana) subagent for 4K RGBA foreground cutouts instead of local rembg, then verify alpha/edges with Node/Python (PIL, cv2, numpy).",
+    "music_and_audio": "Generate instrumental leitmotif stems off-machine on Colab GPU, then master/encode with FFmpeg 8.1 and soundfile/scipy.",
+    "qa_automation": "Run Playwright Chromium captures and pixel-contrast checks locally via Node v24.13.0 and Python playwright.",
+    "privacy_guarantee": "Voice wish recording stays strictly local in the browser via Web Audio API and IndexedDB with zero server upload."
+  }
+}

@@ -1,0 +1,447 @@
+{
+  "schema_version": "1.0",
+  "project": "MagicWish 2027",
+  "locale": "uk",
+  "query_params": {
+    "to": {
+      "type": "string",
+      "default": "",
+      "description": "Ім'я отримувача або родини для персоналізації привітання."
+    },
+    "from": {
+      "type": "string",
+      "default": "",
+      "description": "Ім'я відправника привітання."
+    },
+    "partner": {
+      "type": "string",
+      "default": "",
+      "description": "Ім'я коханої людини для романтичного пресету couples."
+    },
+    "role": {
+      "type": "enum",
+      "default": "family",
+      "allowed": [
+        "family",
+        "grandparents",
+        "kids",
+        "dev",
+        "gamer",
+        "couples",
+        "love"
+      ],
+      "description": "Аудиторний пресет, що налаштовує тексти, темп та рівень інтерактиву."
+    },
+    "wishes": {
+      "type": "csv_enum",
+      "default": "peace,health,money,love",
+      "allowed": [
+        "peace",
+        "health",
+        "money",
+        "love",
+        "career",
+        "travel"
+      ],
+      "description": "Список карток побажань через кому."
+    },
+    "interact": {
+      "type": "enum",
+      "default": "balanced",
+      "allowed": [
+        "min",
+        "balanced",
+        "max"
+      ],
+      "description": "Кількість інтерактивних елементів на сценах."
+    },
+    "sound": {
+      "type": "enum",
+      "default": "on",
+      "allowed": [
+        "on",
+        "off"
+      ],
+      "description": "Початковий стан фонової музики та звукових ефектів."
+    },
+    "theme": {
+      "type": "enum",
+      "default": "midnight-gold",
+      "allowed": [
+        "midnight-gold",
+        "emerald-frost",
+        "crimson-hearth"
+      ],
+      "description": "Візуальна кольорова палітра сцени та інтерфейсу."
+    },
+    "msg": {
+      "type": "string",
+      "default": "",
+      "description": "Власне коротке текстове побажання у фінальній листівці."
+    },
+    "autoplay": {
+      "type": "enum",
+      "default": "off",
+      "allowed": [
+        "on",
+        "off"
+      ],
+      "description": "Автоматичне плавне гортання історії за таймінгом сцен."
+    }
+  },
+  "themes": {
+    "midnight-gold": {
+      "label": "Північне золото",
+      "bg_canvas": "#0b1224",
+      "bg_surface": "#131e38",
+      "text_primary": "#d7e3f4",
+      "text_muted": "#9cb1d1",
+      "accent": "#f5b841",
+      "accent_ink": "#0b1224",
+      "secondary": "#1a4331",
+      "highlight": "#c94038"
+    },
+    "emerald-frost": {
+      "label": "Смарагдовий іній",
+      "bg_canvas": "#0a1d19",
+      "bg_surface": "#122d26",
+      "text_primary": "#dcecf0",
+      "text_muted": "#9cc0ba",
+      "accent": "#7fd8be",
+      "accent_ink": "#0a1d19",
+      "secondary": "#14352a",
+      "highlight": "#f0c45e"
+    },
+    "crimson-hearth": {
+      "label": "Тепле вогнище",
+      "bg_canvas": "#1c0d12",
+      "bg_surface": "#2b161d",
+      "text_primary": "#f0e2da",
+      "text_muted": "#c9aba3",
+      "accent": "#f2b14a",
+      "accent_ink": "#1c0d12",
+      "secondary": "#381822",
+      "highlight": "#c94038"
+    }
+  },
+  "presets": {
+    "family": {
+      "id": "family",
+      "label": "Сімейний",
+      "interact": "balanced",
+      "large_font": false,
+      "pace_multiplier": 1.0,
+      "show_next_scene_btn": false,
+      "default_theme": "midnight-gold",
+      "default_wishes": [
+        "peace",
+        "health",
+        "money",
+        "love"
+      ],
+      "enabled_interactions": [
+        "mix_olivier_salad",
+        "pet_the_dog",
+        "toast_champagne_glasses",
+        "pop_gift_box",
+        "decorate_tree",
+        "launch_firework_tap",
+        "record_local_voice_wish"
+      ],
+      "greeting_title": "З Новим 2027 роком, {to}!",
+      "greeting_fallback": "З Новим 2027 роком, рідні!",
+      "greeting_body": "Нехай у вашому домі завжди буде світло, сміх за святковим столом, міцне здоров'я, щедрий достаток і велике мирне небо над головою.",
+      "scene_overrides": {
+        "holiday_table": {
+          "headline": "Збираємо всю родину за теплим столом",
+          "body": "Нарізаємо улюблене олів'є, чистимо мандарини та піднімаємо келихи за мир і тепло в кожному домі."
+        }
+      }
+    },
+    "grandparents": {
+      "id": "grandparents",
+      "label": "Для дідусів і бабусь",
+      "interact": "min",
+      "large_font": true,
+      "pace_multiplier": 1.35,
+      "show_next_scene_btn": true,
+      "default_theme": "crimson-hearth",
+      "default_wishes": [
+        "peace",
+        "health",
+        "love",
+        "money"
+      ],
+      "enabled_interactions": [
+        "light_table_candle",
+        "record_local_voice_wish",
+        "reveal_gift_card"
+      ],
+      "greeting_title": "Теплого і світлого 2027 року, {to}!",
+      "greeting_fallback": "Теплого і світлого 2027 року, дорогі дідусі й бабусі!",
+      "greeting_body": "Дякуємо за вашу доброту, турботу і затишний дім. Бажаємо міцного здоров'я на довгі роки, спокійних мирних ранків, достатку та частих радісних зустрічей з онуками.",
+      "scene_overrides": {
+        "festive_yard": {
+          "headline": "Затишний двір сповнений дитячого сміху",
+          "body": "Ялинка сяє теплими вогнями, сніг іскриться, а поруч завжди звучать голоси онуків і найрідніших людей."
+        },
+        "holiday_table": {
+          "headline": "Дякуємо за тепло вашого дому",
+          "body": "Хай за вашим столом завжди панує радість, здоров'я, добрий настрій і мирний спокій кожного дня."
+        }
+      }
+    },
+    "kids": {
+      "id": "kids",
+      "label": "Для дітей",
+      "interact": "max",
+      "large_font": false,
+      "pace_multiplier": 0.9,
+      "show_next_scene_btn": true,
+      "default_theme": "emerald-frost",
+      "default_wishes": [
+        "health",
+        "love",
+        "travel",
+        "peace"
+      ],
+      "enabled_interactions": [
+        "throw_snowball",
+        "sled_ride",
+        "pet_the_dog",
+        "decorate_tree",
+        "pop_gift_box",
+        "launch_firework_tap",
+        "mix_olivier_salad",
+        "record_local_voice_wish"
+      ],
+      "greeting_title": "Чарівного 2027 року, {to}!",
+      "greeting_fallback": "Чарівного 2027 року, маленький друже!",
+      "greeting_body": "Нехай під ялинкою чекають круті подарунки, у дворі вистачає снігу для веселих санчат, а кожен день нового року дарує пригоди, сміх і світлі мрії.",
+      "scene_overrides": {
+        "festive_yard": {
+          "headline": "Лови сніжки і мчи на санчатах",
+          "body": "Погладь веселого песика, прикрась ялинку яскравими кульками і відкрий усі подарунки під гірляндами."
+        },
+        "finale_2027": {
+          "headline": "Запалюй святкові салюти у 2027 році",
+          "body": "Тикай по небу, відкривай подарункову коробку і нехай усі найкрутіші бажання збуваються."
+        }
+      }
+    },
+    "dev": {
+      "id": "dev",
+      "label": "Для програмістів",
+      "interact": "min",
+      "large_font": false,
+      "pace_multiplier": 0.95,
+      "show_next_scene_btn": false,
+      "default_theme": "midnight-gold",
+      "default_wishes": [
+        "money",
+        "career",
+        "health",
+        "travel"
+      ],
+      "enabled_interactions": [
+        "launch_firework_tap",
+        "toast_champagne_glasses",
+        "reveal_gift_card",
+        "record_local_voice_wish"
+      ],
+      "greeting_title": "Зеленого 2027 року, {to}!",
+      "greeting_fallback": "Зеленого 2027 року, колего!",
+      "greeting_body": "Бажаємо зеленого CI з першого пушу, нуль прод-інцидентів о третій ночі, щедрої зарплати в USD або EUR, чистої архітектури та справжньої відпустки без Slack і Teams.",
+      "scene_overrides": {
+        "rebirth_city": {
+          "headline": "Стабільний аптайм і світлий горизонт",
+          "body": "Хай сервіси не падають, міграції проходять гладко, а в робочих задачах завжди вистачає сенсу і задоволення."
+        },
+        "holiday_table": {
+          "headline": "Час закрити ноутбук і підняти келих",
+          "body": "Сьогодні жодних мітингів у Teams і сповіщень у Slack: тільки тепле світло, олів'є, мандарини і чиста голова."
+        }
+      }
+    },
+    "gamer": {
+      "id": "gamer",
+      "label": "Для геймерів",
+      "interact": "balanced",
+      "large_font": false,
+      "pace_multiplier": 0.92,
+      "show_next_scene_btn": false,
+      "default_theme": "emerald-frost",
+      "default_wishes": [
+        "money",
+        "career",
+        "health",
+        "travel"
+      ],
+      "enabled_interactions": [
+        "launch_firework_tap",
+        "pop_gift_box",
+        "throw_snowball",
+        "reveal_gift_card",
+        "record_local_voice_wish"
+      ],
+      "greeting_title": "Ідеального сезону 2027, {to}!",
+      "greeting_fallback": "Ідеального сезону 2027, чемпіоне!",
+      "greeting_body": "Нехай у житті буде стабільні 240 FPS, мінімальний пінг, нуль токсичних тіммейтів, легендарний лут щотижня і швидка ачівка за найяскравіший салют.",
+      "scene_overrides": {
+        "festive_yard": {
+          "headline": "Час вибити святковий лут під ялинкою",
+          "body": "Кидай сніжки на точність, забирай подарунки та активуй бонусний салют у нічному небі."
+        },
+        "finale_2027": {
+          "headline": "Ачівка відкрита: яскравий 2027 рік",
+          "body": "Нехай кожна твоя катка і кожна реальна мета приносять легку перемогу, гроші, драйв і мирне світло."
+        }
+      }
+    },
+    "couples": {
+      "id": "couples",
+      "label": "Для парочок",
+      "interact": "balanced",
+      "large_font": false,
+      "pace_multiplier": 1.1,
+      "show_next_scene_btn": false,
+      "default_theme": "crimson-hearth",
+      "default_wishes": [
+        "love",
+        "peace",
+        "travel",
+        "health"
+      ],
+      "enabled_interactions": [
+        "toast_champagne_glasses",
+        "release_wish_lantern",
+        "light_table_candle",
+        "record_local_voice_wish",
+        "reveal_gift_card"
+      ],
+      "greeting_title": "Щасливого 2027 року для {to} і {partner}!",
+      "greeting_fallback": "Щасливого 2027 року для вас двох!",
+      "greeting_body": "Нехай у вашому житті буде більше теплих вечорів, спільних подорожей, ніжних обіймів і мрій, які ви здійснюєте разом під мирним сяючим небом.",
+      "scene_overrides": {
+        "holiday_table": {
+          "headline": "Келихи шампанського для {to} і {partner}",
+          "body": "Чокніться келихами біля морозного вікна і збережіть тепло цього вечора на цілий щасливий рік."
+        },
+        "wish_sky": {
+          "headline": "Відпустіть спільний ліхтарик у зорі",
+          "body": "Одне світле бажання на двох завжди світить яскравіше за будь-які феєрверки."
+        }
+      }
+    },
+    "love": {
+      "id": "love",
+      "label": "Для тих, хто шукає любов",
+      "interact": "balanced",
+      "large_font": false,
+      "pace_multiplier": 1.05,
+      "show_next_scene_btn": false,
+      "default_theme": "crimson-hearth",
+      "default_wishes": [
+        "love",
+        "health",
+        "travel",
+        "money"
+      ],
+      "enabled_interactions": [
+        "release_wish_lantern",
+        "select_wish_star",
+        "toast_champagne_glasses",
+        "record_local_voice_wish",
+        "reveal_gift_card"
+      ],
+      "greeting_title": "Світлої любові у 2027 році, {to}!",
+      "greeting_fallback": "Світлої любові у 2027 році!",
+      "greeting_body": "Нехай 2027 рік подарує зустріч із твоєю людиною: тією, з ким легко сміятися, тепло мовчати і будувати спільні яскраві плани під мирним небом.",
+      "scene_overrides": {
+        "wish_sky": {
+          "headline": "Твоя зірка вже веде назустріч коханню",
+          "body": "Запусти золотий ліхтарик із вірою у взаємне почуття та щиру близькість у новому році."
+        },
+        "finale_2027": {
+          "headline": "Відкрий серце для теплих зустрічей",
+          "body": "У 2027 році нехай поруч з'явиться людина, яка стане твоїм домом, підтримкою і великою радістю."
+        }
+      }
+    }
+  },
+  "wish_blocks": {
+    "peace": {
+      "id": "peace",
+      "title": "Мирного неба і світла",
+      "message": "Хай кожен ранок приносить добрі новини, спокій у домі та яскраве мирне небо над Україною."
+    },
+    "health": {
+      "id": "health",
+      "title": "Міцного здоров'я і сил",
+      "message": "Багато енергії, доброго сну, бадьорості щодня і міцного здоров'я тобі та всім близьким."
+    },
+    "money": {
+      "id": "money",
+      "title": "Щедрого достатку",
+      "message": "Хай прибутки ростуть легко, фінансові подушки міцніють, а грошей вистачає і на мрії, і на приємні сюрпризи."
+    },
+    "love": {
+      "id": "love",
+      "title": "Великого теплого кохання",
+      "message": "Взаємності, підтримки, щирих обіймів і поруч людей, з якими кожен день стає світлішим."
+    },
+    "career": {
+      "id": "career",
+      "title": "Зростання і крутих перемог",
+      "message": "Цікавих проєктів, визнання твого таланту, сміливих ідей і гідної винагороди за кожен результат."
+    },
+    "travel": {
+      "id": "travel",
+      "title": "Яскравих подорожей",
+      "message": "Нових маршрутів, улюблених гір, морських світанків, легких перельотів і незабутніх фото на пам'ять."
+    }
+  },
+  "ui_labels": {
+    "brand_wordmark": "MagicWish 2027",
+    "nav_builder_btn": "Створити листівку",
+    "nav_settings_btn": "Налаштування",
+    "next_scene_btn": "Наступна сцена",
+    "prev_scene_btn": "Назад",
+    "replay_btn": "Почати спочатку",
+    "sound_on": "Звук увімкнено",
+    "sound_off": "Звук вимкнено",
+    "autoplay_on": "Автопоказ увімкнено",
+    "autoplay_off": "Автопоказ вимкнено",
+    "theme_label": "Тема оформлення",
+    "preset_label": "Для кого привітання",
+    "interact_label": "Рівень інтерактиву",
+    "interact_options": {
+      "min": "Спокійний",
+      "balanced": "Збалансований",
+      "max": "Максимум ігор"
+    },
+    "builder_title": "Збери власне привітання",
+    "builder_to_label": "Кому",
+    "builder_to_placeholder": "Наприклад: Оленко або родина Коваленків",
+    "builder_from_label": "Від кого",
+    "builder_from_placeholder": "Твоє ім'я",
+    "builder_partner_label": "Ім'я партнера",
+    "builder_partner_placeholder": "Для пресету Для парочок",
+    "builder_msg_label": "Особисте повідомлення",
+    "builder_msg_placeholder": "Додай кілька теплих слів від себе",
+    "builder_wishes_label": "Побажання у фінальній листівці",
+    "builder_copy_btn": "Скопіювати посилання",
+    "builder_copied_msg": "Посилання скопійовано. Можна надсилати близьким.",
+    "builder_preview_btn": "Відкрити привітання",
+    "gift_reveal_btn": "Відкрити подарунок",
+    "gift_from_prefix": "З теплом від",
+    "voice_wish_title": "Голосове побажання",
+    "voice_wish_record_btn": "Записати побажання",
+    "voice_wish_stop_btn": "Зупинити запис",
+    "voice_wish_play_btn": "Прослухати запис",
+    "voice_wish_delete_btn": "Видалити",
+    "voice_wish_saved_msg": "Побажання збережено на цьому пристрої.",
+    "voice_wish_privacy_note": "Запис обробляється і зберігається локально у браузері через Web Audio та IndexedDB. Він нікуди не завантажується.",
+    "close_btn": "Закрити"
+  }
+}
