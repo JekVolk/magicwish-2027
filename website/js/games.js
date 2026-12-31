@@ -408,19 +408,25 @@ export class InteractiveController {
         this.champagnePopped = true;
         champagneBtn.classList.add('is-popped');
         this.audio.playSfx('champagne_pop');
-        this.vfx.spawnBubbles(rect.left + rect.width * 0.5, rect.top + rect.height * 0.16, 40);
-        this.showToast('Корок злетів у повітря. Натисни ще раз, щоб цокнутися келихами.');
+        const neckX = rect.left + rect.width * 0.21;
+        const neckY = rect.top + rect.height * 0.04;
+        this.vfx.spawnBubbles(neckX, neckY, 44);
+        this.vfx.spawnSparkBurst(neckX, neckY, '#ffe6a2', 18);
+        if (champagneToastBtn) champagneToastBtn.textContent = 'Цокнутися келихами';
+        this.showToast('Корок злетів у повітря! Натисни ще раз, щоб цокнутися келихами.');
       } else {
         champagneBtn.classList.remove('is-clinking');
         void champagneBtn.offsetWidth;
         champagneBtn.classList.add('is-clinking');
         this.audio.playSfx('glass_clink');
-        this.vfx.spawnSparkBurst(rect.left + rect.width * 0.5, rect.top + rect.height * 0.36, '#ffe194', 24);
-        this.vfx.spawnBubbles(rect.left + rect.width * 0.5, rect.top + rect.height * 0.36, 22);
+        const rimX = rect.left + rect.width * 0.72;
+        const rimY = rect.top + rect.height * 0.38;
+        this.vfx.spawnSparkBurst(rimX, rimY, '#ffe49c', 28);
+        this.vfx.spawnBubbles(rimX, rimY, 26);
         const toastLine =
           this.config?.role === 'couples' && this.config.to && this.config.partner
             ? `За тепло і кохання ${this.config.to} та ${this.config.partner} у 2027 році.`
-            : 'За мирний, світлий і щасливий 2027 рік.';
+            : 'За мирний, світлий і щасливий 2027 рік!';
         this.showToast(toastLine);
         this.awardAchievement('toast_2027', 'Святковий тост');
       }

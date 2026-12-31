@@ -9,8 +9,19 @@ import {
   ALLOWED_INTERACT,
   ALLOWED_THEMES,
   buildShareUrl,
+  formatTemplate,
   sanitizeText,
 } from './presets.js';
+
+const ROLE_HINTS = {
+  family: 'Тепло і затишок',
+  grandparents: 'Великий шрифт',
+  kids: 'Макс. ігор',
+  dev: 'Без мітингів',
+  gamer: '240 FPS і лут',
+  couples: 'Для двох',
+  love: 'Зустріч року',
+};
 import { saveDraft } from './storage.js';
 import { PhotoEditor } from './photo-editor.js';
 
@@ -47,7 +58,15 @@ export class GreetingBuilder {
     this.partnerInput = this.dialog.querySelector('#b-partner');
     this.partnerWrap = this.dialog.querySelector('#b-partner-wrap');
     this.roleSelect = this.dialog.querySelector('#b-role');
+    this.roleCardsWrap = this.dialog.querySelector('#b-role-cards');
     this.themeSelect = this.dialog.querySelector('#b-theme');
+    this.themeSwatchesWrap = this.dialog.querySelector('#b-theme-swatches');
+    this.livePreview = this.dialog.querySelector('#b-live-preview');
+    this.lpBadge = this.dialog.querySelector('#blp-badge');
+    this.lpThemeName = this.dialog.querySelector('#blp-theme-name');
+    this.lpTitle = this.dialog.querySelector('#blp-title');
+    this.lpDesc = this.dialog.querySelector('#blp-desc');
+    this.lpWishes = this.dialog.querySelector('#blp-wishes');
     this.interactSelect = this.dialog.querySelector('#b-interact');
     this.soundCheckbox = this.dialog.querySelector('#b-sound');
     this.autoplayCheckbox = this.dialog.querySelector('#b-autoplay');
@@ -61,8 +80,10 @@ export class GreetingBuilder {
     this.smsBtn = this.dialog.querySelector('#b-sms-share');
     this.photoMount = this.dialog.querySelector('#b-photo-editor');
 
-    // Populate selects dynamically from presets.json
+    // Populate visual Role Preview Cards + hidden select for sync
     this.roleSelect.textContent = '';
+    this.roleCardBtns = new Map();
+    if (this.roleCardsWrap) this.roleCardsWrap.textContent = '';
     ALLOWED_ROLES.forEach((id) => {
       const p = this.presetsData.presets[id];
       if (!p) return;
@@ -70,9 +91,39 @@ export class GreetingBuilder {
       opt.value = id;
       opt.textContent = p.label;
       this.roleSelect.appendChild(opt);
+
+      if (this.roleCardsWrap) {
+        const th = this.presetsData.themes[p.default_theme] || this.presetsData.themes['midnight-gold'];
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'role-card';
+        btn.dataset.role = id;
+        btn.setAttribute('aria-pressed', id === this.state.role ? 'true' : 'false');
+        const dot = document.createElement('span');
+        dot.className = 'role-card-dot';
+        dot.style.background = `linear-gradient(90deg, ${th?.accent || '#f2b95c'}, ${th?.highlight || '#e0913a'})`;
+        const title = document.createElement('span');
+        title.className = 'role-card-title';
+        title.textContent = p.label;
+        const hint = document.createElement('span');
+        hint.className = 'role-card-hint';
+        hint.textContent = ROLE_HINTS[id] || '';
+        btn.appendChild(dot);
+        btn.appendChild(title);
+        btn.appendChild(hint);
+        btn.addEventListener('click', () => {
+          this.roleSelect.value = id;
+          this.roleSelect.dispatchEvent(new Event('change'));
+        });
+        this.roleCardsWrap.appendChild(btn);
+        this.roleCardBtns.set(id, btn);
+      }
     });
 
+    // Populate visual Theme Swatch Pills + hidden select for sync
     this.themeSelect.textContent = '';
+    this.themeSwatchBtns = new Map();
+    if (this.themeSwatchesWrap) this.themeSwatchesWrap.textContent = '';
     ALLOWED_THEMES.forEach((id) => {
       const t = this.presetsData.themes[id];
       if (!t) return;
@@ -80,6 +131,27 @@ export class GreetingBuilder {
       opt.value = id;
       opt.textContent = t.label;
       this.themeSelect.appendChild(opt);
+
+      if (this.themeSwatchesWrap) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'theme-swatch';
+        btn.dataset.theme = id;
+        btn.setAttribute('aria-pressed', id === this.state.theme ? 'true' : 'false');
+        const dot = document.createElement('span');
+        dot.className = 'theme-swatch-dot';
+        dot.style.background = `linear-gradient(135deg, ${t.bg_canvas} 35%, ${t.accent} 100%)`;
+        const lbl = document.createElement('span');
+        lbl.textContent = t.label;
+        btn.appendChild(dot);
+        btn.appendChild(lbl);
+        btn.addEventListener('click', () => {
+          this.themeSelect.value = id;
+          this.themeSelect.dispatchEvent(new Event('change'));
+        });
+        this.themeSwatchesWrap.appendChild(btn);
+        this.themeSwatchBtns.set(id, btn);
+      }
     });
 
     this.interactSelect.textContent = '';
@@ -184,6 +256,12 @@ export class GreetingBuilder {
     this.wishBoxes.forEach((cb, id) => {
       cb.checked = this.state.wishes.includes(id);
     });
+    this.roleCardBtns?.forEach((btn, id) => {
+      btn.setAttribute('aria-pressed', id === this.state.role ? 'true' : 'false');
+    });
+    this.themeSwatchBtns?.forEach((btn, id) => {
+      btn.setAttribute('aria-pressed', id === this.state.theme ? 'true' : 'false');
+    });
   }
 
   readFromInputs() {
@@ -202,9 +280,62 @@ export class GreetingBuilder {
     });
     this.state.wishes = chosen.length > 0 ? chosen : ['peace'];
     this.partnerWrap.hidden = this.state.role !== 'couples';
+    this.roleCardBtns?.forEach((btn, id) => {
+      btn.setAttribute('aria-pressed', id === this.state.role ? 'true' : 'false');
+    });
+    this.themeSwatchBtns?.forEach((btn, id) => {
+      btn.setAttribute('aria-pressed', id === this.state.theme ? 'true' : 'false');
+    });
+  }
+
+  updateLivePreview() {
+    if (!this.livePreview) return;
+    const preset = this.presetsData.presets[this.state.role] || this.presetsData.presets.family;
+    const theme = this.presetsData.themes[this.state.theme] || this.presetsData.themes['midnight-gold'];
+    const isLight = this.state.theme === 'frost-day';
+
+    this.livePreview.style.background = isLight
+      ? `linear-gradient(135deg, ${theme.bg_surface} 0%, ${theme.secondary} 100%)`
+      : `linear-gradient(135deg, ${theme.bg_canvas} 0%, ${theme.secondary} 100%)`;
+    this.livePreview.style.borderColor = theme.accent;
+    this.livePreview.style.color = isLight ? '#162e45' : '#f6ebda';
+
+    if (this.lpBadge) {
+      this.lpBadge.textContent = preset.label;
+      this.lpBadge.style.color = isLight ? '#8a4a10' : '#ffe3a3';
+      this.lpBadge.style.borderColor = theme.accent;
+      this.lpBadge.style.background = isLight ? 'rgba(212, 130, 42, 0.16)' : 'rgba(255, 220, 148, 0.18)';
+    }
+    if (this.lpThemeName) this.lpThemeName.textContent = theme.label;
+    if (this.lpTitle) {
+      this.lpTitle.textContent = formatTemplate(
+        preset.greeting_title,
+        { to: this.state.to, partner: this.state.partner },
+        preset.greeting_fallback
+      );
+    }
+    if (this.lpDesc) {
+      this.lpDesc.textContent = this.state.msg || preset.greeting_body || '';
+    }
+    if (this.lpWishes) {
+      this.lpWishes.textContent = '';
+      (this.state.wishes || []).slice(0, 4).forEach((wid) => {
+        const wb = this.presetsData.wish_blocks[wid];
+        if (!wb) return;
+        const chip = document.createElement('span');
+        chip.className = 'blp-wish-pill';
+        chip.textContent = wb.title.split(' ')[0];
+        if (isLight) {
+          chip.style.background = 'rgba(22, 46, 69, 0.08)';
+          chip.style.borderColor = 'rgba(22, 46, 69, 0.18)';
+        }
+        this.lpWishes.appendChild(chip);
+      });
+    }
   }
 
   updateLink() {
+    this.updateLivePreview();
     const url = buildShareUrl(this.state);
     this.urlPreview.value = url;
     const greetingText = this.state.to

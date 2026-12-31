@@ -41,7 +41,7 @@
   <link rel="preload" as="image" href="assets/layers/s1-scene.webp" fetchpriority="high">
   <link rel="preload" as="image" href="assets/layers/prop-pine-frame.webp" fetchpriority="high">
   <style>html,body{margin:0;background:#07162b}#stage-loader{position:fixed;inset:0;z-index:900;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#07162b;color:#f5ead7}</style>
-  <link rel="stylesheet" href="css/styles.css?v=12">
+  <link rel="stylesheet" href="css/styles.css?v=13">
 
   <!-- Structured Data (JSON-LD) -->
   <script type="application/ld+json">
@@ -344,16 +344,16 @@
       <div class="candle-halo" style="left: 5%; bottom: 26%;"></div>
       <div class="candle-halo" style="right: 5%; bottom: 26%;"></div>
 
-      <!-- Tangerine aroma hotspots -->
-      <button type="button" class="tangerine-hotspot" data-interaction="peel_tangerine" style="left: 11%; bottom: 13%;" aria-label="Почистити мандарин"></button>
-      <button type="button" class="tangerine-hotspot" data-interaction="peel_tangerine" style="right: 11%; bottom: 13%;" aria-label="Почистити мандарин"></button>
+      <!-- Tangerine aroma hotspots matched to real painted tangerines -->
+      <button type="button" class="tangerine-hotspot" data-interaction="peel_tangerine" style="left: 53%; bottom: 26%;" aria-label="Почистити мандарин"></button>
+      <button type="button" class="tangerine-hotspot" data-interaction="peel_tangerine" style="left: 62%; bottom: 30%;" aria-label="Почистити мандарин"></button>
 
       <div class="scene-copy copy-center-window">
         <h2 class="scene-headline">Де олівʼє, там і справжнє свято</h2>
         <p class="scene-body">Відкривай шампанське, чокаємося за мир і чистимо мандаринки!</p>
         <div class="copy-actions">
           <button type="button" id="btn-toast-champagne" class="btn-primary" data-interaction="toast_champagne_glasses">
-            Підняти келихи
+            Відкрити шампанське
           </button>
           <button type="button" id="btn-toggle-candles" class="btn-secondary" data-interaction="light_table_candle" aria-pressed="true">
             Приглушити свічки
@@ -361,12 +361,10 @@
         </div>
       </div>
 
-      <!-- Real split RGBA Champagne Bottle + Flutes -->
+      <!-- Invisible clickable hotspot aligned exactly to the painted bottle & two flutes -->
       <button type="button" id="champagne-stage" class="champagne-stage" data-interaction="toast_champagne_glasses" aria-label="Відкрити шампанське і цокнутися келихами">
         <span class="champagne-cork" aria-hidden="true"></span>
-        <img class="flute-left" src="assets/layers/prop-flute-left.webp" alt="">
-        <img class="champagne-bottle" src="assets/layers/prop-champagne-bottle.webp" alt="Пляшка святкового шампанського">
-        <img class="flute-right" src="assets/layers/prop-flute-right.webp" alt="">
+        <span class="toast-clink-ring" aria-hidden="true"></span>
       </button>
 
       <!-- Olivier Salad Bowl Mini-Game -->
@@ -529,7 +527,6 @@
       <button type="button" id="btn-autoplay-toggle" class="dock-btn" aria-pressed="false" hidden>
         Автопоказ
       </button>
-      <span id="scene-indicator-name" class="scene-indicator-name">Остання ніч року</span>
       <span id="scene-counter" class="scene-counter" aria-label="Номер сцени">1 / 7</span>
     </div>
     <div class="dock-group">
@@ -541,19 +538,35 @@
   <!-- Polite toast notifications -->
   <div id="game-toast" class="game-toast" role="status" aria-live="polite"></div>
 
-  <!-- Dialog 1: Greeting Builder & Local Photo Editor -->
+  <!-- Dialog 1: Simplified Greeting Builder with Live Type Previews -->
   <dialog id="builder-dialog" class="mw-dialog" aria-labelledby="builder-heading">
     <div class="dialog-inner">
       <div class="dialog-head">
-        <h2 id="builder-heading">Збери власне привітання</h2>
+        <h2 id="builder-heading">Створити листівку</h2>
         <button type="button" class="btn-secondary btn-compact" data-close-dialog>Закрити</button>
       </div>
       <div class="dialog-body">
         <form id="builder-form" class="field-group" onsubmit="return false;">
+          <div id="b-live-preview" class="builder-live-preview" aria-live="polite">
+            <div class="blp-top">
+              <span id="blp-badge" class="blp-badge">Сімейний</span>
+              <span id="blp-theme-name" class="blp-theme-name">Морозне небо</span>
+            </div>
+            <p id="blp-title" class="blp-title">З Новим 2027 роком!</p>
+            <p id="blp-desc" class="blp-desc"></p>
+            <div id="blp-wishes" class="blp-wishes"></div>
+          </div>
+
+          <div class="field-group">
+            <label>Для кого (обери тип)</label>
+            <div id="b-role-cards" class="role-preview-grid" role="group" aria-label="Тип привітання"></div>
+            <select id="b-role" class="text-input" hidden aria-hidden="true"></select>
+          </div>
+
           <div class="form-grid">
             <div class="field-group">
               <label for="b-to">Кому</label>
-              <input id="b-to" class="text-input" type="text" placeholder="Наприклад: Оленко або родина Коваленків">
+              <input id="b-to" class="text-input" type="text" placeholder="Оленко або родина">
             </div>
             <div class="field-group">
               <label for="b-from">Від кого</label>
@@ -561,57 +574,58 @@
             </div>
             <div class="field-group" id="b-partner-wrap" hidden>
               <label for="b-partner">Імʼя партнера</label>
-              <input id="b-partner" class="text-input" type="text" placeholder="Для пресету Для парочок">
-            </div>
-            <div class="field-group">
-              <label for="b-role">Для кого привітання</label>
-              <select id="b-role" class="text-input"></select>
-            </div>
-            <div class="field-group">
-              <label for="b-theme">Тема оформлення</label>
-              <select id="b-theme" class="text-input"></select>
-            </div>
-            <div class="field-group">
-              <label for="b-interact">Рівень інтерактиву</label>
-              <select id="b-interact" class="text-input"></select>
+              <input id="b-partner" class="text-input" type="text" placeholder="Для парочок">
             </div>
           </div>
 
           <div class="field-group">
-            <label for="b-msg">Особисте повідомлення</label>
-            <textarea id="b-msg" class="text-area" rows="2" placeholder="Додай кілька теплих слів від себе"></textarea>
-          </div>
-
-          <div class="field-group">
-            <label>Побажання у фінальній листівці</label>
-            <div id="b-wishes" class="check-grid"></div>
-          </div>
-
-          <div class="toggle-row">
-            <label class="check-option">
-              <input type="checkbox" id="b-sound" checked>
-              <span>Звук увімкнено</span>
-            </label>
-            <label class="check-option">
-              <input type="checkbox" id="b-autoplay">
-              <span>Автопоказ</span>
-            </label>
+            <label>Стиль листівки</label>
+            <div id="b-theme-swatches" class="theme-swatch-row" role="group" aria-label="Тема оформлення"></div>
+            <select id="b-theme" class="text-input" hidden aria-hidden="true"></select>
           </div>
 
           <details class="mw-details">
-            <summary>Додати фото у рамці (необовʼязково)</summary>
-            <div id="b-photo-editor"></div>
+            <summary>Ще налаштування (текст, побажання, фото)</summary>
+            <div class="details-stack">
+              <div class="field-group">
+                <label for="b-msg">Особисте повідомлення</label>
+                <textarea id="b-msg" class="text-area" rows="2" placeholder="Додай кілька теплих слів від себе"></textarea>
+              </div>
+
+              <div class="field-group">
+                <label>Побажання у фінальній листівці</label>
+                <div id="b-wishes" class="check-grid"></div>
+              </div>
+
+              <div class="field-group">
+                <label for="b-interact">Рівень інтерактиву</label>
+                <select id="b-interact" class="text-input"></select>
+              </div>
+
+              <div class="toggle-row">
+                <label class="check-option">
+                  <input type="checkbox" id="b-sound" checked>
+                  <span>Звук увімкнено</span>
+                </label>
+                <label class="check-option">
+                  <input type="checkbox" id="b-autoplay">
+                  <span>Автопоказ</span>
+                </label>
+              </div>
+
+              <div id="b-photo-editor"></div>
+
+              <div class="field-group">
+                <label for="b-share-url">Пряме посилання</label>
+                <input id="b-share-url" class="text-input" type="text" readonly>
+              </div>
+            </div>
           </details>
 
-          <div class="field-group">
-            <label for="b-share-url">Готове посилання</label>
-            <input id="b-share-url" class="text-input" type="text" readonly>
-            <p id="b-copy-status" class="field-hint" aria-live="polite"></p>
-          </div>
-
+          <p id="b-copy-status" class="field-hint" aria-live="polite"></p>
           <div class="share-actions">
-            <button type="button" id="b-preview-btn" class="btn-primary">Відкрити привітання</button>
-            <button type="button" id="b-copy-btn" class="btn-secondary">Скопіювати посилання</button>
+            <button type="button" id="b-preview-btn" class="btn-primary">Відкрити</button>
+            <button type="button" id="b-copy-btn" class="btn-secondary">Копіювати</button>
             <a id="b-tg-share" class="btn-secondary" href="https://t.me/share/url" target="_blank" rel="noopener">Telegram</a>
             <a id="b-sms-share" class="btn-secondary" href="sms:">SMS</a>
           </div>
