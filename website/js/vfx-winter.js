@@ -540,6 +540,36 @@ export class WinterVfxEngine {
     const ctx = this.ctx;
     ctx.clearRect(0, 0, this.width, this.height);
 
+    // Volumetric atmospheric light beams & warm window SSS haze (winter-game-realism stage 4)
+    if (!this.reducedMotion && (this.sceneId === 'cover_night' || this.sceneId === 'festive_yard' || this.sceneId === 'finale_2027' || this.sceneId === 'rebirth_city')) {
+      ctx.save();
+      ctx.globalCompositeOperation = 'screen';
+      const beamCount = this.isMobile ? 2 : 3;
+      for (let b = 0; b < beamCount; b++) {
+        const bx = this.width * (0.22 + b * 0.28) + Math.sin(t * 0.32 + b * 2.1) * 44;
+        const bw = this.width * 0.16;
+        const bg = ctx.createLinearGradient(bx, 0, bx - bw * 0.65, this.height * 0.86);
+        bg.addColorStop(0, 'rgba(255, 204, 92, 0.055)');
+        bg.addColorStop(0.5, 'rgba(255, 190, 68, 0.024)');
+        bg.addColorStop(1, 'rgba(255, 190, 68, 0)');
+        ctx.fillStyle = bg;
+        ctx.beginPath();
+        ctx.moveTo(bx - bw * 0.25, 0);
+        ctx.lineTo(bx + bw * 0.35, 0);
+        ctx.lineTo(bx - bw * 0.1, this.height * 0.88);
+        ctx.lineTo(bx - bw * 1.15, this.height * 0.88);
+        ctx.closePath();
+        ctx.fill();
+      }
+      // Subtle warm golden snow-edge subsurface glow near bottom horizon
+      const sss = ctx.createLinearGradient(0, this.height * 0.78, 0, this.height);
+      sss.addColorStop(0, 'rgba(255, 190, 68, 0)');
+      sss.addColorStop(1, 'rgba(255, 178, 62, 0.09)');
+      ctx.fillStyle = sss;
+      ctx.fillRect(0, this.height * 0.78, this.width, this.height * 0.22);
+      ctx.restore();
+    }
+
     // Subtle cool-blue outer vignette & warm sky glow bloom
     if (this.skyGlow > 0.005) {
       const gx = this.skyGlowX * this.width;

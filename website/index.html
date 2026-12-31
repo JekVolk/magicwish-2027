@@ -207,22 +207,70 @@
         <img src="assets/layers/prop-happy-dog.webp" alt="Щасливе цуценя в українському шарфику">
       </button>
       <button type="button" id="prop-snowman-btn" class="prop-snowman-btn" aria-label="Привітати усміхненого сніговика">
-        <svg viewBox="0 0 110 150" aria-hidden="true">
-          <circle cx="55" cy="116" r="28" fill="#e6eef9" stroke="#adc2e2" stroke-width="2"></circle>
-          <circle cx="55" cy="74" r="21" fill="#edf3fc" stroke="#adc2e2" stroke-width="2"></circle>
-          <circle cx="55" cy="40" r="15" fill="#f3f7fd" stroke="#adc2e2" stroke-width="2"></circle>
-          <rect x="40" y="14" width="30" height="16" rx="4" fill="#e03c32"></rect>
-          <rect x="36" y="26" width="38" height="6" rx="3" fill="#ffbe2e"></rect>
-          <circle cx="50" cy="37" r="2.2" fill="#0f1b38"></circle>
-          <circle cx="60" cy="37" r="2.2" fill="#0f1b38"></circle>
-          <polygon points="55,41 68,44 55,47" fill="#f27d24"></polygon>
-          <path d="M49 50 Q55 55 61 50" fill="none" stroke="#0f1b38" stroke-width="2" stroke-linecap="round"></path>
-          <rect x="36" y="53" width="38" height="8" rx="4" fill="#e03c32"></rect>
-          <rect x="61" y="58" width="8" height="19" rx="3" fill="#ffbe2e"></rect>
-          <circle cx="55" cy="70" r="2.6" fill="#0f1b38"></circle>
-          <circle cx="55" cy="82" r="2.6" fill="#0f1b38"></circle>
-          <path d="M35 72 L16 56 M21 60 L16 49" stroke="#6b4423" stroke-width="3.2" stroke-linecap="round"></path>
-          <path d="M75 72 L95 54 M88 60 L96 48" stroke="#6b4423" stroke-width="3.2" stroke-linecap="round"></path>
+        <svg viewBox="0 0 116 156" aria-hidden="true">
+          <defs>
+            <radialGradient id="smBallBottom" cx="38%" cy="32%" r="68%">
+              <stop offset="0%" stop-color="#f2f6fc"></stop>
+              <stop offset="56%" stop-color="#c9d9ee"></stop>
+              <stop offset="100%" stop-color="#6c84aa"></stop>
+            </radialGradient>
+            <radialGradient id="smBallMid" cx="36%" cy="28%" r="70%">
+              <stop offset="0%" stop-color="#f6f9fe"></stop>
+              <stop offset="58%" stop-color="#d2e0f3"></stop>
+              <stop offset="100%" stop-color="#768db3"></stop>
+            </radialGradient>
+            <radialGradient id="smBallHead" cx="36%" cy="28%" r="68%">
+              <stop offset="0%" stop-color="#f8fafe"></stop>
+              <stop offset="60%" stop-color="#d7e4f5"></stop>
+              <stop offset="100%" stop-color="#8097bc"></stop>
+            </radialGradient>
+            <linearGradient id="smHat" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#ff5a4e"></stop>
+              <stop offset="100%" stop-color="#9e1e1a"></stop>
+            </linearGradient>
+            <linearGradient id="smScarf" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#d9382e"></stop>
+              <stop offset="50%" stop-color="#f25749"></stop>
+              <stop offset="100%" stop-color="#a81f1a"></stop>
+            </linearGradient>
+            <linearGradient id="smRimGold" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#ffbe2e" stop-opacity="0"></stop>
+              <stop offset="100%" stop-color="#ffd97a" stop-opacity="0.72"></stop>
+            </linearGradient>
+          </defs>
+          <!-- Contact AO snow shadow -->
+          <ellipse cx="58" cy="144" rx="34" ry="8" fill="#081022" fill-opacity="0.52"></ellipse>
+          <!-- 3D shaded snowballs with cool shadow + warm right SSS rim -->
+          <circle cx="58" cy="116" r="29" fill="url(#smBallBottom)"></circle>
+          <path d="M74 93 A29 29 0 0 1 86 119" fill="none" stroke="url(#smRimGold)" stroke-width="3" stroke-linecap="round"></path>
+          <circle cx="58" cy="74" r="22" fill="url(#smBallMid)"></circle>
+          <path d="M70 56 A22 22 0 0 1 79 76" fill="none" stroke="url(#smRimGold)" stroke-width="2.5" stroke-linecap="round"></path>
+          <circle cx="58" cy="40" r="15.5" fill="url(#smBallHead)"></circle>
+          <path d="M67 28 A15.5 15.5 0 0 1 73 41" fill="none" stroke="url(#smRimGold)" stroke-width="2" stroke-linecap="round"></path>
+          <!-- Soft velvet crimson hat with golden trim -->
+          <rect x="42" y="13" width="32" height="17" rx="5" fill="url(#smHat)"></rect>
+          <rect x="38" y="25" width="40" height="6" rx="3" fill="#ffbe2e"></rect>
+          <circle cx="58" cy="11" r="4" fill="#edf3fc"></circle>
+          <!-- Glossy coal eyes + rosy cheeks + shaded carrot nose -->
+          <circle cx="52.5" cy="36.5" r="2.4" fill="#0f1b38"></circle>
+          <circle cx="53.3" cy="35.6" r="0.8" fill="#edf3fc"></circle>
+          <circle cx="63.5" cy="36.5" r="2.4" fill="#0f1b38"></circle>
+          <circle cx="64.3" cy="35.6" r="0.8" fill="#edf3fc"></circle>
+          <ellipse cx="48.5" cy="42.5" rx="3" ry="1.8" fill="#e86f73" fill-opacity="0.48"></ellipse>
+          <ellipse cx="67.5" cy="42.5" rx="3" ry="1.8" fill="#e86f73" fill-opacity="0.48"></ellipse>
+          <polygon points="57.5,40.5 72,44.2 57.5,47.5" fill="#f0711c"></polygon>
+          <polygon points="57.5,40.5 72,44.2 57.5,43.8" fill="#ffa347"></polygon>
+          <path d="M52 50 Q58 54.5 64 50" fill="none" stroke="#182745" stroke-width="2" stroke-linecap="round"></path>
+          <!-- Knit scarf with warm golden tail -->
+          <rect x="38" y="53" width="40" height="8.5" rx="4.2" fill="url(#smScarf)"></rect>
+          <rect x="64" y="58" width="9" height="20" rx="3.5" fill="#ffbe2e"></rect>
+          <path d="M64 65 H73 M64 71 H73" stroke="#d9382e" stroke-width="1.6"></path>
+          <!-- Buttons -->
+          <circle cx="58" cy="70" r="2.7" fill="#101d3b"></circle>
+          <circle cx="58" cy="82" r="2.7" fill="#101d3b"></circle>
+          <!-- Twig arms -->
+          <path d="M36 72 L15 55 M21 60 L15 47" stroke="#5e3a1f" stroke-width="3.6" stroke-linecap="round"></path>
+          <path d="M80 72 L101 53 M93 60 L102 46" stroke="#5e3a1f" stroke-width="3.6" stroke-linecap="round"></path>
         </svg>
       </button>
     </section>

@@ -1,0 +1,35 @@
+{
+  "model": "patriotyk/styletts2-ukrainian",
+  "items": [
+    {
+      "id": "intro",
+      "voice": "Інна Гелевера",
+      "model": "patriotyk/styletts2-ukrainian",
+      "text": "З Новим 2027 роком! Нехай цього року світла, сміху й тепла буде через край!",
+      "mp3": "assets/audio/voice/voice_intro.mp3",
+      "ogg": "assets/audio/voice/voice_intro.ogg",
+      "mp3_bytes": 83114,
+      "ogg_bytes": 58372
+    },
+    {
+      "id": "family",
+      "voice": "Тетяна Гончарова",
+      "model": "patriotyk/styletts2-ukrainian",
+      "text": "Рідні, з Новим роком! Щоб за столом завжди був сміх, у домі затишок, а над Україною мирне небо!",
+      "mp3": "assets/audio/voice/voice_family.mp3",
+      "ogg": "assets/audio/voice/voice_family.ogg",
+      "mp3_bytes": 105370,
+      "ogg_bytes": 73130
+    },
+    {
+      "id": "grandparents",
+      "voice": "Людмила Чиркова",
+      "model": "patriotyk/styletts2-ukrainian",
+      "text": "Дорогі дідусю й бабусю, дякуємо за ваше тепло! Міцного здоров'я, спокійних ранків і частих зустрічей з онуками!",
+      "mp3": "assets/audio/voice/voice_grandparents.mp3",
+      "ogg": "assets/audio/voice/voice_grandparents.ogg",
+      "mp3_bytes": 114461,
+      "ogg_bytes": 77326
+    }
+  ]
+}

@@ -1,9 +1,9 @@
 {
   "project": "MagicWish 2027",
-  "generated_at": "2026-12-31T19:42:23.763928+00:00",
-  "total_assets": 67,
-  "total_bytes": 7967363,
-  "total_mb": 7.6,
+  "generated_at": "2026-12-31T19:56:56.019974+00:00",
+  "total_assets": 73,
+  "total_bytes": 8479136,
+  "total_mb": 8.09,
   "assets": [
     {
       "id": "prop-champagne-bottle",
@@ -741,6 +741,72 @@
       "status": "approved",
       "optimized_path": "assets/audio/sfx/winter_wind.ogg",
       "bytes": 85090
+    },
+    {
+      "id": "voice_family_mp3",
+      "category": "sfx",
+      "format": "mp3",
+      "model": "local-procedural-synth-v1",
+      "license": "Project-generated procedural audio (CC0-compatible)",
+      "version": "1.0.0",
+      "status": "approved",
+      "optimized_path": "assets/audio/voice/voice_family.mp3",
+      "bytes": 105370
+    },
+    {
+      "id": "voice_family_ogg",
+      "category": "sfx",
+      "format": "ogg",
+      "model": "local-procedural-synth-v1",
+      "license": "Project-generated procedural audio (CC0-compatible)",
+      "version": "1.0.0",
+      "status": "approved",
+      "optimized_path": "assets/audio/voice/voice_family.ogg",
+      "bytes": 73130
+    },
+    {
+      "id": "voice_grandparents_mp3",
+      "category": "sfx",
+      "format": "mp3",
+      "model": "local-procedural-synth-v1",
+      "license": "Project-generated procedural audio (CC0-compatible)",
+      "version": "1.0.0",
+      "status": "approved",
+      "optimized_path": "assets/audio/voice/voice_grandparents.mp3",
+      "bytes": 114461
+    },
+    {
+      "id": "voice_grandparents_ogg",
+      "category": "sfx",
+      "format": "ogg",
+      "model": "local-procedural-synth-v1",
+      "license": "Project-generated procedural audio (CC0-compatible)",
+      "version": "1.0.0",
+      "status": "approved",
+      "optimized_path": "assets/audio/voice/voice_grandparents.ogg",
+      "bytes": 77326
+    },
+    {
+      "id": "voice_intro_mp3",
+      "category": "sfx",
+      "format": "mp3",
+      "model": "local-procedural-synth-v1",
+      "license": "Project-generated procedural audio (CC0-compatible)",
+      "version": "1.0.0",
+      "status": "approved",
+      "optimized_path": "assets/audio/voice/voice_intro.mp3",
+      "bytes": 83114
+    },
+    {
+      "id": "voice_intro_ogg",
+      "category": "sfx",
+      "format": "ogg",
+      "model": "local-procedural-synth-v1",
+      "license": "Project-generated procedural audio (CC0-compatible)",
+      "version": "1.0.0",
+      "status": "approved",
+      "optimized_path": "assets/audio/voice/voice_intro.ogg",
+      "bytes": 58372
     }
   ]
 }

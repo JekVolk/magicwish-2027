@@ -452,6 +452,27 @@ export class InteractiveController {
       });
     }
 
+    // Scene 7: Real Ukrainian voice greeting button (patriotyk/styletts2-ukrainian)
+    const voicePlayBtn = document.getElementById('btn-finale-voice');
+    if (voicePlayBtn) {
+      voicePlayBtn.hidden = false;
+      voicePlayBtn.addEventListener('click', async (e) => {
+        e.stopPropagation();
+        const role = (this.config && this.config.role) || 'family';
+        voicePlayBtn.disabled = true;
+        const origText = voicePlayBtn.textContent;
+        voicePlayBtn.textContent = 'Грає привітання...';
+        const ok = await this.audio.playVoiceGreeting(role);
+        if (!ok) {
+          this.showToast('Голосове привітання скоро завантажиться.');
+        }
+        setTimeout(() => {
+          voicePlayBtn.disabled = false;
+          voicePlayBtn.textContent = origText;
+        }, 5200);
+      });
+    }
+
     const finaleFireworksBtn = document.getElementById('btn-finale-fireworks');
     if (finaleFireworksBtn) {
       finaleFireworksBtn.addEventListener('click', (e) => {
