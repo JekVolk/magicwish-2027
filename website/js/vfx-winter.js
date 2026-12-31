@@ -73,18 +73,20 @@ export class WinterVfxEngine {
     }
   }
 
-  spawnSilhouette(kind = 'drone') {
-    if (this.transformSilhouettes.length > 6) return;
-    const isRocket = kind === 'rocket';
+  spawnSilhouette(kind = 'comet') {
+    // Launch elegant glowing willow-comet streaks strictly inside the RIGHT open sky
+    // (never overlapping left-side typography!)
+    if (this.transformSilhouettes.length > 4) return;
+    const isArc = kind === 'rocket';
     this.transformSilhouettes.push({
       kind,
-      x: isRocket ? this.width * (0.08 + Math.random() * 0.14) : -40,
-      y: isRocket ? this.height * (0.72 + Math.random() * 0.16) : this.height * (0.24 + Math.random() * 0.34),
-      vx: isRocket ? 145 + Math.random() * 55 : 118 + Math.random() * 48,
-      vy: isRocket ? -(92 + Math.random() * 45) : (Math.random() - 0.5) * 18,
-      transformX: this.width * (0.50 + Math.random() * 0.14),
-      scale: 0.85 + Math.random() * 0.35,
-      angle: isRocket ? -0.58 : 0.04,
+      x: this.width * (0.50 + Math.random() * 0.14),
+      y: isArc ? this.height * (0.76 + Math.random() * 0.12) : this.height * (0.48 + Math.random() * 0.18),
+      vx: 110 + Math.random() * 65,
+      vy: -(118 + Math.random() * 58),
+      transformX: this.width * (0.68 + Math.random() * 0.22),
+      scale: 0.9 + Math.random() * 0.35,
+      trail: [],
     });
   }
 
@@ -179,19 +181,19 @@ export class WinterVfxEngine {
 
   burstAt(px, py, palette = null, count = null) {
     const pal = palette || FIREWORK_PALETTES[Math.floor(Math.random() * FIREWORK_PALETTES.length)];
-    const n = count || (this.isMobile ? 36 : 58);
-    const speedBase = this.isMobile ? 120 : 170;
+    const n = count || (this.isMobile ? 42 : 76);
+    const speedBase = this.isMobile ? 135 : 195;
 
     // Gentle sky illumination glow
-    this.skyGlow = Math.min(0.32, this.skyGlow + 0.16);
+    this.skyGlow = Math.min(0.38, this.skyGlow + 0.22);
     this.skyGlowX = px / Math.max(1, this.width);
     this.skyGlowY = py / Math.max(1, this.height);
-    this.skyGlowColor = pal[0] === '#7fd8be' ? '127, 216, 190' : '245, 184, 65';
+    this.skyGlowColor = pal[0] === '#2ceaa3' ? '44, 234, 163' : pal[0] === '#4ea8ff' ? '78, 168, 255' : '255, 198, 92';
 
     for (let i = 0; i < n; i++) {
-      const angle = (Math.PI * 2 * i) / n + (Math.random() - 0.5) * 0.22;
-      const ring = Math.random() < 0.32 ? 0.58 : 1;
-      const speed = (speedBase * ring) * (0.65 + Math.random() * 0.55);
+      const angle = (Math.PI * 2 * i) / n + (Math.random() - 0.5) * 0.16;
+      const ring = i % 3 === 0 ? 0.48 : i % 3 === 1 ? 0.82 : 1.05;
+      const speed = (speedBase * ring) * (0.72 + Math.random() * 0.42);
       this.sparks.push({
         x: px,
         y: py,
@@ -199,10 +201,10 @@ export class WinterVfxEngine {
         vy: Math.sin(angle) * speed,
         color: pal[Math.floor(Math.random() * pal.length)],
         life: 0,
-        maxLife: 0.95 + Math.random() * 0.75,
-        r: 1.5 + Math.random() * 2.1,
-        gravity: 95 + Math.random() * 45,
-        drag: 0.968,
+        maxLife: 1.1 + Math.random() * 0.85,
+        r: ring < 0.6 ? 2.1 + Math.random() * 1.4 : 1.4 + Math.random() * 2.0,
+        gravity: 88 + Math.random() * 48,
+        drag: 0.964,
         twinkle: Math.random() * Math.PI * 2,
       });
     }
@@ -501,39 +503,27 @@ export class WinterVfxEngine {
       c.tilt += c.tiltSpeed * dt;
     }
 
-    // Scene 2: Symbolic drones & rockets transforming peacefully into fireworks, snowflakes & doves!
+    // Scene 2: Realistic glowing comet-shells blooming into layered fireworks & doves in RIGHT open sky!
     if (!this.reducedMotion && this.sceneId === 'light_transform') {
       this.silhouetteTimer -= dt;
       if (this.silhouetteTimer <= 0) {
-        this.silhouetteTimer = 2.1 + Math.random() * 1.1;
-        this.spawnSilhouette(Math.random() < 0.55 ? 'drone' : 'rocket');
+        this.silhouetteTimer = 2.0 + Math.random() * 1.1;
+        this.spawnSilhouette(Math.random() < 0.5 ? 'comet' : 'rocket');
       }
       for (let i = this.transformSilhouettes.length - 1; i >= 0; i--) {
         const sh = this.transformSilhouettes[i];
+        sh.trail.push({ x: sh.x, y: sh.y });
+        if (sh.trail.length > 18) sh.trail.shift();
         sh.x += sh.vx * dt;
         sh.y += sh.vy * dt;
-        if (sh.x >= sh.transformX || sh.y < this.height * 0.14) {
+        if (sh.x >= sh.transformX || sh.y < this.height * 0.16) {
           this.burstIntoPeace(sh.x, sh.y);
           this.transformSilhouettes.splice(i, 1);
         }
       }
     }
 
-    // Periodic St. Nicholas sleigh flyby across midnight sky
-    if (!this.reducedMotion && (this.sceneId === 'cover_night' || this.sceneId === 'festive_yard' || this.sceneId === 'finale_2027')) {
-      if (this.santa.active) {
-        this.santa.x += (this.isMobile ? 96 : 138) * dt;
-        if (Math.random() < 0.65) {
-          this.spawnTrailSpark(this.santa.x - 16, this.santa.y + 8 + Math.sin(t * 5) * 4);
-        }
-        if (this.santa.x > this.width + 200) {
-          this.santa.active = false;
-        }
-      } else {
-        this.santa.timer -= dt;
-        if (this.santa.timer <= 0) this.spawnSantaFlyby();
-      }
-    }
+    // No flat cartoon sleigh — keep the photorealistic night sky pure & cinematic!
   }
 
   render(t) {
@@ -582,55 +572,34 @@ export class WinterVfxEngine {
       ctx.fillRect(0, 0, this.width, this.height);
     }
 
-    // Scene 2 golden light transformation shield & transforming silhouettes
+    // Scene 2: Luminous glowing comet trails & star-shells in the right open sky (ZERO flat vector bars/triangles!)
     if (this.sceneId === 'light_transform' && !this.reducedMotion) {
-      const shieldX = this.width * 0.55;
       ctx.save();
-      const sGrad = ctx.createLinearGradient(shieldX - 42, 0, shieldX + 42, 0);
-      sGrad.addColorStop(0, 'rgba(255, 190, 46, 0)');
-      sGrad.addColorStop(0.5, 'rgba(255, 224, 138, 0.16)');
-      sGrad.addColorStop(1, 'rgba(255, 190, 46, 0)');
-      ctx.fillStyle = sGrad;
-      ctx.fillRect(shieldX - 42, 0, 84, this.height);
-      ctx.restore();
-
+      ctx.globalCompositeOperation = 'screen';
       for (const sh of this.transformSilhouettes) {
-        ctx.save();
-        ctx.translate(sh.x, sh.y);
-        ctx.rotate(sh.angle);
-        ctx.scale(sh.scale, sh.scale);
-        const proximity = Math.max(0, Math.min(1, 1 - (sh.transformX - sh.x) / 140));
-        // Transition smoothly from cool muted silhouette into warm luminous gold right before bursting!
-        ctx.fillStyle = proximity > 0.55 ? '#ffd466' : '#586d94';
-        ctx.strokeStyle = proximity > 0.45 ? '#ffeaa3' : 'rgba(173, 194, 226, 0.5)';
-        ctx.lineWidth = 1.4;
-        if (sh.kind === 'drone') {
-          // Minimalist delta-wing silhouette turning luminous
-          ctx.beginPath();
-          ctx.moveTo(20, 0);
-          ctx.lineTo(-18, -14);
-          ctx.lineTo(-10, 0);
-          ctx.lineTo(-18, 14);
-          ctx.closePath();
-          ctx.fill();
-          ctx.stroke();
-        } else {
-          // Slim rocket silhouette turning into golden firework shell
-          ctx.beginPath();
-          ctx.moveTo(22, 0);
-          ctx.lineTo(10, -4.5);
-          ctx.lineTo(-16, -4.5);
-          ctx.lineTo(-22, -9);
-          ctx.lineTo(-18, 0);
-          ctx.lineTo(-22, 9);
-          ctx.lineTo(-16, 4.5);
-          ctx.lineTo(10, 4.5);
-          ctx.closePath();
-          ctx.fill();
-          ctx.stroke();
+        if (sh.trail.length > 1) {
+          for (let j = 1; j < sh.trail.length; j++) {
+            const u = j / sh.trail.length;
+            ctx.beginPath();
+            ctx.moveTo(sh.trail[j - 1].x, sh.trail[j - 1].y);
+            ctx.lineTo(sh.trail[j].x, sh.trail[j].y);
+            ctx.strokeStyle = `rgba(255, 224, 146, ${(u * 0.72).toFixed(3)})`;
+            ctx.lineWidth = u * 4.2;
+            ctx.lineCap = 'round';
+            ctx.stroke();
+          }
         }
-        ctx.restore();
+        // Soft glowing comet core
+        const rg = ctx.createRadialGradient(sh.x, sh.y, 0, sh.x, sh.y, 20);
+        rg.addColorStop(0, 'rgba(255, 248, 220, 0.96)');
+        rg.addColorStop(0.35, 'rgba(92, 196, 255, 0.65)');
+        rg.addColorStop(1, 'rgba(255, 190, 68, 0)');
+        ctx.fillStyle = rg;
+        ctx.beginPath();
+        ctx.arc(sh.x, sh.y, 20, 0, Math.PI * 2);
+        ctx.fill();
       }
+      ctx.restore();
     }
 
     // Scene 2 golden light transformation ribbons
@@ -789,48 +758,6 @@ export class WinterVfxEngine {
       ctx.restore();
     }
 
-    // Flying Santa sleigh silhouette with glowing reindeer star nose
-    if (this.santa.active) {
-      const sx = this.santa.x;
-      const sy = this.santa.y + Math.sin(t * 3.2) * 7;
-      ctx.save();
-      ctx.translate(sx, sy);
-      ctx.globalAlpha = 0.88;
-      ctx.fillStyle = '#ffdf8e';
-      // Sleigh runner & body
-      ctx.beginPath();
-      ctx.roundRect(-34, 2, 26, 12, 4);
-      ctx.fill();
-      ctx.strokeStyle = '#ffbe2e';
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.moveTo(-38, 17);
-      ctx.lineTo(-4, 17);
-      ctx.quadraticCurveTo(3, 17, 5, 11);
-      ctx.stroke();
-      // Reins + two stylized reindeer silhouettes
-      ctx.strokeStyle = 'rgba(255, 223, 142, 0.72)';
-      ctx.lineWidth = 1.2;
-      ctx.beginPath();
-      ctx.moveTo(-8, 6);
-      ctx.lineTo(36, 4);
-      ctx.stroke();
-      [18, 40].forEach((rx, idx) => {
-        const bob = Math.sin(t * 10 + idx * 1.8) * 2.5;
-        ctx.fillStyle = '#ffdf8e';
-        ctx.beginPath();
-        ctx.ellipse(rx, 4 + bob, 8, 3.6, -0.1, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.beginPath();
-        ctx.arc(rx + 8, -1 + bob, 2.8, 0, Math.PI * 2);
-        ctx.fill();
-      });
-      // Glowing red Rudolph nose spark!
-      ctx.fillStyle = '#ff5468';
-      ctx.beginPath();
-      ctx.arc(51, -1 + Math.sin(t * 10 + 1.8) * 2.5, 2.4, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.restore();
-    }
+    // Photorealistic night sky only: removed flat two-dot sleigh silhouette
   }
 }
