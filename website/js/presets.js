@@ -49,7 +49,7 @@ export function parseQueryParams(search = window.location.search) {
 
   const rawP = sp.get('p');
   let p = null;
-  if (rawP !== null && rawP !== '') {
+  if (rawP !== null && rawP.trim() !== '') {
     const parsed = Number(rawP);
     if (Number.isFinite(parsed)) {
       p = Math.max(0, Math.min(1, parsed));
@@ -78,10 +78,13 @@ export function resolveConfig(params, presetsData) {
   const themeId = params.theme || preset.default_theme || 'midnight-gold';
   const theme = presetsData.themes[themeId] || presetsData.themes['midnight-gold'];
   const interact = params.interact || preset.interact || 'balanced';
-  const wishes =
+  let wishes =
     params.wishes && params.wishes.length > 0
       ? params.wishes
-      : preset.default_wishes || ['peace', 'health', 'money', 'love'];
+      : [...(preset.default_wishes || ['peace', 'health', 'money', 'love'])];
+  if (preset.id === 'kids' && !(params.wishes && params.wishes.length > 0)) {
+    wishes = wishes.filter((w) => w !== 'love');
+  }
 
   // Resolve active interactions based on preset + user interact level override
   const baseSet = new Set(preset.enabled_interactions || []);
@@ -114,7 +117,7 @@ export function resolveConfig(params, presetsData) {
     ['light_table_candle', 'record_local_voice_wish', 'reveal_gift_card'].forEach((id) =>
       enabled.add(id)
     );
-    if (baseSet.has('toast_champagne_glasses')) enabled.add('toast_champagne_glasses');
+    if (preset.id !== 'kids' && baseSet.has('toast_champagne_glasses')) enabled.add('toast_champagne_glasses');
   } else {
     // balanced: honor role intent + gentle scene magic without breaking copy
     baseSet.forEach((id) => enabled.add(id));
@@ -181,16 +184,40 @@ function hexToRgbString(hex) {
   return `${r}, ${g}, ${b}`;
 }
 
-export function formatTemplate(template, vars = {}, fallback = '') {
-  const raw = typeof template === 'string' ? template : '';
-  if (raw.includes('{to}') && !vars.to) return fallback || raw.replace('{to}', '').trim();
-  if (raw.includes('{partner}') && !vars.partner) return fallback || raw.replace('{partner}', '').trim();
-  return raw
-    .replace(/\{to\}/g, vars.to || '')
-    .replace(/\{from\}/g, vars.from || '')
-    .replace(/\{partner\}/g, vars.partner || '')
-    .replace(/[\u2013\u2014]/g, '-')
+function cleanTemplateResult(text) {
+  return text
+    .replace(/,\s*([!.;:?])/g, '$1')
+    .replace(/\s+([,!.;:?)])/g, '$1')
+    .replace(/\s{2,}/g, ' ')
+    .replace(/,\s*$/, '')
     .trim();
+}
+
+export function formatTemplate(template, vars = {}, fallback = '') {
+  let raw = typeof template === 'string' ? template : '';
+  const to = typeof vars.to === 'string' ? vars.to : '';
+  const from = typeof vars.from === 'string' ? vars.from : '';
+  const partner = typeof vars.partner === 'string' ? vars.partner : '';
+
+  if (raw.includes('{to}') && raw.includes('{partner}')) {
+    if (!to && !partner) return fallback || cleanTemplateResult(raw.replace(/\{to\}|\{partner\}/g, ''));
+    if (to && !partner) {
+      raw = raw.replace(/\s+(?:і|та|й|and|&)\s*\{partner\}/gi, '');
+    } else if (!to && partner) {
+      raw = raw.replace(/\{to\}\s+(?:і|та|й|and|&)\s+/gi, '');
+    }
+  } else {
+    if (raw.includes('{to}') && !to) return fallback || cleanTemplateResult(raw.replace(/\{to\}/g, ''));
+    if (raw.includes('{partner}') && !partner) return fallback || cleanTemplateResult(raw.replace(/\{partner\}/g, ''));
+  }
+
+  const replaced = raw
+    .replace(/\{to\}/g, () => to)
+    .replace(/\{from\}/g, () => from)
+    .replace(/\{partner\}/g, () => partner)
+    .replace(/[\u2013\u2014]/g, '-');
+
+  return cleanTemplateResult(replaced);
 }
 
 export function getSceneCopy(scene, config) {
@@ -216,6 +243,7 @@ export function getSceneCopy(scene, config) {
 export function buildShareUrl(state) {
   const url = new URL(window.location.href);
   url.search = '';
+  url.hash = '';
   const map = {
     to: sanitizeText(state.to || '', 60),
     from: sanitizeText(state.from || '', 60),

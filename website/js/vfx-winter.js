@@ -15,8 +15,8 @@ const CONFETTI_COLORS = ['#ffbe2e', '#ff4d6d', '#2ceaa3', '#4ea8ff', '#ffd166', 
 
 export class WinterVfxEngine {
   constructor(canvas, options = {}) {
-    this.canvas = canvas;
-    this.ctx = canvas.getContext('2d', { alpha: true });
+    this.canvas = canvas || null;
+    this.ctx = this.canvas ? this.canvas.getContext('2d', { alpha: true }) : null;
     this.reducedMotion = Boolean(options.reducedMotion);
     this.isMobile = window.innerWidth <= 768;
     this.width = window.innerWidth;
@@ -49,10 +49,12 @@ export class WinterVfxEngine {
     this.skyGlowX = 0.7;
     this.skyGlowY = 0.25;
 
-    this.resize();
-    this.initSnow();
-    this.initRibbons();
-    window.addEventListener('resize', this.resizeHandler, { passive: true });
+    if (this.canvas && this.ctx) {
+      this.resize();
+      this.initSnow();
+      this.initRibbons();
+      window.addEventListener('resize', this.resizeHandler, { passive: true });
+    }
   }
 
   destroy() {
@@ -122,6 +124,10 @@ export class WinterVfxEngine {
   }
 
   resize() {
+    if (!this.canvas || !this.ctx) return;
+    const prevW = this.width || 0;
+    const prevH = this.height || 0;
+    const prevMobile = this.isMobile;
     this.isMobile = window.innerWidth <= 768;
     this.width = window.innerWidth;
     this.height = window.innerHeight;
@@ -129,6 +135,21 @@ export class WinterVfxEngine {
     this.canvas.width = Math.max(1, Math.floor(this.width * this.dpr));
     this.canvas.height = Math.max(1, Math.floor(this.height * this.dpr));
     this.ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+
+    if (this.snowflakes.length > 0 && prevW > 0 && prevH > 0) {
+      const dwRatio = Math.abs(this.width - prevW) / prevW;
+      const dhRatio = Math.abs(this.height - prevH) / prevH;
+      if (this.isMobile !== prevMobile || dwRatio > 0.25 || dhRatio > 0.25) {
+        this.initSnow();
+      } else if (dwRatio > 0.01 || dhRatio > 0.01) {
+        const sx = this.width / prevW;
+        const sy = this.height / prevH;
+        for (const s of this.snowflakes) {
+          s.x *= sx;
+          s.y *= sy;
+        }
+      }
+    }
   }
 
   initSnow() {
@@ -165,7 +186,7 @@ export class WinterVfxEngine {
   }
 
   launchFirework(normX = null, normY = null) {
-    if (this.fireworks.length > 8) return;
+    if (this.reducedMotion || this.fireworks.length >= 8) return;
     const x = normX !== null ? normX * this.width : this.width * (0.14 + Math.random() * 0.72);
     const targetY = normY !== null ? normY * this.height : this.height * (0.1 + Math.random() * 0.3);
     const startY = this.height * (0.76 + Math.random() * 0.18);
@@ -187,7 +208,7 @@ export class WinterVfxEngine {
   }
 
   burstAt(px, py, palette = null, count = null) {
-    if (this.sparks.length > 420) return;
+    if (this.reducedMotion || this.sparks.length >= 420) return;
     const pal = palette || FIREWORK_PALETTES[Math.floor(Math.random() * FIREWORK_PALETTES.length)];
     const n = count || (this.isMobile ? 42 : 76);
     const speedBase = this.isMobile ? 135 : 195;
@@ -199,6 +220,7 @@ export class WinterVfxEngine {
     this.skyGlowColor = pal[0] === '#2ceaa3' ? '44, 234, 163' : pal[0] === '#4ea8ff' ? '78, 168, 255' : '255, 198, 92';
 
     for (let i = 0; i < n; i++) {
+      if (this.sparks.length >= 480) break;
       const angle = (Math.PI * 2 * i) / n + (Math.random() - 0.5) * 0.16;
       const ring = i % 3 === 0 ? 0.48 : i % 3 === 1 ? 0.82 : 1.05;
       const speed = (speedBase * ring) * (0.72 + Math.random() * 0.42);
@@ -219,6 +241,7 @@ export class WinterVfxEngine {
   }
 
   launchSalvo(count = 4) {
+    if (this.reducedMotion) return;
     const positions = [0.18, 0.78, 0.32, 0.68, 0.5, 0.24, 0.74];
     for (let i = 0; i < count; i++) {
       const tid = setTimeout(() => {
@@ -233,7 +256,9 @@ export class WinterVfxEngine {
   }
 
   spawnSparkBurst(px, py, color = '#f5b841', count = 22) {
+    if (this.reducedMotion) return;
     for (let i = 0; i < count; i++) {
+      if (this.sparks.length >= 480) break;
       const a = Math.random() * Math.PI * 2;
       const sp = 55 + Math.random() * 165;
       this.sparks.push({
@@ -253,7 +278,9 @@ export class WinterVfxEngine {
   }
 
   spawnSnowSpray(px, py, count = 28) {
+    if (this.reducedMotion) return;
     for (let i = 0; i < count; i++) {
+      if (this.sparks.length >= 480) break;
       const a = -Math.PI * (0.1 + Math.random() * 0.8);
       const sp = 40 + Math.random() * 145;
       this.sparks.push({
@@ -273,7 +300,9 @@ export class WinterVfxEngine {
   }
 
   spawnBubbles(px, py, count = 34) {
+    if (this.reducedMotion) return;
     for (let i = 0; i < count; i++) {
+      if (this.sparks.length >= 480) break;
       this.sparks.push({
         x: px + (Math.random() - 0.5) * 36,
         y: py + Math.random() * 12,
@@ -291,6 +320,7 @@ export class WinterVfxEngine {
   }
 
   spawnDove(normX = 0.25, normY = 0.78) {
+    if (this.reducedMotion || this.doves.length >= 12) return;
     this.doves.push({
       x: normX * this.width,
       y: normY * this.height,
@@ -308,6 +338,7 @@ export class WinterVfxEngine {
     if (this.reducedMotion) return;
     const cap = this.isMobile ? Math.min(count, 26) : count;
     for (let i = 0; i < cap; i++) {
+      if (this.confetti.length >= 180) break;
       const a = -Math.PI * (0.15 + Math.random() * 0.7);
       const sp = 140 + Math.random() * 240;
       this.confetti.push({
@@ -356,7 +387,9 @@ export class WinterVfxEngine {
   }
 
   spawnHearts(px, py, count = 7) {
+    if (this.reducedMotion) return;
     for (let i = 0; i < count; i++) {
+      if (this.floatingHearts.length >= 40) break;
       this.floatingHearts.push({
         x: px + (Math.random() - 0.5) * 44,
         y: py - Math.random() * 18,
@@ -371,7 +404,7 @@ export class WinterVfxEngine {
   }
 
   start() {
-    if (this.running) return;
+    if (this.running || !this.canvas || !this.ctx) return;
     this.running = true;
     this.lastTime = performance.now();
     const tick = (now) => {
@@ -396,6 +429,7 @@ export class WinterVfxEngine {
   }
 
   renderStaticFrame() {
+    if (!this.canvas || !this.ctx) return;
     this.render(0.5);
   }
 
@@ -545,6 +579,7 @@ export class WinterVfxEngine {
 
   render(t) {
     const ctx = this.ctx;
+    if (!this.canvas || !ctx) return;
     ctx.clearRect(0, 0, this.width, this.height);
 
     // Volumetric atmospheric light beams & warm window SSS haze (winter-game-realism stage 4)

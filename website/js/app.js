@@ -53,6 +53,8 @@ class MagicWishApp {
     this.rafId = null;
     this.autoplayTimer = null;
     this.autoplayActive = this.params.autoplay === 'on';
+    this.programmaticTargetIdx = null;
+    this.programmaticSettleTimer = null;
 
     this.storyboard = null;
     this.presetsData = null;
@@ -102,6 +104,7 @@ class MagicWishApp {
     // Audio & Winter VFX Canvas
     this.audio = new AudioManager(this.config.sound !== 'off');
     this.audio.onChange = (on) => this.syncSoundUi(on);
+    this.audio.onVoiceStop = () => this.games?.resetVoiceButtons?.();
     this.syncSoundUi(this.audio.enabled);
 
     const vfxCanvas = document.getElementById('vfx-canvas');
@@ -229,6 +232,17 @@ class MagicWishApp {
     this.sInteract = document.getElementById('s-interact');
     this.sSound = document.getElementById('s-sound');
     this.sAutoplay = document.getElementById('s-autoplay');
+    this.sLargeFont = document.getElementById('s-large-font');
+
+    if (this.sLargeFont) {
+      this.sLargeFont.checked =
+        document.body.classList.contains('is-large-font') || Boolean(this.config.largeFont);
+      this.sLargeFont.addEventListener('change', () => {
+        const checked = this.sLargeFont.checked;
+        document.body.classList.toggle('is-large-font', checked);
+        this.config.largeFont = checked;
+      });
+    }
 
     this.sRole.textContent = '';
     ALLOWED_ROLES.forEach((id) => {
@@ -274,6 +288,7 @@ class MagicWishApp {
       this.audio.stopSpeech();
       this.playedAutoVoices.delete('finale_2027');
       this.config = resolveConfig(this.params, this.presetsData);
+      if (this.sLargeFont) this.config.largeFont = this.sLargeFont.checked;
       applyTheme(this.config.themeId, this.presetsData, this.config.largeFont);
       this.audio.setEnabled(this.config.sound !== 'off');
       this.autoplayActive = this.config.autoplay === 'on';
@@ -337,13 +352,16 @@ class MagicWishApp {
     this.sInteract.value = this.config.interact;
     this.sSound.checked = this.audio.enabled;
     this.sAutoplay.checked = this.autoplayActive;
+    if (this.sLargeFont) {
+      this.sLargeFont.checked = document.body.classList.contains('is-large-font');
+    }
   }
 
   syncSoundUi(on) {
     if (this.soundBtn) {
       this.soundBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
-      this.soundBtn.setAttribute('aria-label', on ? 'Вимкнути звук' : 'Увімкнути звук');
-      this.soundBtn.textContent = on ? 'Звук' : 'Без звуку';
+      this.soundBtn.setAttribute('aria-label', 'Звук');
+      this.soundBtn.textContent = 'Звук';
       this.soundBtn.dataset.muted = on ? 'false' : 'true';
     }
     if (this.sSound) this.sSound.checked = on;
@@ -411,14 +429,21 @@ class MagicWishApp {
       });
     });
 
-    // Pause audio & VFX loop when tab/phone is backgrounded
+    // Pause audio, autoplay & VFX loop when tab/phone is backgrounded
     document.addEventListener('visibilitychange', () => {
       if (document.hidden) {
         this.audio.pauseForHidden();
         this.vfx.stop();
+        if (this.autoplayTimer) {
+          clearTimeout(this.autoplayTimer);
+          this.autoplayTimer = null;
+        }
       } else {
         this.audio.resumeFromHidden();
-        if (!this.isScreenshot) this.vfx.start();
+        if (!this.params.screenshot) this.vfx.start();
+        if (this.autoplayActive && !this.autoplayTimer && !this.params.screenshot) {
+          this.startAutoplay();
+        }
       }
     });
 
@@ -560,12 +585,28 @@ class MagicWishApp {
     if (this.soundBtn) {
       this.soundBtn.addEventListener('click', () => {
         this.audio.toggle();
+        const soundVal = this.audio.enabled ? 'on' : 'off';
+        this.params.sound = soundVal;
+        if (this.config) this.config.sound = soundVal;
+        if (this.builder) {
+          this.builder.state.sound = soundVal;
+          this.builder.syncToInputs();
+          this.builder.updateLink();
+        }
       });
     }
     if (this.autoplayBtn) {
       this.autoplayBtn.addEventListener('click', () => {
         this.audio.unlock();
         this.autoplayActive = !this.autoplayActive;
+        const autoVal = this.autoplayActive ? 'on' : 'off';
+        this.params.autoplay = autoVal;
+        if (this.config) this.config.autoplay = autoVal;
+        if (this.builder) {
+          this.builder.state.autoplay = autoVal;
+          this.builder.syncToInputs();
+          this.builder.updateLink();
+        }
         this.syncAutoplayUi();
         if (this.autoplayActive) this.startAutoplay();
         else this.stopAutoplay();
@@ -626,8 +667,16 @@ class MagicWishApp {
     // Scroll pause cancels autoplay on manual scroll
     window.addEventListener('wheel', () => {
       if (this.autoplayActive) this.stopAutoplay();
+      if (this.programmaticTargetIdx !== null) {
+        this.programmaticTargetIdx = null;
+        if (this.programmaticSettleTimer) {
+          clearTimeout(this.programmaticSettleTimer);
+          this.programmaticSettleTimer = null;
+        }
+      }
     }, { passive: true });
-    window.addEventListener('touchstart', () => {
+    window.addEventListener('touchstart', (e) => {
+      if (e.target && e.target.closest && e.target.closest('#btn-autoplay-toggle')) return;
       if (this.autoplayActive) this.stopAutoplay();
     }, { passive: true });
 
@@ -668,44 +717,56 @@ class MagicWishApp {
     const swipeHint = document.getElementById('swipe-hint');
     let touchStartY = null;
     let touchStartX = null;
+    let startSceneIdx = null;
     let swipeLocked = false;
+
+    const resetTouch = () => {
+      touchStartY = null;
+      touchStartX = null;
+      startSceneIdx = null;
+    };
 
     window.addEventListener('touchstart', (e) => {
       if (!e.touches || e.touches.length !== 1) {
-        touchStartY = null;
+        resetTouch();
         return;
       }
       if (document.querySelector('dialog[open]') || document.body.classList.contains('has-finale-card')) {
-        touchStartY = null;
+        resetTouch();
         return;
       }
       if (e.target.closest('button, a, input, textarea, select, .olivier-widget, .windows-strip')) {
-        touchStartY = null;
+        resetTouch();
         return;
       }
       touchStartY = e.touches[0].clientY;
       touchStartX = e.touches[0].clientX;
+      startSceneIdx = this.activeSceneIndex;
     }, { passive: true });
 
+    window.addEventListener('touchcancel', resetTouch, { passive: true });
+
     window.addEventListener('touchend', (e) => {
-      if (touchStartY === null || swipeLocked || !e.changedTouches || !e.changedTouches.length) return;
+      if (touchStartY === null || swipeLocked || !e.changedTouches || !e.changedTouches.length) {
+        resetTouch();
+        return;
+      }
       const endY = e.changedTouches[0].clientY;
       const endX = e.changedTouches[0].clientX;
       const dy = touchStartY - endY;
       const dx = Math.abs(touchStartX - endX);
-      touchStartY = null;
+      const baseIdx = startSceneIdx !== null ? startSceneIdx : this.activeSceneIndex;
+      resetTouch();
       if (Math.abs(dy) < 42 || Math.abs(dy) < dx * 1.2) return;
+      const total = this.storyboard.scenes.length;
+      const nextIdx = dy > 0 ? Math.min(total - 1, baseIdx + 1) : Math.max(0, baseIdx - 1);
+      if (nextIdx === baseIdx) return;
       swipeLocked = true;
       setTimeout(() => { swipeLocked = false; }, 380);
       if (swipeHint) swipeHint.classList.add('is-dismissed');
       this.audio.unlock();
       this.stopAutoplay();
-      const total = this.storyboard.scenes.length;
-      if (dy > 0) {
-        this.jumpToScene(Math.min(total - 1, this.activeSceneIndex + 1));
-      } else {
-        this.jumpToScene(Math.max(0, this.activeSceneIndex - 1));
-      }
+      this.jumpToScene(nextIdx, { instant: true });
     }, { passive: true });
   }
 
@@ -717,10 +778,15 @@ class MagicWishApp {
   scrollToProgress(p, instant = false) {
     const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
     const targetY = clamp01(p) * maxScroll;
-    window.scrollTo({ top: targetY, behavior: instant || this.reducedMotion ? 'auto' : 'smooth' });
+    const isInstant = instant || this.reducedMotion;
+    try {
+      window.scrollTo({ top: targetY, behavior: isInstant ? 'instant' : 'smooth' });
+    } catch {
+      window.scrollTo({ top: targetY, behavior: isInstant ? 'auto' : 'smooth' });
+    }
   }
 
-  jumpToScene(idx) {
+  jumpToScene(idx, { instant = false } = {}) {
     const scenes = this.storyboard.scenes;
     const clampedIdx = Math.max(0, Math.min(scenes.length - 1, idx));
     const sc = scenes[clampedIdx];
@@ -730,29 +796,35 @@ class MagicWishApp {
         : clampedIdx === scenes.length - 1
           ? 0.96
           : sc.scroll_range.start + (sc.scroll_range.end - sc.scroll_range.start) * 0.42;
-    this.scrollToProgress(targetP, false);
+    this.programmaticTargetIdx = clampedIdx;
+    if (this.programmaticSettleTimer) clearTimeout(this.programmaticSettleTimer);
+    this.programmaticSettleTimer = setTimeout(() => {
+      this.programmaticTargetIdx = null;
+      this.programmaticSettleTimer = null;
+    }, 950);
+    this.scrollToProgress(targetP, instant);
   }
 
   startAutoplay() {
     this.stopAutoplay();
     this.autoplayActive = true;
     this.syncAutoplayUi();
-    const step = () => {
+    const step = (currentIdx) => {
       if (!this.autoplayActive) return;
-      const nextIdx = this.activeSceneIndex + 1;
+      const nextIdx = currentIdx + 1;
       if (nextIdx >= this.storyboard.scenes.length) {
         this.stopAutoplay();
         return;
       }
-      const curScene = this.storyboard.scenes[this.activeSceneIndex];
+      const curScene = this.storyboard.scenes[currentIdx];
       const holdMs = Math.round(Math.min(12000, Math.max(4500, (curScene.duration_s || 12) * 320 * this.config.paceMultiplier)));
       this.autoplayTimer = setTimeout(() => {
         if (!this.autoplayActive) return;
         this.jumpToScene(nextIdx);
-        step();
+        step(nextIdx);
       }, holdMs);
     };
-    step();
+    step(this.activeSceneIndex);
   }
 
   stopAutoplay() {
@@ -863,7 +935,8 @@ class MagicWishApp {
       el.removeAttribute('inert');
 
       if (liveVideo && liveVideo.paused && !this.reducedMotion && liveVideo.dataset.videoFailed !== '1') {
-        liveVideo.play().catch(() => {
+        liveVideo.play().catch((err) => {
+          if (err && err.name === 'AbortError') return;
           liveVideo.dataset.videoFailed = '1';
         });
       }
@@ -927,8 +1000,8 @@ class MagicWishApp {
         }
       }
 
-      // Scene copy gentle entrance & clean readability
-      if (copy) {
+      // Scene copy gentle entrance & clean readability (skip when finale card is open)
+      if (copy && !el.classList.contains('is-card-open')) {
         if (this.reducedMotion) {
           copy.style.opacity = '1';
           copy.style.transform = 'none';
@@ -949,7 +1022,16 @@ class MagicWishApp {
 
     // Update active scene index & audio/vfx cues + auto-reading across ALL 7 scenes
     const currentIdx = transitionIdx !== -1 && wipeT > 0.5 ? transitionIdx + 1 : activeIdx;
-    if (currentIdx !== this.activeSceneIndex) {
+    const isSweepingPast =
+      this.programmaticTargetIdx !== null && currentIdx !== this.programmaticTargetIdx;
+    if (this.programmaticTargetIdx !== null && currentIdx === this.programmaticTargetIdx) {
+      this.programmaticTargetIdx = null;
+      if (this.programmaticSettleTimer) {
+        clearTimeout(this.programmaticSettleTimer);
+        this.programmaticSettleTimer = null;
+      }
+    }
+    if (currentIdx !== this.activeSceneIndex && !isSweepingPast) {
       this.activeSceneIndex = currentIdx;
       const sc = scenes[currentIdx];
       this.vfx.setScene(sc.scene_id);

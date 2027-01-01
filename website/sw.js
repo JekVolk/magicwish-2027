@@ -1,22 +1,39 @@
 /**
  * Minimal offline-friendly Service Worker for MagicWish 2027.
- * HTML uses network-first so updated SEO/meta tags are always fresh;
- * static CSS/JS/WebP/audio assets use cache-first for resilient loading.
+ * HTML, CSS, JS, and data JSON use network-first so updates are always fresh;
+ * static media/images use cache-first for resilient loading.
  */
-const CACHE_NAME = 'magicwish-2027-v22';
+const CACHE_NAME = 'magicwish-2027-v23';
+
+const PRECACHE_ASSETS = [
+  './',
+  './index.html',
+  './css/styles.css?v=25',
+  './manifest.webmanifest',
+  './data/storyboard.json',
+  './data/presets.json',
+  './js/app.js',
+  './js/audio.js',
+  './js/builder.js',
+  './js/countdown.js',
+  './js/games.js',
+  './js/photo-editor.js',
+  './js/presets.js',
+  './js/storage.js',
+  './js/vfx-winter.js',
+];
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();
   event.waitUntil(
     caches.open(CACHE_NAME).then((cache) =>
-      cache.addAll([
-        './',
-        './index.html',
-        './css/styles.css',
-        './manifest.webmanifest',
-        './data/storyboard.json',
-        './data/presets.json',
-      ]).catch(() => {})
+      Promise.allSettled(
+        PRECACHE_ASSETS.map((asset) =>
+          cache.add(asset).catch((err) => {
+            console.warn('[SW] Precache failed:', asset, err);
+          })
+        )
+      )
     )
   );
 });
@@ -38,28 +55,44 @@ self.addEventListener('fetch', (event) => {
   // Never intercept video, audio, or byte-range requests (critical for Safari/Chrome streaming)
   if (req.headers.has('range') || /\.(mp4|webm|mp3|ogg)$/i.test(url.pathname)) return;
 
-  // Network-first for HTML, CSS, and JS so updates appear immediately without stale caches
-  if (
+  // Network-first for HTML, CSS, JS, and data/*.json so updates appear immediately without stale caches
+  const isHtml =
     req.mode === 'navigate' ||
-    req.headers.get('accept')?.includes('text/html') ||
+    Boolean(req.headers.get('accept')?.includes('text/html'));
+  const isDataJson =
+    url.pathname.endsWith('.json') && url.pathname.includes('/data/');
+  if (
+    isHtml ||
     url.pathname.endsWith('.css') ||
-    url.pathname.endsWith('.js')
+    url.pathname.endsWith('.js') ||
+    isDataJson
   ) {
+    const cacheKey = req.mode === 'navigate' ? './index.html' : req;
     event.respondWith(
       fetch(req)
         .then((res) => {
-          const clone = res.clone();
-          caches.open(CACHE_NAME).then((c) => c.put(req, clone)).catch(() => {});
+          if (res.ok && res.status === 200) {
+            const clone = res.clone();
+            caches.open(CACHE_NAME).then((c) => c.put(cacheKey, clone)).catch(() => {});
+          }
           return res;
         })
-        .catch(() => caches.match(req).then((r) => r || caches.match('./index.html')))
+        .catch(() =>
+          caches.match(cacheKey).then((r) => {
+            if (r) return r;
+            if (isHtml) return caches.match('./index.html').then((html) => html || Response.error());
+            return Response.error();
+          })
+        )
     );
     return;
   }
 
   // Cache-first for static assets
+  const isMediaAsset = /\.(webp|png|jpe?g|gif|svg|ico|avif|woff2?)$/i.test(url.pathname);
+  const matchOpts = isMediaAsset ? { ignoreSearch: true } : undefined;
   event.respondWith(
-    caches.match(req).then((cached) => {
+    caches.match(req, matchOpts).then((cached) => {
       if (cached) return cached;
       return fetch(req).then((res) => {
         if (res.ok && res.status === 200) {
@@ -68,6 +101,6 @@ self.addEventListener('fetch', (event) => {
         }
         return res;
       });
-    })
+    }).catch(() => Response.error())
   );
 });

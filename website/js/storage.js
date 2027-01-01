@@ -55,6 +55,8 @@ export async function idbGet(key) {
       const req = tx.objectStore(STORE_NAME).get(key);
       req.onsuccess = () => resolve(req.result ?? null);
       req.onerror = () => resolve(null);
+      tx.onerror = () => resolve(null);
+      tx.onabort = () => resolve(null);
     } catch {
       resolve(null);
     }
@@ -64,13 +66,15 @@ export async function idbGet(key) {
 export async function idbSet(key, value) {
   const db = await openDb();
   if (!db) {
-    if (value && typeof value === 'object' && value.blob instanceof Blob) {
+    if (
+      value === undefined ||
+      value instanceof Blob ||
+      (value && typeof value === 'object' && value.blob instanceof Blob)
+    ) {
       return false;
     }
     try {
-      if (typeof value === 'string' || typeof value === 'object') {
-        localStorage.setItem(`mw27_${key}`, JSON.stringify(value));
-      }
+      localStorage.setItem(`mw27_${key}`, JSON.stringify(value));
       return true;
     } catch {
       return false;
@@ -82,6 +86,7 @@ export async function idbSet(key, value) {
       tx.objectStore(STORE_NAME).put(value, key);
       tx.oncomplete = () => resolve(true);
       tx.onerror = () => resolve(false);
+      tx.onabort = () => resolve(false);
     } catch {
       resolve(false);
     }
@@ -104,6 +109,7 @@ export async function idbDelete(key) {
       tx.objectStore(STORE_NAME).delete(key);
       tx.oncomplete = () => resolve(true);
       tx.onerror = () => resolve(false);
+      tx.onabort = () => resolve(false);
     } catch {
       resolve(false);
     }
@@ -148,12 +154,20 @@ export const deletePersonalPhoto = () => idbDelete('personal_photo');
 export const saveDraft = (draft) => idbSet('greeting_draft', draft);
 export const loadDraft = () => idbGet('greeting_draft');
 
-export async function unlockAchievement(id, label) {
-  const current = (await idbGet('achievements')) || {};
-  if (current[id]) return { unlocked: false, all: current };
-  current[id] = { label, unlockedAt: Date.now() };
-  await idbSet('achievements', current);
-  return { unlocked: true, all: current };
+let achievementQueue = Promise.resolve();
+
+export function unlockAchievement(id, label) {
+  const run = async () => {
+    const current = (await idbGet('achievements')) || {};
+    if (current[id]) return { unlocked: false, all: current };
+    const next = { ...current, [id]: { label, unlockedAt: Date.now() } };
+    const ok = await idbSet('achievements', next);
+    if (!ok) return { unlocked: false, all: current };
+    return { unlocked: true, all: next };
+  };
+  const p = achievementQueue.then(run, run);
+  achievementQueue = p.catch(() => {});
+  return p;
 }
 
 export async function loadAchievements() {

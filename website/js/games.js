@@ -14,7 +14,7 @@ import {
   unlockAchievement,
   loadAchievements,
 } from './storage.js';
-import { formatTemplate, buildShareUrl } from './presets.js';
+import { formatTemplate, buildShareUrl, sanitizeText } from './presets.js';
 
 const SURPRISE_GIFTS = [
   {
@@ -93,7 +93,6 @@ export class InteractiveController {
 
     // Voice recorder state
     this.mediaRecorder = null;
-    this.mediaChunks = [];
     this.recStream = null;
     this.recAnalyser = null;
     this.recRaf = null;
@@ -101,10 +100,39 @@ export class InteractiveController {
     this.recAudioUrl = null;
     this.playingAudio = null;
 
+    // Voice button UI state tracker
+    this.activeVoiceUi = null;
+    this.voiceUiGen = 0;
+    this._startingVoice = false;
+    if (this.audio && typeof this.audio.stopVoice === 'function' && !this.audio.__mwVoiceResetHooked) {
+      const origStopVoice = this.audio.stopVoice.bind(this.audio);
+      this.audio.stopVoice = (...args) => {
+        const res = origStopVoice(...args);
+        if (!this._startingVoice) this.resetVoiceButtons();
+        return res;
+      };
+      this.audio.__mwVoiceResetHooked = true;
+    }
+
     this.toastEl = document.getElementById('game-toast');
     this.initStaticBindings();
     this.restoreVoiceWish();
     this.refreshAchievements();
+  }
+
+  resetVoiceButtons() {
+    this.voiceUiGen = (this.voiceUiGen || 0) + 1;
+    const active = this.activeVoiceUi;
+    this.activeVoiceUi = null;
+    if (!active) return;
+    if (active.timer) {
+      clearTimeout(active.timer);
+      active.timer = null;
+    }
+    if (active.btn) active.btn.disabled = false;
+    if (active.lbl && active.origText !== undefined) {
+      active.lbl.textContent = active.origText;
+    }
   }
 
   async downloadPostcardPng() {
@@ -117,8 +145,19 @@ export class InteractiveController {
     if (!ctx) return;
 
     try {
-      if (document.fonts && document.fonts.ready) await document.fonts.ready;
+      if (document.fonts && document.fonts.ready) {
+        await Promise.race([
+          document.fonts.ready,
+          new Promise((resolve) => setTimeout(resolve, 2000)),
+        ]);
+      }
     } catch { /* ignore */ }
+
+    const hexToRgb = (hex, fallback) => {
+      const m = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(String(hex || '').trim());
+      if (!m) return fallback;
+      return `${parseInt(m[1], 16)}, ${parseInt(m[2], 16)}, ${parseInt(m[3], 16)}`;
+    };
 
     const themeId = (this.config && this.config.themeId) || 'midnight-gold';
     const isLight = themeId === 'frost-day';
@@ -127,9 +166,12 @@ export class InteractiveController {
       text_primary: '#f6ebda', text_muted: '#c4dcf2', accent: '#f2b95c', highlight: '#ef5b67',
     };
     const preset = (this.config && this.config.preset) || { label: 'Сімейний' };
-    const accentColor = isLight ? '#9e4f12' : (themeId === 'midnight-gold' ? '#f5cb6e' : theme.accent);
-    const inkColor = isLight ? '#162e45' : '#fff8ec';
-    const mutedColor = isLight ? '#2c4964' : '#f0dfc4';
+    const accentColor = isLight ? '#9e4f12' : (theme.accent || '#f5cb6e');
+    const inkColor = isLight ? '#162e45' : (theme.text_primary || '#fff8ec');
+    const mutedColor = isLight ? '#2c4964' : (theme.text_muted || '#e8d8be');
+    const canvasRgb = hexToRgb(theme.bg_canvas, '7, 22, 43');
+    const surfaceRgb = hexToRgb(theme.bg_surface, '14, 36, 66');
+    const accentRgb = hexToRgb(accentColor, '242, 185, 92');
 
     const loadImg = (src) => new Promise((resolve) => {
       if (!src) return resolve(null);
@@ -157,9 +199,9 @@ export class InteractiveController {
         scrim.addColorStop(0.55, 'rgba(244, 248, 252, 0.80)');
         scrim.addColorStop(1, 'rgba(245, 235, 217, 0.82)');
       } else {
-        scrim.addColorStop(0, `rgba(${themeId === 'emerald-frost' ? '6,25,20' : themeId === 'crimson-hearth' ? '25,8,14' : '11,22,40'}, 0.64)`);
-        scrim.addColorStop(0.55, `rgba(${themeId === 'emerald-frost' ? '13,41,33' : themeId === 'crimson-hearth' ? '41,17,25' : '22,16,12'}, 0.76)`);
-        scrim.addColorStop(1, `rgba(${themeId === 'emerald-frost' ? '6,25,20' : themeId === 'crimson-hearth' ? '25,8,14' : '11,22,40'}, 0.72)`);
+        scrim.addColorStop(0, `rgba(${canvasRgb}, 0.68)`);
+        scrim.addColorStop(0.55, `rgba(${surfaceRgb}, 0.78)`);
+        scrim.addColorStop(1, `rgba(${canvasRgb}, 0.74)`);
       }
       ctx.fillStyle = scrim;
       ctx.fillRect(0, 0, W, H);
@@ -184,14 +226,14 @@ export class InteractiveController {
 
     // 2. Frosted editorial glass panel inside card
     roundRect(42, 42, W - 84, H - 84, 28);
-    ctx.fillStyle = isLight ? 'rgba(255, 252, 246, 0.72)' : 'rgba(20, 14, 10, 0.56)';
+    ctx.fillStyle = isLight ? 'rgba(255, 252, 246, 0.72)' : `rgba(${surfaceRgb}, 0.62)`;
     ctx.fill();
-    ctx.strokeStyle = isLight ? 'rgba(158, 79, 18, 0.52)' : (themeId === 'emerald-frost' ? 'rgba(63,227,184,0.58)' : 'rgba(242,206,128,0.68)');
+    ctx.strokeStyle = isLight ? 'rgba(158, 79, 18, 0.52)' : `rgba(${accentRgb}, 0.64)`;
     ctx.lineWidth = 2.5;
     ctx.stroke();
 
     roundRect(54, 54, W - 108, H - 108, 22);
-    ctx.strokeStyle = isLight ? 'rgba(158, 79, 18, 0.25)' : 'rgba(255, 232, 180, 0.28)';
+    ctx.strokeStyle = isLight ? 'rgba(158, 79, 18, 0.25)' : `rgba(${accentRgb}, 0.28)`;
     ctx.lineWidth = 1;
     ctx.stroke();
 
@@ -221,50 +263,81 @@ export class InteractiveController {
     const maxTextW = hasPhoto ? 660 : 940;
 
     if (hasPhoto) {
-      const cx = 250;
-      const cy = H / 2 - 8;
-      const rad = 148;
+      const cx = 236;
+      const cy = H / 2;
+      const rad = 144;
+      const isArch = this.personalPhoto && this.personalPhoto.frame === 'arch';
+      const drawArchPath = (ax, ay, aw, ah) => {
+        const r = aw / 2;
+        ctx.beginPath();
+        ctx.moveTo(ax, ay + ah);
+        ctx.lineTo(ax, ay + r);
+        ctx.arc(ax + r, ay + r, r, Math.PI, 0, false);
+        ctx.lineTo(ax + aw, ay + ah);
+        ctx.closePath();
+      };
+
       ctx.save();
       ctx.shadowColor = 'rgba(0,0,0,0.45)';
       ctx.shadowBlur = 24;
-      ctx.beginPath();
-      ctx.arc(cx, cy, rad + 8, 0, Math.PI * 2);
+      if (isArch) {
+        const outer = (rad + 8) * 2;
+        drawArchPath(cx - rad - 8, cy - rad - 8, outer, outer);
+      } else {
+        ctx.beginPath();
+        ctx.arc(cx, cy, rad + 8, 0, Math.PI * 2);
+      }
       ctx.fillStyle = accentColor;
       ctx.fill();
       ctx.restore();
 
       ctx.save();
-      ctx.beginPath();
-      ctx.arc(cx, cy, rad, 0, Math.PI * 2);
-      ctx.clip();
-      const pr = Math.max((rad * 2) / photoImg.width, (rad * 2) / photoImg.height);
-      const pw = photoImg.width * pr;
-      const ph = photoImg.height * pr;
-      ctx.drawImage(photoImg, cx - pw / 2, cy - ph / 2, pw, ph);
+      if (isArch) {
+        const inner = rad * 2;
+        drawArchPath(cx - rad, cy - rad, inner, inner);
+        ctx.clip();
+        ctx.fillStyle = `rgb(${canvasRgb})`;
+        ctx.fillRect(cx - rad, cy - rad, inner, inner);
+        // Baked arch in photo-editor.js sits inside 28px margins of 320x320 (inner ratio 0.825)
+        const scale = inner / (0.825 * Math.min(photoImg.width, photoImg.height));
+        const pw = photoImg.width * scale;
+        const ph = photoImg.height * scale;
+        ctx.drawImage(photoImg, cx - pw / 2, cy - ph / 2, pw, ph);
+      } else {
+        ctx.beginPath();
+        ctx.arc(cx, cy, rad, 0, Math.PI * 2);
+        ctx.clip();
+        const pr = Math.max((rad * 2) / photoImg.width, (rad * 2) / photoImg.height);
+        const pw = photoImg.width * pr;
+        const ph = photoImg.height * pr;
+        ctx.drawImage(photoImg, cx - pw / 2, cy - ph / 2, pw, ph);
+      }
       ctx.restore();
     }
 
     // 4. Preset pill badge
     ctx.textAlign = 'center';
     const badgeLabel = preset.label || 'Сімейний';
-    ctx.font = '700 18px Nunito, sans-serif';
-    const bw = Math.max(120, ctx.measureText(badgeLabel).width + 36);
-    roundRect(tx - bw / 2, 82, bw, 34, 17);
-    ctx.fillStyle = isLight ? 'rgba(158, 79, 18, 0.14)' : 'rgba(255, 224, 150, 0.18)';
+    ctx.font = '700 17px Nunito, sans-serif';
+    const bw = Math.min(maxTextW, Math.max(120, ctx.measureText(badgeLabel).width + 36));
+    const badgeY = 66;
+    roundRect(tx - bw / 2, badgeY, bw, 30, 15);
+    ctx.fillStyle = isLight ? 'rgba(158, 79, 18, 0.14)' : `rgba(${accentRgb}, 0.16)`;
     ctx.fill();
     ctx.strokeStyle = accentColor;
     ctx.lineWidth = 1.2;
     ctx.stroke();
     ctx.fillStyle = accentColor;
-    ctx.fillText(badgeLabel, tx, 105);
+    ctx.fillText(badgeLabel, tx, badgeY + 21, bw - 16);
 
     // 5. Monumental glowing 2027
+    const yearY = 158;
     ctx.save();
-    ctx.shadowColor = isLight ? 'rgba(158, 79, 18, 0.25)' : 'rgba(245, 203, 110, 0.45)';
+    ctx.shadowColor = isLight ? 'rgba(158, 79, 18, 0.25)' : `rgba(${accentRgb}, 0.42)`;
     ctx.shadowBlur = 18;
     ctx.fillStyle = accentColor;
-    ctx.font = '700 84px "Yeseva One", Georgia, serif';
-    ctx.fillText('2027', tx, 198);
+    ctx.font = '700 68px "Yeseva One", Georgia, serif';
+    ctx.fillText('2027', tx, yearY, maxTextW);
     ctx.restore();
 
     const wrapLines = (text, maxWidth, font, maxLines = 4) => {
@@ -272,11 +345,28 @@ export class InteractiveController {
       const words = String(text || '').split(/\s+/).filter(Boolean);
       const out = [];
       let line = '';
+      const pushWord = (word) => {
+        if (ctx.measureText(word).width <= maxWidth) {
+          line = word;
+          return;
+        }
+        let chunk = '';
+        for (const ch of Array.from(word)) {
+          const nextChunk = chunk + ch;
+          if (ctx.measureText(nextChunk).width > maxWidth && chunk) {
+            out.push(chunk);
+            chunk = ch;
+          } else {
+            chunk = nextChunk;
+          }
+        }
+        line = chunk;
+      };
       for (const w of words) {
         const test = line ? `${line} ${w}` : w;
-        if (ctx.measureText(test).width > maxWidth && line) {
-          out.push(line);
-          line = w;
+        if (ctx.measureText(test).width > maxWidth) {
+          if (line) out.push(line);
+          pushWord(w);
         } else {
           line = test;
         }
@@ -284,7 +374,11 @@ export class InteractiveController {
       if (line) out.push(line);
       if (out.length > maxLines) {
         out.length = maxLines;
-        out[maxLines - 1] = out[maxLines - 1].replace(/\.*$/, '') + '…';
+        let last = out[maxLines - 1].replace(/\.*$/, '');
+        while (last.length > 1 && ctx.measureText(`${last}…`).width > maxWidth) {
+          last = Array.from(last).slice(0, -1).join('');
+        }
+        out[maxLines - 1] = `${last}…`;
       }
       return out;
     };
@@ -299,66 +393,114 @@ export class InteractiveController {
     const customMsg = (msgEl && !msgEl.hidden && msgEl.textContent) || '';
     const fromTxt = (fromEl && !fromEl.hidden && fromEl.textContent) || '';
 
-    // 6. Wrapped title
+    // 6. Wrapped title (sequential dynamic Y inside safe box y <= 576)
+    const titleFont = '700 34px "Yeseva One", Georgia, serif';
+    const titleLH = 39;
+    const titleY = 202;
     ctx.fillStyle = inkColor;
-    const tLines = wrapLines(titleTxt, maxTextW, '700 40px "Yeseva One", Georgia, serif', 2);
-    tLines.forEach((ln, i) => ctx.fillText(ln, tx, 258 + i * 46));
-    let curY = 258 + tLines.length * 46 + 12;
+    ctx.font = titleFont;
+    const tLines = wrapLines(titleTxt, maxTextW, titleFont, 2);
+    tLines.forEach((ln, i) => ctx.fillText(ln, tx, titleY + i * titleLH, maxTextW));
+    let bottomY = titleY + Math.max(0, tLines.length - 1) * titleLH + 10;
 
     // 7. Body copy (+ optional personal message)
+    const bodyFont = '600 19px Nunito, sans-serif';
+    const bodyLH = 25;
+    const bodyY = bottomY + 28;
     ctx.fillStyle = mutedColor;
-    const bLines = wrapLines(bodyTxt, maxTextW, '600 22px Nunito, sans-serif', customMsg ? 2 : 3);
-    bLines.forEach((ln, i) => ctx.fillText(ln, tx, curY + i * 31));
-    curY += bLines.length * 31 + 14;
+    ctx.font = bodyFont;
+    const bLines = wrapLines(bodyTxt, maxTextW, bodyFont, 3);
+    bLines.forEach((ln, i) => ctx.fillText(ln, tx, bodyY + i * bodyLH, maxTextW));
+    if (bLines.length > 0) {
+      bottomY = bodyY + (bLines.length - 1) * bodyLH + 8;
+    }
 
     if (customMsg) {
-      const mLines = wrapLines(`«${customMsg}»`, maxTextW - 40, 'italic 600 20px Georgia, serif', 2);
-      const qh = mLines.length * 28 + 18;
-      roundRect(tx - (maxTextW - 20) / 2, curY - 22, maxTextW - 20, qh, 12);
-      ctx.fillStyle = isLight ? 'rgba(22, 46, 69, 0.06)' : 'rgba(255, 240, 210, 0.09)';
+      const msgFont = 'italic 600 18px Georgia, serif';
+      const msgLH = 23;
+      const msgInnerW = maxTextW - 40;
+      const mLines = wrapLines(`«${customMsg}»`, msgInnerW, msgFont, 2);
+      const boxTop = bottomY + 10;
+      const qh = mLines.length * msgLH + 16;
+      const msgY = boxTop + 23;
+      roundRect(tx - (maxTextW - 20) / 2, boxTop, maxTextW - 20, qh, 12);
+      ctx.fillStyle = isLight ? 'rgba(22, 46, 69, 0.06)' : `rgba(${canvasRgb}, 0.36)`;
       ctx.fill();
       ctx.fillStyle = inkColor;
-      mLines.forEach((ln, i) => ctx.fillText(ln, tx, curY + i * 28));
-      curY += qh + 8;
+      ctx.font = msgFont;
+      mLines.forEach((ln, i) => ctx.fillText(ln, tx, msgY + i * msgLH, msgInnerW));
+      bottomY = boxTop + qh;
     }
 
-    // 8. Wish pills row
+    // 8. Wish pills (wrap onto 2 rows if wider than maxTextW, monochrome glyphs)
     const SHORT_WISH = {
-      peace: '✦ Мир', health: '♥ Здоровʼя', money: '◈ Достаток',
-      love: '❤ Кохання', career: '★ Успіх', travel: '✿ Подорожі',
+      peace: '✦ Мир',
+      health: '◇ Здоровʼя',
+      money: '◈ Достаток',
+      love: '♡ Кохання',
+      career: '★ Успіх',
+      travel: '◎ Подорожі',
     };
     const chosen = ((this.config && this.config.wishes) || ['peace', 'health', 'money', 'love']).slice(0, 4);
-    ctx.font = '700 17px Nunito, sans-serif';
-    const gap = 12;
-    const pillWidths = chosen.map((id) => ctx.measureText(SHORT_WISH[id] || id).width + 28);
-    const totalPW = pillWidths.reduce((a, b) => a + b, 0) + gap * (chosen.length - 1);
-    let px = tx - totalPW / 2;
-    const py = Math.max(curY + 8, 434);
-    chosen.forEach((id, idx) => {
-      const pw = pillWidths[idx];
-      roundRect(px, py, pw, 34, 17);
-      ctx.fillStyle = isLight ? 'rgba(158, 79, 18, 0.11)' : 'rgba(255, 232, 180, 0.14)';
-      ctx.fill();
-      ctx.strokeStyle = isLight ? 'rgba(158, 79, 18, 0.42)' : 'rgba(242, 206, 128, 0.44)';
-      ctx.lineWidth = 1;
-      ctx.stroke();
-      ctx.fillStyle = inkColor;
-      ctx.fillText(SHORT_WISH[id] || id, px + pw / 2, py + 23);
-      px += pw + gap;
+    ctx.font = '700 16px Nunito, sans-serif';
+    const gap = 10;
+    const rowGap = 8;
+    const pillH = 30;
+    const pills = chosen.map((id) => {
+      const label = SHORT_WISH[id] || id;
+      const pw = Math.min(maxTextW, ctx.measureText(label).width + 26);
+      return { label, pw };
     });
+    const pillRows = [];
+    let curRow = [];
+    let curRowW = 0;
+    for (const pill of pills) {
+      const nextW = curRow.length === 0 ? pill.pw : curRowW + gap + pill.pw;
+      if (curRow.length > 0 && nextW > maxTextW) {
+        pillRows.push({ items: curRow, width: curRowW });
+        curRow = [pill];
+        curRowW = pill.pw;
+      } else {
+        curRow.push(pill);
+        curRowW = nextW;
+      }
+    }
+    if (curRow.length > 0) pillRows.push({ items: curRow, width: curRowW });
 
-    // 9. Sender signature & live site watermark
+    const pillsY = bottomY + 12;
+    pillRows.forEach((row, rIdx) => {
+      let px = tx - row.width / 2;
+      const py = pillsY + rIdx * (pillH + rowGap);
+      row.items.forEach((pill) => {
+        roundRect(px, py, pill.pw, pillH, 15);
+        ctx.fillStyle = isLight ? 'rgba(158, 79, 18, 0.11)' : `rgba(${accentRgb}, 0.14)`;
+        ctx.fill();
+        ctx.strokeStyle = isLight ? 'rgba(158, 79, 18, 0.42)' : `rgba(${accentRgb}, 0.44)`;
+        ctx.lineWidth = 1;
+        ctx.stroke();
+        ctx.fillStyle = inkColor;
+        ctx.fillText(pill.label, px + pill.pw / 2, py + 21, pill.pw - 14);
+        px += pill.pw + gap;
+      });
+    });
+    bottomY = pillRows.length > 0
+      ? pillsY + pillRows.length * pillH + (pillRows.length - 1) * rowGap
+      : pillsY;
+
+    // 9. Sender signature & live site watermark (strictly inside y <= 576)
+    const watermarkY = Math.min(560, Math.max(bottomY + 26, 550));
     if (fromTxt) {
+      const fromY = Math.min(watermarkY - 26, bottomY + 34);
       ctx.fillStyle = accentColor;
-      ctx.font = 'italic 700 28px Georgia, serif';
-      ctx.fillText(fromTxt, tx, 518);
+      ctx.font = 'italic 700 24px Georgia, serif';
+      ctx.fillText(fromTxt, tx, fromY, maxTextW);
     }
     ctx.fillStyle = mutedColor;
-    ctx.font = '600 16px Nunito, sans-serif';
+    ctx.font = '600 15px Nunito, sans-serif';
     const liveHost = (window.location.host && !/127\.0\.0\.1|localhost/.test(window.location.host))
       ? `${window.location.host}${window.location.pathname.replace(/\/$/, '')}`
       : 'jekvolk.github.io/magicwish-2027';
-    ctx.fillText(`MagicWish 2027 · ${liveHost}`, tx, 558);
+    ctx.fillText(`MagicWish 2027 · ${liveHost}`, tx, watermarkY, maxTextW);
 
     c.toBlob((blob) => {
       if (!blob) {
@@ -478,6 +620,7 @@ export class InteractiveController {
         this.showToast('Санчата помчали засніженим двором.');
         setTimeout(() => {
           const r2 = sledBtn.getBoundingClientRect();
+          if (r2.width === 0 || r2.height === 0) return;
           this.vfx.spawnSnowSpray(r2.left + r2.width * 0.4, r2.bottom - 10, 26);
         }, 520);
         setTimeout(() => {
@@ -584,6 +727,7 @@ export class InteractiveController {
       surpriseDlg.addEventListener('close', () => {
         this.audio.stopVoice();
         this.audio.stopSpeech();
+        this.resetVoiceButtons();
       });
     }
     if (listenSurpriseBtn) {
@@ -631,17 +775,24 @@ export class InteractiveController {
         this.audio.unlock();
         this.audio.playSfx('magic_sparkle');
         const rect = treeZone.getBoundingClientRect();
-        const xPct = ((e.clientX - rect.left) / Math.max(1, rect.width)) * 100;
-        const yPct = ((e.clientY - rect.top) / Math.max(1, rect.height)) * 100;
+        const isKeyboard = e.detail === 0;
+        const xPct = isKeyboard
+          ? 14 + Math.random() * 72
+          : Math.max(8, Math.min(92, ((e.clientX - rect.left) / Math.max(1, rect.width)) * 100));
+        const yPct = isKeyboard
+          ? 14 + Math.random() * 72
+          : Math.max(8, Math.min(92, ((e.clientY - rect.top) / Math.max(1, rect.height)) * 100));
         const dot = document.createElement('span');
         dot.className = 'tree-bauble';
-        dot.style.left = `${Math.max(8, Math.min(92, xPct))}%`;
-        dot.style.top = `${Math.max(8, Math.min(92, yPct))}%`;
+        dot.style.left = `${xPct}%`;
+        dot.style.top = `${yPct}%`;
         dot.style.backgroundColor = ornamentColors[this.treeOrnaments % ornamentColors.length];
         ornamentLayer.appendChild(dot);
         if (ornamentLayer.children.length > 18) ornamentLayer.removeChild(ornamentLayer.firstChild);
         this.treeOrnaments += 1;
-        this.vfx.spawnSparkBurst(e.clientX, e.clientY, '#f5b841', 16);
+        const burstX = isKeyboard ? rect.left + (rect.width * xPct) / 100 : e.clientX;
+        const burstY = isKeyboard ? rect.top + (rect.height * yPct) / 100 : e.clientY;
+        this.vfx.spawnSparkBurst(burstX, burstY, '#f5b841', 16);
         if (this.treeOrnaments === 5) {
           this.showToast('Ялинка сяє ще яскравіше.');
           this.awardAchievement('tree_master', 'Майстер ялинки');
@@ -853,6 +1004,7 @@ export class InteractiveController {
       });
       voiceDialog.addEventListener('close', () => {
         this.stopRecording();
+        this.resetVoiceButtons();
         if (this.playingAudio) {
           this.playingAudio.pause();
           this.playingAudio = null;
@@ -874,9 +1026,19 @@ export class InteractiveController {
         this.audio.playSfx('gift_open');
         coverWrap.hidden = true;
         cardWrap.hidden = false;
+        revealBtn.setAttribute('aria-expanded', 'true');
         if (finaleScene) finaleScene.classList.add('is-card-open');
         document.body.classList.add('has-finale-card');
         this.vfx.launchSalvo(4);
+        if (closeCardBtn) {
+          closeCardBtn.focus();
+        } else {
+          const titleEl = document.getElementById('card-title');
+          if (titleEl) {
+            titleEl.setAttribute('tabindex', '-1');
+            titleEl.focus();
+          }
+        }
       });
     }
     if (closeCardBtn && cardWrap && coverWrap) {
@@ -884,7 +1046,10 @@ export class InteractiveController {
         e.stopPropagation();
         cardWrap.hidden = true;
         coverWrap.hidden = false;
-        revealBtn?.setAttribute('aria-expanded', 'false');
+        if (revealBtn) {
+          revealBtn.setAttribute('aria-expanded', 'false');
+          revealBtn.focus();
+        }
         if (finaleScene) finaleScene.classList.remove('is-card-open');
         document.body.classList.remove('has-finale-card');
       });
@@ -914,20 +1079,27 @@ export class InteractiveController {
       const lbl = btn.querySelector('span') || btn;
       const origText = lbl.dataset.origLabel || lbl.textContent;
       lbl.dataset.origLabel = origText;
-      if (this.voiceRestoreTimer) {
-        clearTimeout(this.voiceRestoreTimer);
-        this.voiceRestoreTimer = null;
-      }
+      this.resetVoiceButtons();
+      const myGen = this.voiceUiGen;
+      const uiState = { btn, lbl, origText, timer: null };
+      this.activeVoiceUi = uiState;
       btn.disabled = true;
       lbl.textContent = 'Грає...';
-      const ok = await this.audio.playVoiceGreeting(role, { forcePlay: true });
+      this._startingVoice = true;
+      let ok = false;
+      try {
+        const playPromise = this.audio.playVoiceGreeting(role, { forcePlay: true });
+        this._startingVoice = false;
+        ok = await playPromise;
+      } catch {
+        this._startingVoice = false;
+        ok = false;
+      }
+      if (this.voiceUiGen !== myGen || this.activeVoiceUi !== uiState) return;
       const restore = () => {
-        if (this.voiceRestoreTimer) {
-          clearTimeout(this.voiceRestoreTimer);
-          this.voiceRestoreTimer = null;
+        if (this.voiceUiGen === myGen && this.activeVoiceUi === uiState) {
+          this.resetVoiceButtons();
         }
-        btn.disabled = false;
-        lbl.textContent = origText;
       };
       if (!ok) {
         this.showToast('Не вдалося відтворити голосове привітання. Спробуй ще раз.');
@@ -937,9 +1109,9 @@ export class InteractiveController {
       if (this.audio.activeVoice) {
         this.audio.activeVoice.addEventListener('ended', restore, { once: true });
         this.audio.activeVoice.addEventListener('error', restore, { once: true });
-        this.voiceRestoreTimer = setTimeout(restore, 24000);
+        uiState.timer = setTimeout(restore, 24000);
       } else {
-        this.voiceRestoreTimer = setTimeout(restore, 2000);
+        uiState.timer = setTimeout(restore, 2000);
       }
     };
     if (voicePlayBtn) {
@@ -1099,8 +1271,9 @@ export class InteractiveController {
       this.capsuleBadge.classList.toggle('is-fulfilled', fulfilled);
     }
     if (this.capsuleNotePreview) {
-      if (meta.note) {
-        this.capsuleNotePreview.textContent = `«${meta.note}»`;
+      const cleanNote = sanitizeText(meta.note || '', 320);
+      if (cleanNote) {
+        this.capsuleNotePreview.textContent = `«${cleanNote}»`;
         this.capsuleNotePreview.hidden = false;
       } else {
         this.capsuleNotePreview.hidden = true;
@@ -1109,36 +1282,49 @@ export class InteractiveController {
     if (this.capsuleFulfillBtn) {
       this.capsuleFulfillBtn.textContent = fulfilled ? 'Повернути в очікування' : 'Збулося у 2027!';
     }
+    if (this.delBtn) {
+      this.delBtn.disabled = false;
+    }
   }
 
   async saveCapsuleNote() {
-    const note = (this.capsuleNoteInput?.value || '').trim();
+    const myGen = (this.capsuleGen || 0);
+    const note = sanitizeText(this.capsuleNoteInput?.value || '', 320);
     const existing = this.capsuleMeta || (await loadCapsuleMeta()) || {};
+    if (myGen !== (this.capsuleGen || 0)) return;
     if (!note && !existing.hasAudio && !this.recBlob) {
       if (this.voiceStatus) this.voiceStatus.textContent = 'Напиши кілька слів або запиши голос для капсули.';
       return;
     }
-    this.capsuleMeta = {
+    const nextMeta = {
       ...existing,
       note,
       hasAudio: Boolean(existing.hasAudio || this.recBlob),
       savedAt: existing.savedAt || Date.now(),
     };
-    await saveCapsuleMeta(this.capsuleMeta);
+    this.capsuleMeta = nextMeta;
+    await saveCapsuleMeta(nextMeta);
+    if (myGen !== (this.capsuleGen || 0)) return;
+    if (this.capsuleNoteInput) this.capsuleNoteInput.value = note;
     this.renderCapsuleCard(this.capsuleMeta);
+    if (this.delBtn) this.delBtn.disabled = false;
     if (this.voiceStatus) this.voiceStatus.textContent = 'Капсулу часу 2027 збережено у цьому браузері!';
     this.audio.playSfx('magic_sparkle');
   }
 
   async toggleCapsuleFulfilled() {
+    const myGen = (this.capsuleGen || 0);
     const existing = this.capsuleMeta || (await loadCapsuleMeta()) || { savedAt: Date.now() };
+    if (myGen !== (this.capsuleGen || 0)) return;
     const next = !existing.fulfilled;
-    this.capsuleMeta = {
+    const nextMeta = {
       ...existing,
       fulfilled: next,
       fulfilledAt: next ? Date.now() : null,
     };
-    await saveCapsuleMeta(this.capsuleMeta);
+    this.capsuleMeta = nextMeta;
+    await saveCapsuleMeta(nextMeta);
+    if (myGen !== (this.capsuleGen || 0)) return;
     this.renderCapsuleCard(this.capsuleMeta);
     if (next) {
       this.audio.playSfx('holiday_chimes');
@@ -1201,7 +1387,7 @@ export class InteractiveController {
         return;
       }
       this.recStream = stream;
-      this.mediaChunks = [];
+      const chunks = [];
       const candidates = ['audio/mp4', 'audio/webm;codecs=opus', 'audio/ogg;codecs=opus', 'audio/webm'];
       const pickedMime = (typeof MediaRecorder !== 'undefined' && MediaRecorder.isTypeSupported)
         ? candidates.find((m) => MediaRecorder.isTypeSupported(m))
@@ -1210,9 +1396,13 @@ export class InteractiveController {
       this.mediaRecorder = mr;
       const myCapsuleGen = (this.capsuleGen = this.capsuleGen || 0);
       mr.ondataavailable = (ev) => {
-        if (ev.data && ev.data.size > 0) this.mediaChunks.push(ev.data);
+        if (ev.data && ev.data.size > 0) chunks.push(ev.data);
       };
       mr.onerror = () => {
+        if (this.maxRecTimer) {
+          clearTimeout(this.maxRecTimer);
+          this.maxRecTimer = null;
+        }
         this.stopStream();
         this.recBtn.disabled = false;
         this.stopBtn.disabled = true;
@@ -1220,12 +1410,12 @@ export class InteractiveController {
       };
       mr.onstop = async () => {
         const mime = mr.mimeType || pickedMime || 'audio/webm';
-        const blob = new Blob(this.mediaChunks, { type: mime });
+        const blob = new Blob(chunks, { type: mime });
         const dur = Math.max(1, Math.round((Date.now() - this.recStartAt) / 1000));
         this.stopStream();
         this.drawIdleWave();
         if ((this.capsuleGen || 0) !== myCapsuleGen) return;
-        await saveVoiceWish(blob, dur);
+        const saved = await saveVoiceWish(blob, dur);
         if ((this.capsuleGen || 0) !== myCapsuleGen) return;
         this.recBlob = blob;
         if (this.recAudioUrl) URL.revokeObjectURL(this.recAudioUrl);
@@ -1233,17 +1423,24 @@ export class InteractiveController {
         this.playBtn.disabled = false;
         if (this.dlBtn) this.dlBtn.disabled = false;
         this.delBtn.disabled = false;
-        const note = (this.capsuleNoteInput?.value || '').trim();
-        this.capsuleMeta = {
-          ...(this.capsuleMeta || {}),
-          hasAudio: true,
-          durationSec: dur,
-          note: note || this.capsuleMeta?.note || '',
-          savedAt: Date.now(),
-        };
-        await saveCapsuleMeta(this.capsuleMeta);
-        this.renderCapsuleCard(this.capsuleMeta);
-        this.voiceStatus.textContent = `Капсулу часу 2027 збережено (${dur} с)! Відкриєш наступного року.`;
+        if (saved === true) {
+          const note = sanitizeText(this.capsuleNoteInput?.value || '', 320);
+          this.capsuleMeta = {
+            ...(this.capsuleMeta || {}),
+            hasAudio: true,
+            durationSec: dur,
+            note: note || sanitizeText(this.capsuleMeta?.note || '', 320),
+            savedAt: Date.now(),
+            fulfilled: false,
+            fulfilledAt: null,
+          };
+          await saveCapsuleMeta(this.capsuleMeta);
+          if ((this.capsuleGen || 0) !== myCapsuleGen) return;
+          this.renderCapsuleCard(this.capsuleMeta);
+          this.voiceStatus.textContent = `Капсулу часу 2027 збережено (${dur} с)! Відкриєш наступного року.`;
+        } else {
+          this.voiceStatus.textContent = 'Запис не вдалося зберегти у браузері. Натисни «Завантажити», щоб зберегти файл на пристрій.';
+        }
       };
       this.recStartAt = Date.now();
       mr.start();
@@ -1253,6 +1450,7 @@ export class InteractiveController {
       if (this.maxRecTimer) clearTimeout(this.maxRecTimer);
       this.maxRecTimer = setTimeout(() => this.stopRecording(), 120000);
     } catch {
+      this.stopStream();
       this.recBtn.disabled = false;
       this.voiceStatus.textContent = 'Не вдалося отримати доступ до мікрофона. Перевір дозвіл або напиши нотатку нижче.';
     } finally {
@@ -1322,7 +1520,9 @@ export class InteractiveController {
   }
 
   async restoreVoiceWish() {
+    const myGen = (this.capsuleGen || 0);
     const [saved, meta] = await Promise.all([loadVoiceWish(), loadCapsuleMeta()]);
+    if (myGen !== (this.capsuleGen || 0)) return;
     const hasValidBlob = saved && saved.blob instanceof Blob;
     if (hasValidBlob) {
       this.recBlob = saved.blob;
@@ -1333,8 +1533,15 @@ export class InteractiveController {
       if (this.delBtn) this.delBtn.disabled = false;
     }
     this.capsuleMeta = meta || (hasValidBlob ? { hasAudio: true, durationSec: saved.durationSec || 1, savedAt: saved.savedAt || Date.now() } : null);
-    if (this.capsuleMeta?.note && this.capsuleNoteInput && !this.capsuleNoteInput.value) {
-      this.capsuleNoteInput.value = this.capsuleMeta.note;
+    const cleanNote = sanitizeText(this.capsuleMeta?.note || '', 320);
+    if (this.capsuleMeta && this.capsuleMeta.note !== cleanNote) {
+      this.capsuleMeta = { ...this.capsuleMeta, note: cleanNote };
+    }
+    if (cleanNote && this.capsuleNoteInput && !this.capsuleNoteInput.value) {
+      this.capsuleNoteInput.value = cleanNote;
+    }
+    if ((hasValidBlob || cleanNote) && this.delBtn) {
+      this.delBtn.disabled = false;
     }
     this.renderCapsuleCard(this.capsuleMeta);
     if (this.voiceStatus && this.capsuleMeta) {
@@ -1370,6 +1577,11 @@ export class InteractiveController {
   }
 
   async removeRecording() {
+    this.stopRecording();
+    if (this.playingAudio) {
+      this.playingAudio.pause();
+      this.playingAudio = null;
+    }
     this.capsuleGen = (this.capsuleGen || 0) + 1;
     await Promise.all([deleteVoiceWish(), deleteCapsuleMeta()]);
     this.recBlob = null;
@@ -1497,7 +1709,9 @@ export class InteractiveController {
       waLink.href = `https://wa.me/?text=${encodeURIComponent(`${shareText}: ${shareUrl}`)}`;
     }
     if (smsLink) {
-      smsLink.href = `sms:?&body=${encodeURIComponent(`${shareText}: ${shareUrl}`)}`;
+      const isIos = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+        (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      smsLink.href = `sms:${isIos ? '?&' : '?'}body=${encodeURIComponent(`${shareText}: ${shareUrl}`)}`;
     }
   }
 }

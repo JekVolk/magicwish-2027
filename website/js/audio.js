@@ -44,13 +44,21 @@ export class AudioManager {
     this.availableMusic = new Map(); // trackBase -> url or false
     this.availableSfx = new Map(); // sfxName -> url or false
     this.activeAudio = null;
+    this.activeAudioSceneId = null;
     this.fadingAudio = null;
     this.activeVoice = null;
+    this._voiceCleanup = null;
+    this.voiceGen = 0;
+    this.speechGen = 0;
+    this.activeSfx = new Set();
+    this._pausedByHidden = false;
+    this._pausedVoiceByHidden = false;
     this.isDucked = false;
     this.cachedUkVoice = null;
     this.fadeTimer = null;
     this.probed = false;
     this.onChange = null;
+    this.onVoiceStop = null;
     this._initSpeechVoices();
   }
 
@@ -123,7 +131,40 @@ export class AudioManager {
     SFX_NAMES.forEach((name) => this.availableSfx.set(name, `assets/audio/sfx/${name}.mp3`));
   }
 
+  _clearFadeTimer() {
+    if (this.fadeTimer) {
+      clearInterval(this.fadeTimer);
+      this.fadeTimer = null;
+    }
+  }
+
+  _stopAllSfx() {
+    const list = Array.from(this.activeSfx);
+    this.activeSfx.clear();
+    for (const sfx of list) {
+      try {
+        sfx.pause();
+        sfx.currentTime = 0;
+        sfx.removeAttribute('src');
+        sfx.load();
+      } catch {
+        // ignore
+      }
+    }
+  }
+
   pauseForHidden() {
+    this._clearFadeTimer();
+    if (this.fadingAudio) {
+      try {
+        this.fadingAudio.pause();
+        this.fadingAudio.removeAttribute('src');
+        this.fadingAudio.load();
+      } catch {
+        // ignore
+      }
+      this.fadingAudio = null;
+    }
     if (this.activeAudio && !this.activeAudio.paused) {
       this._pausedByHidden = true;
       this.activeAudio.pause();
@@ -132,6 +173,7 @@ export class AudioManager {
       this._pausedVoiceByHidden = true;
       this.activeVoice.pause();
     }
+    this._stopAllSfx();
     this.stopSpeech();
   }
 
@@ -169,19 +211,33 @@ export class AudioManager {
   setEnabled(on) {
     this.enabled = Boolean(on);
     if (!this.enabled) {
+      this._clearFadeTimer();
+      this._pausedByHidden = false;
       if (this.activeAudio) {
         this.activeAudio.pause();
       }
       if (this.fadingAudio) {
-        this.fadingAudio.pause();
+        try {
+          this.fadingAudio.pause();
+          this.fadingAudio.removeAttribute('src');
+          this.fadingAudio.load();
+        } catch {
+          // ignore
+        }
+        this.fadingAudio = null;
       }
+      this._stopAllSfx();
       this.stopVoice();
       this.stopSpeech();
     } else if (this.unlocked) {
       if (this.ctx && this.ctx.state === 'suspended') {
         this.ctx.resume().catch(() => {});
       }
-      if (this.currentSceneId) {
+      if (this.activeAudio && this.activeAudioSceneId === this.currentSceneId) {
+        this.activeAudio.volume = this.getTargetMusicVol();
+        const p = this.activeAudio.play();
+        if (p && typeof p.catch === 'function') p.catch(() => {});
+      } else if (this.currentSceneId) {
         this.playSceneMusic(this.currentSceneId);
       }
     }
@@ -214,17 +270,14 @@ export class AudioManager {
       if (playPromise && typeof playPromise.catch === 'function') {
         playPromise.catch(() => {});
       }
-      this.crossfadeTo(next);
+      this.crossfadeTo(next, sceneId);
     } catch {
       // ignore playback issues
     }
   }
 
-  crossfadeTo(nextAudio) {
-    if (this.fadeTimer) {
-      clearInterval(this.fadeTimer);
-      this.fadeTimer = null;
-    }
+  crossfadeTo(nextAudio, sceneId = this.currentSceneId) {
+    this._clearFadeTimer();
     if (this.fadingAudio) {
       try {
         this.fadingAudio.pause();
@@ -235,6 +288,7 @@ export class AudioManager {
     const prev = this.activeAudio;
     this.fadingAudio = prev;
     this.activeAudio = nextAudio;
+    this.activeAudioSceneId = sceneId;
 
     const steps = 18;
     const durationMs = 1100;
@@ -277,9 +331,21 @@ export class AudioManager {
       try {
         const audio = new Audio(url);
         audio.volume = this.sfxVolume;
+        this.activeSfx.add(audio);
+        const cleanupSfx = () => {
+          this.activeSfx.delete(audio);
+          audio.removeEventListener('ended', cleanupSfx);
+          audio.removeEventListener('error', cleanupSfx);
+        };
+        audio.addEventListener('ended', cleanupSfx);
+        audio.addEventListener('error', cleanupSfx);
         const p = audio.play();
         if (p && typeof p.catch === 'function') {
-          p.catch(() => this.playSynthFallback(name));
+          p.catch(() => {
+            const wasTracked = this.activeSfx.has(audio);
+            cleanupSfx();
+            if (wasTracked && this.enabled) this.playSynthFallback(name);
+          });
         }
         return;
       } catch {
@@ -290,6 +356,13 @@ export class AudioManager {
   }
 
   stopVoice() {
+    this.voiceGen = (this.voiceGen || 0) + 1;
+    this._pausedVoiceByHidden = false;
+    if (typeof this._voiceCleanup === 'function') {
+      const cleanup = this._voiceCleanup;
+      this._voiceCleanup = null;
+      cleanup();
+    }
     if (this.activeVoice) {
       try {
         this.activeVoice.pause();
@@ -302,6 +375,7 @@ export class AudioManager {
       this.activeVoice = null;
     }
     this.applyDucking(false);
+    if (typeof this.onVoiceStop === 'function') this.onVoiceStop();
   }
 
   async playVoiceClip(clipId, { forcePlay = false, fallbackText = '' } = {}) {
@@ -327,21 +401,31 @@ export class AudioManager {
     v.preload = 'auto';
     this.activeVoice = v;
     const onDone = () => {
+      cleanup();
       if (this.activeVoice === v) {
         this.activeVoice = null;
         this.applyDucking(false);
+        if (typeof this.onVoiceStop === 'function') this.onVoiceStop();
       }
     };
-    v.addEventListener('ended', onDone, { once: true });
-    v.addEventListener('error', () => {
+    const onError = () => {
       onDone();
       if (fallbackText && this.voiceGen === myGen) {
-        this.speakText(fallbackText);
+        this.speakText(fallbackText, { forcePlay });
       }
-    }, { once: true });
+    };
+    const cleanup = () => {
+      v.removeEventListener('ended', onDone);
+      v.removeEventListener('error', onError);
+      if (this._voiceCleanup === cleanup) this._voiceCleanup = null;
+    };
+    this._voiceCleanup = cleanup;
+    v.addEventListener('ended', onDone, { once: true });
+    v.addEventListener('error', onError, { once: true });
     try {
       await v.play();
       if (this.voiceGen !== myGen) {
+        cleanup();
         v.pause();
         return false;
       }
@@ -350,7 +434,7 @@ export class AudioManager {
     } catch {
       onDone();
       if (fallbackText && this.voiceGen === myGen) {
-        return this.speakText(fallbackText);
+        return this.speakText(fallbackText, { forcePlay });
       }
       return false;
     }
@@ -366,6 +450,7 @@ export class AudioManager {
   }
 
   stopSpeech() {
+    this.speechGen = (this.speechGen || 0) + 1;
     try {
       if ('speechSynthesis' in window) window.speechSynthesis.cancel();
     } catch {
@@ -379,6 +464,7 @@ export class AudioManager {
     if (this.activeVoice && !this.activeVoice.paused) return false;
     try {
       this.stopSpeech();
+      const mySpeechGen = this.speechGen;
       const utter = new SpeechSynthesisUtterance(text);
       utter.lang = 'uk-UA';
       utter.rate = 0.98;
@@ -396,6 +482,7 @@ export class AudioManager {
       utter.voice = this.cachedUkVoice;
       this.applyDucking(true);
       utter.onend = () => {
+        if (this.speechGen !== mySpeechGen) return;
         if (!this.activeVoice) this.applyDucking(false);
       };
       utter.onerror = utter.onend;

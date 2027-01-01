@@ -12,11 +12,17 @@ export const PHOTO_FRAMES = [
   { id: 'circle', label: 'Коло' },
 ];
 
+const ALLOWED_IMAGE_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/gif']);
+
 export class PhotoEditor {
   constructor(rootEl, onChange) {
     this.root = rootEl;
     this.onChange = onChange;
     this.sourceImg = null;
+    this.uploadGen = 0;
+    this.offscreen = null;
+    this.renderRaf = null;
+    this.persistTimer = null;
     this.state = {
       zoom: 1,
       offsetX: 0,
@@ -43,6 +49,7 @@ export class PhotoEditor {
     this.canvas.width = 320;
     this.canvas.height = 320;
     this.canvas.className = 'photo-preview-canvas';
+    this.canvas.setAttribute('role', 'img');
     this.canvas.setAttribute('aria-label', 'Попередній перегляд фото для листівки');
     previewCol.appendChild(this.canvas);
 
@@ -60,7 +67,7 @@ export class PhotoEditor {
     fileLabel.textContent = 'Обрати фото';
     this.fileInput = document.createElement('input');
     this.fileInput.type = 'file';
-    this.fileInput.accept = 'image/png,image/jpeg,image/webp';
+    this.fileInput.accept = 'image/jpeg,image/png,image/webp,image/gif';
     this.fileInput.className = 'sr-only';
     this.fileInput.addEventListener('change', (e) => this.handleFile(e));
     fileLabel.appendChild(this.fileInput);
@@ -86,7 +93,11 @@ export class PhotoEditor {
     // Frame selector (segmented)
     const frameGroup = document.createElement('div');
     frameGroup.className = 'field-group';
-    const frameLabel = document.createElement('label');
+    frameGroup.setAttribute('role', 'group');
+    frameGroup.setAttribute('aria-labelledby', 'mw-frame-label');
+    const frameLabel = document.createElement('span');
+    frameLabel.id = 'mw-frame-label';
+    frameLabel.className = 'field-label';
     frameLabel.textContent = 'Форма рамки';
     frameGroup.appendChild(frameLabel);
     const frameSelect = document.createElement('div');
@@ -113,6 +124,7 @@ export class PhotoEditor {
     // Zoom slider
     this.zoomInput = this.createSlider(this.tuneControls, 'Масштаб', 1, 2.5, 0.05, 1, (v) => {
       this.state.zoom = v;
+      this.updatePanBounds();
       this.render();
       this.persist();
     });
@@ -201,8 +213,41 @@ export class PhotoEditor {
     });
   }
 
+  updatePanBounds() {
+    if (!this.sourceImg || !this.offsetXInput || !this.offsetYInput) return;
+    const w = this.canvas.width;
+    const h = this.canvas.height;
+    const img = this.sourceImg;
+    const baseScale = Math.max(w / img.width, h / img.height) * this.state.zoom;
+    const dw = img.width * baseScale;
+    const dh = img.height * baseScale;
+    const maxX = Math.max(0, Math.floor((dw - w) / 2));
+    const maxY = Math.max(0, Math.floor((dh - h) / 2));
+
+    this.offsetXInput.min = String(-maxX);
+    this.offsetXInput.max = String(maxX);
+    this.offsetXInput.disabled = maxX === 0;
+    this.state.offsetX = Math.max(-maxX, Math.min(maxX, this.state.offsetX));
+    this.offsetXInput.value = String(this.state.offsetX);
+
+    this.offsetYInput.min = String(-maxY);
+    this.offsetYInput.max = String(maxY);
+    this.offsetYInput.disabled = maxY === 0;
+    this.state.offsetY = Math.max(-maxY, Math.min(maxY, this.state.offsetY));
+    this.offsetYInput.value = String(this.state.offsetY);
+  }
+
+  ensureOffscreen(w, h) {
+    if (!this.offscreen) this.offscreen = document.createElement('canvas');
+    if (this.offscreen.width !== w) this.offscreen.width = w;
+    if (this.offscreen.height !== h) this.offscreen.height = h;
+    return this.offscreen;
+  }
+
   async restore() {
+    const gen = this.uploadGen;
     const saved = await loadPersonalPhoto();
+    if (gen !== this.uploadGen) return;
     if (!saved || !saved.rawDataUrl) return;
     this.state = {
       ...this.state,
@@ -223,48 +268,115 @@ export class PhotoEditor {
 
     const img = new Image();
     img.onload = () => {
+      if (gen !== this.uploadGen) return;
+      if (!(img.width > 0 && img.height > 0)) {
+        this.statusEl.textContent = 'Не вдалося відновити збережене фото.';
+        return;
+      }
       this.sourceImg = img;
       this.rawDataUrl = saved.rawDataUrl;
+      this.updatePanBounds();
       this.clearBtn.hidden = false;
       this.tuneControls.hidden = false;
       this.statusEl.textContent = 'Фото відновлено з локальної памʼяті браузера.';
-      this.render();
-      if (typeof this.onChange === 'function') this.onChange(this.state);
+      this.renderNow();
+      if (typeof this.onChange === 'function') this.onChange({ ...this.state });
+    };
+    img.onerror = () => {
+      if (gen !== this.uploadGen) return;
+      this.statusEl.textContent = 'Не вдалося відновити збережене фото.';
     };
     img.src = saved.rawDataUrl;
   }
 
   handleFile(e) {
     const file = e.target.files?.[0];
+    this.fileInput.value = '';
     if (!file) return;
+    if (!ALLOWED_IMAGE_TYPES.has(file.type)) {
+      this.statusEl.textContent = 'Будь ласка, обери зображення у форматі JPEG, PNG, WebP або GIF.';
+      return;
+    }
     if (file.size > 6 * 1024 * 1024) {
       this.statusEl.textContent = 'Будь ласка, обери фото менше 6 МБ.';
       return;
     }
+    const gen = (this.uploadGen = (this.uploadGen || 0) + 1);
     const reader = new FileReader();
+    reader.onerror = () => {
+      if (gen !== this.uploadGen) return;
+      this.statusEl.textContent = 'Не вдалося прочитати файл зображення. Спробуй інше фото.';
+    };
     reader.onload = () => {
+      if (gen !== this.uploadGen) return;
       const url = String(reader.result || '');
       const img = new Image();
+      img.onerror = () => {
+        if (gen !== this.uploadGen) return;
+        this.statusEl.textContent = 'Не вдалося завантажити зображення. Можливо, файл пошкоджений.';
+      };
       img.onload = () => {
+        if (gen !== this.uploadGen) return;
+        if (!(img.width > 0 && img.height > 0)) {
+          this.statusEl.textContent = 'Некоректний розмір зображення. Обери інше фото.';
+          return;
+        }
         // Resize max dimension to 720px so IndexedDB stays nimble
         const maxSide = 720;
         const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
-        const tmp = document.createElement('canvas');
-        tmp.width = Math.max(1, Math.round(img.width * scale));
-        tmp.height = Math.max(1, Math.round(img.height * scale));
-        tmp.getContext('2d').drawImage(img, 0, 0, tmp.width, tmp.height);
-        this.rawDataUrl = tmp.toDataURL('image/png');
+        const tw = Math.max(1, Math.round(img.width * scale));
+        const th = Math.max(1, Math.round(img.height * scale));
+        const tmp = this.ensureOffscreen(tw, th);
+        const tctx = tmp.getContext('2d');
+        if (!tctx) {
+          this.statusEl.textContent = 'Не вдалося підготувати полотно для обробки фото.';
+          return;
+        }
+        tctx.clearRect(0, 0, tw, th);
+        tctx.drawImage(img, 0, 0, tw, th);
+
+        let isOpaque = file.type === 'image/jpeg';
+        if (!isOpaque) {
+          try {
+            const pixels = tctx.getImageData(0, 0, tw, th).data;
+            isOpaque = true;
+            for (let i = 3; i < pixels.length; i += 4) {
+              if (pixels[i] < 250) {
+                isOpaque = false;
+                break;
+              }
+            }
+          } catch {
+            isOpaque = false;
+          }
+        }
+        const encoded = isOpaque
+          ? tmp.toDataURL('image/jpeg', 0.85)
+          : tmp.toDataURL('image/png');
 
         const resized = new Image();
+        resized.onerror = () => {
+          if (gen !== this.uploadGen) return;
+          this.statusEl.textContent = 'Не вдалося обробити зображення. Спробуй інше фото.';
+        };
         resized.onload = () => {
+          if (gen !== this.uploadGen) return;
+          this.rawDataUrl = encoded;
           this.sourceImg = resized;
+          this.state.zoom = 1;
+          this.state.offsetX = 0;
+          this.state.offsetY = 0;
+          this.state.chromaMode = 'none';
+          this.zoomInput.value = '1';
+          this.chromaSelect.value = 'none';
+          this.updatePanBounds();
           this.clearBtn.hidden = false;
           this.tuneControls.hidden = false;
           this.statusEl.textContent = 'Фото додано. Воно відображатиметься у фінальній листівці.';
-          this.render();
+          this.renderNow();
           this.persist();
         };
-        resized.src = this.rawDataUrl;
+        resized.src = encoded;
       };
       img.src = url;
     };
@@ -273,6 +385,14 @@ export class PhotoEditor {
 
   async clearPhoto() {
     this.uploadGen = (this.uploadGen || 0) + 1;
+    if (this.renderRaf) {
+      cancelAnimationFrame(this.renderRaf);
+      this.renderRaf = null;
+    }
+    if (this.persistTimer) {
+      clearTimeout(this.persistTimer);
+      this.persistTimer = null;
+    }
     this.sourceImg = null;
     this.rawDataUrl = '';
     this.state = {
@@ -280,7 +400,13 @@ export class PhotoEditor {
       chromaMode: 'none', chromaTolerance: 55, dataUrl: '',
     };
     this.zoomInput.value = '1';
+    this.offsetXInput.min = '-80';
+    this.offsetXInput.max = '80';
+    this.offsetXInput.disabled = false;
     this.offsetXInput.value = '0';
+    this.offsetYInput.min = '-80';
+    this.offsetYInput.max = '80';
+    this.offsetYInput.disabled = false;
     this.offsetYInput.value = '0';
     this.chromaSelect.value = 'none';
     this.toleranceInput.value = '55';
@@ -296,6 +422,7 @@ export class PhotoEditor {
 
   renderPlaceholder() {
     const ctx = this.canvas.getContext('2d');
+    if (!ctx) return;
     const w = this.canvas.width;
     const h = this.canvas.height;
     ctx.clearRect(0, 0, w, h);
@@ -306,11 +433,11 @@ export class PhotoEditor {
     this.traceFramePath(ctx, w, h, this.state.frame);
     ctx.stroke();
     ctx.fillStyle = '#ebd5b0';
-    ctx.font = '600 12px Nunito, sans-serif';
+    ctx.font = '600 20px Nunito, sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText('Обери фото', w / 2, h / 2 - 10);
-    ctx.fillText('воно лишиться', w / 2, h / 2 + 8);
-    ctx.fillText('лише на пристрої', w / 2, h / 2 + 26);
+    ctx.fillText('Обери фото', w / 2, h / 2 - 18);
+    ctx.fillText('воно лишиться', w / 2, h / 2 + 10);
+    ctx.fillText('лише на пристрої', w / 2, h / 2 + 38);
   }
 
   traceFramePath(ctx, w, h, frame) {
@@ -355,26 +482,41 @@ export class PhotoEditor {
   }
 
   render() {
+    if (this.renderRaf) return;
+    this.renderRaf = requestAnimationFrame(() => {
+      this.renderRaf = null;
+      this.renderNow();
+    });
+  }
+
+  renderNow() {
     if (!this.sourceImg) {
       this.renderPlaceholder();
       return;
     }
     const ctx = this.canvas.getContext('2d');
+    if (!ctx) return;
     const w = this.canvas.width;
     const h = this.canvas.height;
     ctx.clearRect(0, 0, w, h);
 
-    // Draw background image into offscreen canvas so chroma key only affects photo pixels
-    const off = document.createElement('canvas');
-    off.width = w;
-    off.height = h;
+    // Draw background image into reused offscreen canvas so chroma key only affects photo pixels
+    const off = this.ensureOffscreen(w, h);
     const octx = off.getContext('2d');
+    if (!octx) return;
+    octx.clearRect(0, 0, w, h);
     const img = this.sourceImg;
     const baseScale = Math.max(w / img.width, h / img.height) * this.state.zoom;
     const dw = img.width * baseScale;
     const dh = img.height * baseScale;
-    const dx = (w - dw) / 2 + this.state.offsetX;
-    const dy = (h - dh) / 2 + this.state.offsetY;
+    const maxX = Math.max(0, Math.floor((dw - w) / 2));
+    const maxY = Math.max(0, Math.floor((dh - h) / 2));
+    const ox = Math.max(-maxX, Math.min(maxX, this.state.offsetX));
+    const oy = Math.max(-maxY, Math.min(maxY, this.state.offsetY));
+    this.state.offsetX = ox;
+    this.state.offsetY = oy;
+    const dx = (w - dw) / 2 + ox;
+    const dy = (h - dh) / 2 + oy;
     octx.drawImage(img, dx, dy, dw, dh);
     this.applyChromaKey(octx, w, h);
 
@@ -423,8 +565,21 @@ export class PhotoEditor {
     this.state.dataUrl = this.canvas.toDataURL('image/png');
   }
 
-  async persist() {
+  persist() {
+    if (this.persistTimer) clearTimeout(this.persistTimer);
+    this.persistTimer = setTimeout(() => {
+      this.persistTimer = null;
+      this.flushPersist();
+    }, 250);
+  }
+
+  async flushPersist() {
     if (!this.rawDataUrl) return;
+    if (this.renderRaf) {
+      cancelAnimationFrame(this.renderRaf);
+      this.renderRaf = null;
+      this.renderNow();
+    }
     await savePersonalPhoto({
       ...this.state,
       rawDataUrl: this.rawDataUrl,

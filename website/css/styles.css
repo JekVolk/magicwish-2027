@@ -321,14 +321,26 @@ body {
   z-index: 3;
 }
 
-/* Subtle cool-indigo vignette grading for ACES-like shadow/warm balance */
+/* Subtle cool-indigo vignette grading for ACES-like shadow/warm balance.
+ * NOTE: JS sets inline z-index (5..16) on each .scene with opaque plates inside
+ * fixed .stage, so #vfx-canvas & .stage-vignette must sit above .stage to keep
+ * fireworks/snow visible; we soften vignette & lower z-index below all chrome UI. */
 .stage-vignette {
   position: fixed;
   inset: 0;
-  z-index: 40;
+  z-index: 12;
   pointer-events: none;
   background:
-    radial-gradient(ellipse 92% 84% at 50% 48%, rgba(11, 18, 36, 0) 52%, rgba(8, 13, 26, 0.42) 100%);
+    radial-gradient(ellipse 96% 88% at 50% 48%, rgba(11, 18, 36, 0) 62%, rgba(8, 13, 26, 0.26) 100%);
+  transition: opacity 260ms var(--ease-out);
+}
+
+body.has-finale-card .stage-vignette {
+  opacity: 0;
+}
+
+html[data-theme="frost-day"] .stage-vignette {
+  opacity: 0.35;
 }
 
 /* Canvas 2D Winter VFX Overlay */
@@ -337,13 +349,13 @@ body {
   inset: 0;
   width: 100%;
   height: 100%;
-  z-index: 45;
+  z-index: 15;
   pointer-events: none;
   transition: opacity 260ms var(--ease-out);
 }
 
 body.has-finale-card #vfx-canvas {
-  opacity: 0.16;
+  opacity: 0.14;
 }
 
 /* Cover Z-Sandwiched Monumental Title (between s1-scene z:1 and prop-pine-frame z:3) */
@@ -507,9 +519,9 @@ body.has-finale-card #vfx-canvas {
 .champagne-stage {
   position: absolute;
   left: 26%;
-  bottom: 30%;
-  width: 17%;
-  height: 40%;
+  bottom: 22%;
+  width: 16%;
+  height: 36%;
   z-index: 54;
   background: none;
   border: none;
@@ -628,7 +640,7 @@ body.has-finale-card #vfx-canvas {
 .btn-primary {
   background:
     repeating-linear-gradient(135deg, rgba(255, 246, 224, 0.08) 0px, rgba(255, 246, 224, 0.08) 1px, transparent 1px, transparent 5px),
-    linear-gradient(180deg, #b86214 0%, #8f420c 100%);
+    linear-gradient(180deg, #9a4a0c 0%, #743506 100%);
   color: #fffaf0;
   border: 1px solid rgba(255, 232, 192, 0.72);
   box-shadow:
@@ -636,7 +648,7 @@ body.has-finale-card #vfx-canvas {
     inset 0 0 0 2px rgba(255, 226, 168, 0.24),
     inset 0 -3px 6px rgba(96, 40, 6, 0.3),
     0 10px 26px rgba(36, 18, 6, 0.36);
-  text-shadow: 0 1px 2px rgba(72, 28, 4, 0.38);
+  text-shadow: 0 1px 2px rgba(48, 18, 2, 0.45);
 }
 
 .btn-primary::after {
@@ -659,10 +671,10 @@ body.has-finale-card #vfx-canvas {
 .btn-primary:hover,
 .btn-primary:focus-visible {
   transform: translateY(-2px);
-  background: linear-gradient(180deg, #c76e1c 0%, #9c4a10 100%);
+  background: linear-gradient(180deg, #a8510d 0%, #823c07 100%);
   box-shadow:
     inset 0 1px 0 rgba(255, 250, 238, 0.75),
-    0 12px 30px rgba(120, 62, 14, 0.42);
+    0 12px 30px rgba(92, 42, 8, 0.44);
   outline: 2px solid #fff6e5;
   outline-offset: 2px;
 }
@@ -691,7 +703,8 @@ body.has-finale-card #vfx-canvas {
 
 .btn-secondary:hover,
 .btn-secondary:focus-visible,
-.file-trigger-btn:hover {
+.file-trigger-btn:hover,
+.file-trigger-btn:focus-within {
   transform: translateY(-1px);
   background: #fffaf0;
   border-color: #c66f1f;
@@ -722,12 +735,6 @@ body.has-finale-card #vfx-canvas {
   border-radius: 12px;
 }
 
-button:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
-  transform: none;
-}
-
 /* Scene 3: Glowing Window Strip */
 .windows-strip {
   position: absolute;
@@ -755,27 +762,16 @@ button:disabled {
   transition: background-color 220ms var(--ease-out), border-color 220ms var(--ease-out), box-shadow 220ms var(--ease-out), transform 180ms var(--ease-out);
 }
 
-.window-light-btn::before,
-.window-light-btn::after {
+.window-light-btn::before {
   content: '';
   position: absolute;
-  background: rgba(215, 227, 244, 0.24);
-  pointer-events: none;
-}
-
-.window-light-btn::before {
   left: 50%;
   top: 4px;
   bottom: 0;
   width: 1px;
+  background: rgba(215, 227, 244, 0.24);
   transform: translateX(-50%);
-}
-
-.window-light-btn::after {
-  left: 0;
-  right: 0;
-  top: 56%;
-  height: 1px;
+  pointer-events: none;
 }
 
 .window-light-btn:hover {
@@ -788,8 +784,7 @@ button:disabled {
   box-shadow: 0 0 24px rgba(245, 184, 65, 0.72);
 }
 
-.window-light-btn.is-lit::before,
-.window-light-btn.is-lit::after {
+.window-light-btn.is-lit::before {
   background: rgba(92, 54, 16, 0.35);
 }
 
@@ -832,15 +827,6 @@ button:disabled {
   0%, 100% { transform: rotate(0deg) translateY(0); }
   25% { transform: rotate(-6deg) translateY(-10px); }
   60% { transform: rotate(6deg) translateY(-6px); }
-}
-
-@media (max-width: 768px) {
-  .prop-snowman-btn {
-    left: 48%;
-    bottom: 34%;
-    width: 48px;
-    height: 70px;
-  }
 }
 
 @keyframes dogBounce {
@@ -902,7 +888,7 @@ button:disabled {
 /* Snowball targets */
 .snow-hud {
   position: absolute;
-  right: clamp(20px, 4vw, 56px);
+  right: clamp(46px, 4vw, 68px);
   top: clamp(78px, 14dvh, 132px);
   z-index: 54;
   display: flex;
@@ -922,6 +908,16 @@ button:disabled {
   cursor: crosshair;
   box-shadow: 0 0 18px rgba(245, 184, 65, 0.6);
   transition: transform 180ms var(--ease-out);
+}
+
+.snow-target--left {
+  left: 22%;
+  top: 61%;
+}
+
+.snow-target--right {
+  left: 87%;
+  top: 61%;
 }
 
 .snow-target:hover {
@@ -1073,7 +1069,7 @@ button:disabled {
 }
 
 .ing-btn.is-added {
-  background: linear-gradient(180deg, #e0913a 0%, #bf671c 100%);
+  background: linear-gradient(180deg, #9a4a0c 0%, #743506 100%);
   color: #fffaf0;
   border-color: rgba(255, 232, 192, 0.72);
 }
@@ -1133,6 +1129,16 @@ section[data-scene="holiday_table"].is-candlelight-dimmed .candlelight-veil {
   border: none;
   cursor: pointer;
   z-index: 52;
+}
+
+.tangerine-hotspot--a {
+  left: 52%;
+  bottom: 25%;
+}
+
+.tangerine-hotspot--b {
+  left: 65%;
+  bottom: 32%;
 }
 
 /* Scene 6: Wish Sky Lantern */
@@ -1237,7 +1243,7 @@ section[data-scene="finale_2027"].is-card-open .finale-stage {
 }
 
 .finale-close-btn:hover {
-  background: #e0913a;
+  background: #9a4a0c;
   color: #fffaf0;
 }
 
@@ -1277,19 +1283,16 @@ section[data-scene="finale_2027"].is-card-open .finale-stage {
 }
 
 .card-photo-wrap {
-  width: 96px;
-  height: 96px;
-  margin-top: -48px;
-  border-radius: 50%;
-  overflow: hidden;
-  border: 3px solid #f2b95c;
-  box-shadow: 0 10px 26px rgba(10, 6, 3, 0.55);
+  width: 108px;
+  height: 108px;
+  margin-top: -54px;
+  filter: drop-shadow(0 8px 18px rgba(10, 6, 3, 0.48));
 }
 
 .card-photo-wrap img {
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
   display: block;
 }
 
@@ -1501,12 +1504,13 @@ section[data-scene="finale_2027"].is-card-open .finale-stage {
   background: rgba(238, 228, 212, 0.72);
   color: rgba(42, 29, 20, 0.68);
   border-color: rgba(176, 118, 52, 0.28);
-  opacity: 1;
+  cursor: not-allowed;
+  transform: none;
 }
 
 .scene-dock.is-prominent .dock-next-btn:not(:disabled) {
-  background: linear-gradient(180deg, #df9038 0%, #c66f1f 100%);
-  color: #fffaf2;
+  background: linear-gradient(180deg, #9a4a0c 0%, #743506 100%);
+  color: #fffaf0;
   border-color: rgba(255, 232, 198, 0.65);
   padding: 11px 18px;
 }
@@ -1523,20 +1527,6 @@ section[data-scene="finale_2027"].is-card-open .finale-stage {
   white-space: nowrap;
   flex-shrink: 0;
   display: none;
-}
-
-.scene-indicator-name {
-  font-size: var(--text-sm);
-  font-weight: 700;
-  color: #2a1d14;
-  display: inline-flex;
-  align-items: center;
-  padding: 8px 15px;
-  border-radius: 999px;
-  background: linear-gradient(180deg, rgba(252, 246, 236, 0.92) 0%, rgba(236, 224, 204, 0.88) 100%);
-  border: 1px solid rgba(176, 118, 52, 0.42);
-  box-shadow: inset 0 1px 0 rgba(255, 252, 244, 0.8), 0 6px 18px rgba(34, 20, 10, 0.2);
-  backdrop-filter: blur(10px);
 }
 
 .story-progress {
@@ -1650,7 +1640,8 @@ dialog.mw-dialog::backdrop {
   gap: 6px;
 }
 
-.field-group label {
+.field-group label,
+.field-group .field-label {
   font-size: var(--text-sm);
   font-weight: 600;
   color: #e8d2b0;
@@ -1667,6 +1658,11 @@ dialog.mw-dialog::backdrop {
   font-family: var(--font-body);
   font-size: var(--text-sm);
   transition: border-color var(--dur-fast) var(--ease-out);
+}
+
+.text-area {
+  resize: vertical;
+  min-height: 76px;
 }
 
 .text-input:focus-visible,
@@ -1686,11 +1682,6 @@ dialog.mw-dialog::backdrop {
   outline: 2px solid var(--accent-gold);
   outline-offset: 2px;
   border-color: var(--accent-gold);
-}
-
-.text-area {
-  resize: vertical;
-  min-height: 76px;
 }
 
 .check-grid {
@@ -1998,7 +1989,7 @@ dialog.mw-dialog::backdrop {
 }
 
 .seg-btn[aria-pressed='true'] {
-  background: linear-gradient(180deg, #e0913a 0%, #bf671c 100%);
+  background: linear-gradient(180deg, #9a4a0c 0%, #743506 100%);
   color: #fffaf0;
   border-color: rgba(255, 232, 192, 0.72);
 }
@@ -2094,6 +2085,20 @@ dialog.mw-dialog::backdrop {
   gap: 8px;
 }
 
+/* Tablet / Mobile snowball target positioning off tree center */
+@media (max-width: 1024px) {
+  .snow-target--left {
+    left: 10%;
+    top: 56%;
+  }
+
+  .snow-target--right {
+    left: auto;
+    right: 38px;
+    top: 54%;
+  }
+}
+
 /* Responsive: Mobile 390x844 */
 @media (max-width: 768px) {
   #site-header {
@@ -2106,6 +2111,10 @@ dialog.mw-dialog::backdrop {
     font-size: 0.7rem;
     flex-shrink: 1;
     min-width: 0;
+    max-width: 112px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   .hdr-actions {
@@ -2149,26 +2158,34 @@ dialog.mw-dialog::backdrop {
   }
 
   .prop-sled-btn {
-    left: 12px;
-    bottom: 84px;
-    width: 142px;
+    left: 3%;
+    width: 24%;
+    bottom: 10%;
+    height: 18%;
   }
 
   .prop-dog-btn {
-    left: 18%;
+    left: 29%;
     right: auto;
     bottom: 10%;
-    width: 28%;
+    width: 22%;
     height: 18%;
     z-index: 53;
   }
 
+  .prop-snowman-btn {
+    left: 44%;
+    bottom: 34%;
+    width: 44px;
+    height: 64px;
+  }
+
   .tree-decorate-zone {
     left: auto;
-    right: 2%;
-    bottom: 26%;
-    width: 150px;
-    height: 220px;
+    right: 34px;
+    bottom: 30%;
+    width: 108px;
+    height: 180px;
   }
 
   .olivier-widget {
@@ -2181,24 +2198,39 @@ dialog.mw-dialog::backdrop {
   }
 
   .olivier-bowl-svg {
-    display: block !important;
+    display: block;
     width: 52px;
     height: 34px;
   }
 
   .prop-gifts-btn {
-    left: 54%;
-    bottom: 13%;
-    width: 38%;
-    height: 15%;
+    left: 55%;
+    bottom: 10%;
+    width: 34%;
+    height: 16%;
     z-index: 54;
   }
 
   .champagne-stage {
-    left: 2%;
-    bottom: 38%;
-    width: 32%;
-    height: 32%;
+    left: 4%;
+    bottom: 29%;
+    width: 26%;
+    height: 20%;
+  }
+
+  .tangerine-hotspot {
+    width: 44px;
+    height: 44px;
+  }
+
+  .tangerine-hotspot--a {
+    left: 48%;
+    bottom: 28%;
+  }
+
+  .tangerine-hotspot--b {
+    left: 69%;
+    bottom: 34%;
   }
 
   .windows-strip {
@@ -2207,10 +2239,11 @@ dialog.mw-dialog::backdrop {
   }
 
   .snow-hud {
-    top: auto;
-    bottom: 138px;
-    left: 14px;
-    right: auto;
+    pointer-events: none;
+    top: clamp(232px, 34dvh, 276px);
+    right: 34px;
+    left: auto;
+    bottom: auto;
   }
 
   .card-wishes,
@@ -2218,10 +2251,6 @@ dialog.mw-dialog::backdrop {
   .check-grid,
   .photo-editor {
     grid-template-columns: 1fr;
-  }
-
-  .scene-indicator-name {
-    display: none;
   }
 
   .scene-counter {
@@ -2241,6 +2270,11 @@ dialog.mw-dialog::backdrop {
     max-height: 54dvh;
   }
 
+  section[data-scene="finale_2027"].is-card-open .finale-stage {
+    top: clamp(68px, 10dvh, 76px);
+    bottom: clamp(62px, 9dvh, 74px);
+  }
+
   section[data-scene="finale_2027"].is-card-open .finale-card {
     max-height: 100%;
   }
@@ -2249,6 +2283,33 @@ dialog.mw-dialog::backdrop {
     white-space: nowrap;
     flex-shrink: 0;
     padding: 8px 14px;
+  }
+}
+
+/* Compact phones (360px): prevent bottom dock overflow even with #btn-autoplay-toggle visible */
+@media (max-width: 440px) {
+  #scene-dock {
+    left: 8px;
+    right: 8px;
+    bottom: 10px;
+    gap: 6px;
+  }
+
+  .dock-group {
+    gap: 4px;
+  }
+
+  .dock-btn {
+    padding: 6px 8px;
+    font-size: 0.72rem;
+  }
+
+  .scene-dock.is-prominent .dock-next-btn:not(:disabled) {
+    padding: 6px 10px;
+  }
+
+  #scene-counter {
+    display: none;
   }
 }
 
@@ -2299,20 +2360,49 @@ html[data-theme="frost-day"] .finale-card .wish-item strong {
   text-shadow: none;
 }
 
+html[data-theme="frost-day"] .cover-title-layer::before {
+  background: radial-gradient(closest-side, rgba(7, 22, 43, 0.72), rgba(7, 22, 43, 0));
+}
+
+html[data-theme="frost-day"] .cover-numerals {
+  color: #f4f9ff;
+  text-shadow:
+    0 6px 26px rgba(7, 22, 43, 0.82),
+    0 2px 6px rgba(7, 22, 43, 0.9),
+    0 0 36px rgba(28, 95, 138, 0.55);
+}
+
 html[data-theme="frost-day"] .finale-card .card-body,
 html[data-theme="frost-day"] .finale-card .wish-item span,
 html[data-theme="frost-day"] .finale-card .card-achievements,
 html[data-theme="frost-day"] dialog.mw-dialog .field-group label,
+html[data-theme="frost-day"] dialog.mw-dialog .field-group .field-label,
 html[data-theme="frost-day"] dialog.mw-dialog .check-option,
 html[data-theme="frost-day"] dialog.mw-dialog .field-hint,
 html[data-theme="frost-day"] dialog.mw-dialog .capsule-lead,
 html[data-theme="frost-day"] dialog.mw-dialog .mw-details summary {
-  color: #1e3b56;
+  color: #162e45;
+}
+
+html[data-theme="frost-day"] .finale-card .card-custom-msg {
+  background: rgba(255, 255, 255, 0.78);
+  border-color: rgba(158, 79, 18, 0.3);
+  color: #162e45;
 }
 
 html[data-theme="frost-day"] .finale-card .wish-item {
   background: rgba(255, 255, 255, 0.68);
   border-color: rgba(158, 79, 18, 0.25);
+}
+
+html[data-theme="frost-day"] .finale-card .wish-icon {
+  background: rgba(158, 79, 18, 0.12);
+  border-color: rgba(158, 79, 18, 0.42);
+  color: #8f420c;
+}
+
+html[data-theme="frost-day"] .finale-card .wish-icon svg {
+  color: #8f420c;
 }
 
 html[data-theme="frost-day"] .finale-card .share-chip,
@@ -2321,6 +2411,50 @@ html[data-theme="frost-day"] dialog.mw-dialog .theme-swatch {
   background: rgba(255, 255, 255, 0.72);
   color: #162e45;
   border-color: rgba(158, 79, 18, 0.34);
+}
+
+html[data-theme="frost-day"] .finale-card .share-chip:hover {
+  background: rgba(158, 79, 18, 0.16);
+  border-color: #8f420c;
+  color: #162e45;
+}
+
+html[data-theme="frost-day"] dialog.mw-dialog .capsule-card {
+  background: rgba(255, 255, 255, 0.74);
+  border-color: rgba(158, 79, 18, 0.32);
+}
+
+html[data-theme="frost-day"] dialog.mw-dialog .capsule-badge {
+  background: rgba(158, 79, 18, 0.14);
+  color: #8f420c;
+  border-color: rgba(158, 79, 18, 0.42);
+}
+
+html[data-theme="frost-day"] dialog.mw-dialog .capsule-badge.is-fulfilled {
+  background: linear-gradient(180deg, #2f6940 0%, #214c2e 100%);
+  color: #f4fff6;
+  border-color: rgba(33, 76, 46, 0.65);
+}
+
+html[data-theme="frost-day"] dialog.mw-dialog .capsule-note-preview {
+  color: #162e45;
+}
+
+html[data-theme="frost-day"] dialog.mw-dialog .capsule-date {
+  color: #2c4964;
+}
+
+html[data-theme="frost-day"] dialog.mw-dialog .capsule-lead strong,
+html[data-theme="frost-day"] dialog.mw-dialog .mw-details summary::after {
+  color: #8f420c;
+}
+
+html[data-theme="frost-day"] .btn-primary:disabled,
+html[data-theme="frost-day"] .btn-secondary:disabled,
+html[data-theme="frost-day"] .file-trigger-btn:disabled {
+  background: rgba(210, 224, 236, 0.78);
+  color: #425a70;
+  border-color: rgba(22, 46, 69, 0.25);
 }
 
 html[data-theme="frost-day"] dialog.mw-dialog .text-input,
@@ -2369,6 +2503,12 @@ html[data-theme="frost-day"] .story-progress-fill {
 
 .swipe-hint.is-dismissed {
   opacity: 0;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .swipe-hint {
+    display: none;
+  }
 }
 
 @keyframes swipeFloat {
@@ -2647,31 +2787,6 @@ html[data-theme="frost-day"] .help-current-text {
   color: #f6e7ce;
 }
 
-.help-section {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.help-subtitle {
-  margin: 0;
-  font-family: var(--font-display);
-  font-size: 1.08rem;
-  font-weight: 700;
-  color: #f6ce7c;
-}
-
-.help-list {
-  margin: 0;
-  padding-left: 18px;
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-  font-size: 0.92rem;
-  line-height: 1.45;
-  color: #f2e1c4;
-}
-
 .help-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -2729,12 +2844,10 @@ html[data-theme="frost-day"] .help-current-text {
 }
 
 html[data-theme="frost-day"] .help-lead,
-html[data-theme="frost-day"] .help-list,
 html[data-theme="frost-day"] .help-step p {
   color: #1e3b56;
 }
 
-html[data-theme="frost-day"] .help-subtitle,
 html[data-theme="frost-day"] .help-step strong {
   color: #8f420c;
 }

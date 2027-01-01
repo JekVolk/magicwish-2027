@@ -38,10 +38,11 @@
   <meta name="twitter:image:alt" content="MagicWish 2027 - новорічне місто під золотими феєрверками">
 
   <!-- LCP Hero Preload -->
-  <link rel="preload" as="image" href="assets/layers/s1-scene.webp" fetchpriority="high">
+  <link rel="preload" as="image" href="assets/layers/s1-scene.webp" media="(min-width: 769px)" fetchpriority="high">
+  <link rel="preload" as="image" href="assets/layers/s1-scene-mob.webp" media="(max-width: 768px)" fetchpriority="high">
   <link rel="preload" as="image" href="assets/layers/prop-pine-frame.webp" fetchpriority="high">
   <style>html,body{margin:0;background:#07162b}#stage-loader{position:fixed;inset:0;z-index:900;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#07162b;color:#f5ead7}</style>
-  <link rel="stylesheet" href="css/styles.css?v=24">
+  <link rel="stylesheet" href="css/styles.css?v=25">
 
   <!-- Structured Data (JSON-LD) -->
   <script type="application/ld+json">
@@ -124,7 +125,7 @@
         <h1 class="cover-numerals">2027</h1>
         <p class="cover-subtitle">З Новим роком, Україно!</p>
         <p id="cover-recipient" class="cover-recipient" hidden></p>
-        <p id="cover-countdown" class="cover-countdown" aria-live="polite"></p>
+        <p id="cover-countdown" class="cover-countdown"></p>
         <button type="button" id="btn-cover-start" class="btn-primary cover-start-btn">Відкрити привітання</button>
         <p id="swipe-hint" class="swipe-hint" aria-hidden="true">↑ Гортай вгору, як у TikTok, та торкайся вогників</p>
       </div>
@@ -137,7 +138,7 @@
     </section>
 
     <!-- Scene 2: Transformation of Light -->
-    <section class="scene" data-scene="light_transform" aria-label="Перетворення світла">
+    <section class="scene" data-scene="light_transform" aria-label="Перетворення світла" inert>
       <img
         class="scene-plate"
         src="assets/layers/s2-scene.webp"
@@ -168,7 +169,7 @@
     </section>
 
     <!-- Scene 3: Reborn Glowing City -->
-    <section class="scene" data-scene="rebirth_city" aria-label="Сяюче місто">
+    <section class="scene" data-scene="rebirth_city" aria-label="Сяюче місто" inert>
       <img
         class="scene-plate"
         src="assets/layers/s3-scene.webp"
@@ -189,7 +190,7 @@
       ></video>
       <div class="scene-copy copy-upper-left">
         <h2 class="scene-headline">Запали вогні у кожному вікні</h2>
-        <p class="scene-body">Щоб у 2027 світла, тепла й добрих новин було через край.</p>
+        <p class="scene-body">Щоб у 2027 світла, тепла й добрих новин було вдосталь.</p>
       </div>
       <div class="windows-strip" data-interaction="light_up_window">
         <div class="windows-row" role="group" aria-label="Запали вікна міста">
@@ -205,7 +206,7 @@
     </section>
 
     <!-- Scene 4: Festive Yard -->
-    <section class="scene" data-scene="festive_yard" aria-label="Святковий двір">
+    <section class="scene" data-scene="festive_yard" aria-label="Святковий двір" inert>
       <img
         class="scene-plate"
         src="assets/layers/s4-scene.webp"
@@ -238,8 +239,8 @@
       <div class="snow-hud" data-interaction="throw_snowball">
         <p id="snow-score" class="widget-caption" aria-live="polite">Влучань: 0</p>
       </div>
-      <button type="button" class="snow-target" data-interaction="throw_snowball" style="left: 22%; top: 61%;" aria-label="Кинути сніжку в ліхтар"></button>
-      <button type="button" class="snow-target" data-interaction="throw_snowball" style="left: 87%; top: 61%;" aria-label="Кинути сніжку в мішень"></button>
+      <button type="button" class="snow-target snow-target--left" data-interaction="throw_snowball" aria-label="Кинути сніжку в ліхтар"></button>
+      <button type="button" class="snow-target snow-target--right" data-interaction="throw_snowball" aria-label="Кинути сніжку в мішень"></button>
 
       <!-- Clickable Christmas tree ornament layer -->
       <button type="button" id="tree-decorate-zone" class="tree-decorate-zone" data-interaction="decorate_tree" aria-label="Прикрасити ялинку іграшкою">
@@ -262,7 +263,7 @@
     </section>
 
     <!-- Scene 5: Holiday Table -->
-    <section class="scene" data-scene="holiday_table" aria-label="Святковий стіл">
+    <section class="scene" data-scene="holiday_table" aria-label="Святковий стіл" inert>
       <img
         class="scene-plate"
         src="assets/layers/s5-scene.webp"
@@ -288,12 +289,12 @@
       <div class="candle-halo" style="left: 77.6%; top: 41%;" aria-hidden="true"></div>
 
       <!-- Tangerine aroma hotspots matched to real painted tangerines -->
-      <button type="button" class="tangerine-hotspot" data-interaction="peel_tangerine" style="left: 52%; bottom: 25%;" aria-label="Почистити мандарин"></button>
-      <button type="button" class="tangerine-hotspot" data-interaction="peel_tangerine" style="left: 65%; bottom: 32%;" aria-label="Почистити мандарин"></button>
+      <button type="button" class="tangerine-hotspot tangerine-hotspot--a" data-interaction="peel_tangerine" aria-label="Почистити мандарин"></button>
+      <button type="button" class="tangerine-hotspot tangerine-hotspot--b" data-interaction="peel_tangerine" aria-label="Почистити мандарин"></button>
 
       <div class="scene-copy copy-center-window">
         <h2 class="scene-headline">Де олівʼє, там і справжнє свято</h2>
-        <p class="scene-body">Відкривай шампанське, чокаємося за мир і чистимо мандаринки!</p>
+        <p class="scene-body">Відкривай шампанське, цокайся за мир і чисть мандаринки!</p>
         <div class="copy-actions">
           <button type="button" id="btn-toast-champagne" class="btn-primary" data-interaction="toast_champagne_glasses">
             Відкрити шампанське
@@ -330,7 +331,7 @@
     </section>
 
     <!-- Scene 6: Wish Sky -->
-    <section class="scene" data-scene="wish_sky" aria-label="Небо бажань">
+    <section class="scene" data-scene="wish_sky" aria-label="Небо бажань" inert>
       <img
         class="scene-plate"
         src="assets/layers/s6-scene.webp"
@@ -379,7 +380,7 @@
     </section>
 
     <!-- Scene 7: Grand Finale 2027 -->
-    <section class="scene" data-scene="finale_2027" aria-label="Мирний 2027">
+    <section class="scene" data-scene="finale_2027" aria-label="Мирний 2027" inert>
       <img
         class="scene-plate"
         src="assets/layers/s7-scene.webp"
@@ -399,7 +400,7 @@
         aria-hidden="true"
       ></video>
       <div class="scene-copy copy-center-upper">
-        <h2 class="scene-headline">З 2027 роком! Нехай пре щастя!</h2>
+        <h2 class="scene-headline">З 2027 роком! Нехай буде багато щастя!</h2>
         <p class="scene-body">Мирного неба, міцного здоровʼя, щедрого достатку й великої любові кожному дому!</p>
       </div>
 
@@ -471,16 +472,16 @@
   <!-- Unobtrusive Bottom Corner Dock -->
   <nav id="scene-dock" class="scene-dock" aria-label="Навігація історією">
     <div class="dock-group">
-      <button type="button" id="btn-sound-toggle" class="dock-btn" aria-pressed="true" aria-label="Вимкнути звук">
+      <button type="button" id="btn-sound-toggle" class="dock-btn" aria-pressed="true" aria-label="Звук">
         Звук
       </button>
-      <button type="button" id="btn-dock-voice" class="dock-btn" aria-label="Послухати голосове привітання">
+      <button type="button" id="btn-dock-voice" class="dock-btn" aria-label="Озвучка привітання">
         <span>▸ Озвучка</span>
       </button>
       <button type="button" id="btn-autoplay-toggle" class="dock-btn" aria-pressed="false" hidden>
         Автопоказ
       </button>
-      <span id="scene-counter" class="scene-counter" aria-label="Номер сцени">1 / 7</span>
+      <span id="scene-counter" class="scene-counter" role="status" aria-label="Номер сцени">1 / 7</span>
     </div>
     <div class="dock-group">
       <button type="button" id="btn-prev-scene" class="dock-btn" aria-label="Попередня сцена">Назад</button>
@@ -514,8 +515,8 @@
           </div>
 
           <div class="field-group">
-            <label>Для кого (обери тип)</label>
-            <div id="b-role-cards" class="role-preview-grid" role="group" aria-label="Тип привітання"></div>
+            <span id="b-role-label" class="field-label">Для кого (обери тип)</span>
+            <div id="b-role-cards" class="role-preview-grid" role="group" aria-labelledby="b-role-label"></div>
             <select id="b-role" class="text-input" hidden aria-hidden="true"></select>
           </div>
 
@@ -535,8 +536,8 @@
           </div>
 
           <div class="field-group">
-            <label>Стиль листівки</label>
-            <div id="b-theme-swatches" class="theme-swatch-row" role="group" aria-label="Тема оформлення"></div>
+            <span id="b-theme-label" class="field-label">Стиль листівки</span>
+            <div id="b-theme-swatches" class="theme-swatch-row" role="group" aria-labelledby="b-theme-label"></div>
             <select id="b-theme" class="text-input" hidden aria-hidden="true"></select>
           </div>
 
@@ -545,12 +546,12 @@
             <div class="details-stack">
               <div class="field-group">
                 <label for="b-msg">Особисте повідомлення</label>
-                <textarea id="b-msg" class="text-area" rows="2" placeholder="Додай кілька теплих слів від себе"></textarea>
+                <textarea id="b-msg" class="text-area" rows="2" maxlength="360" placeholder="Додай кілька теплих слів від себе"></textarea>
               </div>
 
               <div class="field-group">
-                <label>Побажання у фінальній листівці</label>
-                <div id="b-wishes" class="check-grid"></div>
+                <span id="b-wishes-label" class="field-label">Побажання у фінальній листівці</span>
+                <div id="b-wishes" class="check-grid" role="group" aria-labelledby="b-wishes-label"></div>
               </div>
 
               <div class="field-group">
@@ -625,6 +626,10 @@
             <input type="checkbox" id="s-autovoice" checked>
             <span>Автоматичне зачитування привітання</span>
           </label>
+          <label class="check-option">
+            <input type="checkbox" id="s-large-font">
+            <span>Великий шрифт</span>
+          </label>
         </div>
         <div class="share-actions">
           <button type="button" id="s-open-builder" class="btn-primary">Відкрити конструктор листівок</button>
@@ -641,8 +646,8 @@
         <button type="button" class="btn-secondary btn-compact" data-close-dialog>Закрити</button>
       </div>
       <div class="dialog-body">
-        <p class="capsule-lead">Запиши своє бажання голосом або словом: воно <strong>залишається тут як капсула часу</strong>. У наступному році повернешся сюди, <strong>прослухаєш себе</strong> й відзначиш, <strong>чи воно збулося</strong>!</p>
-        <canvas id="voice-waveform" class="voice-canvas" width="600" height="92" aria-label="Візуалізація голосу"></canvas>
+        <p class="capsule-lead">Запиши своє бажання голосом або словом: воно <strong>залишається тут як капсула часу</strong>. Наступного року повернешся сюди, <strong>прослухаєш себе</strong> й відзначиш, <strong>чи воно збулося</strong>!</p>
+        <canvas id="voice-waveform" class="voice-canvas" width="600" height="92" role="img" aria-label="Візуалізація голосу"></canvas>
         <p id="voice-status" class="field-hint">Натисни «Записати бажання» або напиши свою мрію на 2027 рік нижче.</p>
         <div class="voice-controls">
           <button type="button" id="voice-record-btn" class="btn-primary">Записати бажання</button>
@@ -668,7 +673,7 @@
             <button type="button" id="capsule-fulfill-btn" class="btn-primary btn-compact">Збулося у 2027!</button>
           </div>
         </div>
-        <p class="field-hint">Твоя капсула бережно зберігається прямо у цьому браузері та нікуди не відправляється. Щоб мати копію назавжди, натисни «Завантажити».</p>
+        <p class="field-hint">Твоя капсула дбайливо зберігається прямо у цьому браузері та нікуди не надсилається. Щоб мати копію назавжди, натисни «Завантажити».</p>
       </div>
     </div>
   </dialog>

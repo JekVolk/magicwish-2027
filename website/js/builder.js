@@ -17,7 +17,7 @@ const ROLE_HINTS = {
   family: 'Тепло і затишок',
   grandparents: 'Великий шрифт',
   kids: 'Макс. ігор',
-  dev: 'Без мітингів',
+  dev: 'Без нарад',
   gamer: '240 FPS і лут',
   couples: 'Для двох',
   love: 'Зустріч року',
@@ -55,9 +55,12 @@ export class GreetingBuilder {
       autoplay: initialConfig.autoplay || 'off',
     };
 
+    this.draftTimer = null;
+    this.copyTimer = null;
+    this.wishHintTimer = null;
     this.bindElements();
     this.syncToInputs();
-    this.updateLink();
+    this.updateLink({ save: false });
   }
 
   bindElements() {
@@ -193,6 +196,14 @@ export class GreetingBuilder {
       this.wishesWrap.appendChild(label);
       this.wishBoxes.set(id, cb);
     });
+    if (this.wishesWrap.parentNode) {
+      this.wishHint = document.createElement('p');
+      this.wishHint.className = 'field-hint';
+      this.wishHint.setAttribute('role', 'status');
+      this.wishHint.setAttribute('aria-live', 'polite');
+      this.wishHint.hidden = true;
+      this.wishesWrap.parentNode.insertBefore(this.wishHint, this.wishesWrap.nextSibling);
+    }
 
     // Input listeners
     [
@@ -230,10 +241,16 @@ export class GreetingBuilder {
     this.copyBtn.addEventListener('click', () => this.copyLink());
     this.previewBtn.addEventListener('click', () => {
       this.readFromInputs();
+      if (this.draftTimer) {
+        clearTimeout(this.draftTimer);
+        this.draftTimer = null;
+      }
       saveDraft(this.state);
       if (this.audio) this.audio.playSfx('ui_chime');
       const nextUrl = buildShareUrl(this.state);
-      window.history.replaceState({}, '', nextUrl);
+      try {
+        window.history.replaceState({}, '', nextUrl);
+      } catch { /* ignore */ }
       this.dialog.close();
       if (typeof this.onPreview === 'function') this.onPreview(this.state);
     });
@@ -288,8 +305,27 @@ export class GreetingBuilder {
       if (cb.checked) chosen.push(id);
     });
     this.state.wishes = chosen.length > 0 ? chosen : ['peace'];
-    if (chosen.length === 0 && this.wishBoxes.get('peace')) {
-      this.wishBoxes.get('peace').checked = true;
+    if (chosen.length === 0) {
+      if (this.wishBoxes.get('peace')) this.wishBoxes.get('peace').checked = true;
+      if (this.wishHint) {
+        this.wishHint.textContent = 'Потрібно залишити хоча б одне побажання — обрано «Мир».';
+        this.wishHint.hidden = false;
+        if (this.wishHintTimer) clearTimeout(this.wishHintTimer);
+        this.wishHintTimer = setTimeout(() => {
+          this.wishHintTimer = null;
+          if (this.wishHint) {
+            this.wishHint.hidden = true;
+            this.wishHint.textContent = '';
+          }
+        }, 3000);
+      }
+    } else if (this.wishHint && !this.wishHint.hidden) {
+      if (this.wishHintTimer) {
+        clearTimeout(this.wishHintTimer);
+        this.wishHintTimer = null;
+      }
+      this.wishHint.hidden = true;
+      this.wishHint.textContent = '';
     }
     if (this.state.role !== 'couples') {
       this.state.partner = '';
@@ -350,7 +386,15 @@ export class GreetingBuilder {
     }
   }
 
-  updateLink() {
+  scheduleSaveDraft() {
+    if (this.draftTimer) clearTimeout(this.draftTimer);
+    this.draftTimer = setTimeout(() => {
+      this.draftTimer = null;
+      saveDraft(this.state);
+    }, 300);
+  }
+
+  updateLink({ save = true } = {}) {
     this.updateLivePreview();
     const url = buildShareUrl(this.state);
     this.urlPreview.value = url;
@@ -361,9 +405,11 @@ export class GreetingBuilder {
       this.tgBtn.href = `https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(greetingText)}`;
     }
     if (this.smsBtn) {
-      this.smsBtn.href = `sms:?body=${encodeURIComponent(`${greetingText}: ${url}`)}`;
+      const isIos = /iPad|iPhone|iPod/i.test(navigator.userAgent || '');
+      const sep = isIos ? '?&body=' : '?body=';
+      this.smsBtn.href = `sms:${sep}${encodeURIComponent(`${greetingText}: ${url}`)}`;
     }
-    saveDraft(this.state);
+    if (save) this.scheduleSaveDraft();
   }
 
   async copyLink() {
@@ -378,7 +424,9 @@ export class GreetingBuilder {
       this.copyStatus.textContent = 'Виділено посилання. Скопіюй його вручну.';
     }
     if (this.audio) this.audio.playSfx('holiday_chimes');
-    setTimeout(() => {
+    if (this.copyTimer) clearTimeout(this.copyTimer);
+    this.copyTimer = setTimeout(() => {
+      this.copyTimer = null;
       if (this.copyStatus) this.copyStatus.textContent = '';
     }, 3200);
   }
@@ -399,7 +447,7 @@ export class GreetingBuilder {
         msg: currentConfig.msg || '',
       };
       this.syncToInputs();
-      this.updateLink();
+      this.updateLink({ save: false });
     }
     if (typeof this.dialog.showModal === 'function') {
       this.dialog.showModal();
